@@ -1964,7 +1964,15 @@ function handleSaveEntry(ev) {
   entries.unshift(payload);
   localStorage.setItem('md_cache_entries', JSON.stringify(entries));
   setSyncStatus('Saving...', 'bg-amber-500');
-  cfPost('/api/entry/save', payload).then(() => setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600'));
+  cfPost('/api/entry/save', payload).then(res => {
+    if (res && !res.error) return setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+    // The server did not keep it: take it off the page too and say why
+    entries = entries.filter(x => x.id !== payload.id);
+    localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+    setSyncStatus('● Save Failed', 'bg-rose-600');
+    refreshAllUI();
+    alert('⚠️ এন্ট্রি সেভ হয়নি: ' + ((res && res.error) || 'Network error') + '\n\nআবার চেষ্টা করুন।');
+  });
   document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; document.getElementById('inpCashPaid').value = 0; document.getElementById('inpNote').value = '';
   refreshAllUI();
   if (window._printAfterSave) showMemo(payload.id);
