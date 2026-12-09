@@ -75,6 +75,7 @@
       <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
       <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>বিজয় ধামাকা ও তেল স্টক</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
+      <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico">💵</span>SR Cash Handover</button>
       <button onclick="switchTab('incentive')" id="tab-incentive" class="side-item"><span class="ico">💰</span>Incentive &amp; Payout</button>
       <button onclick="switchTab('summary')" id="tab-summary" class="side-item"><span class="ico">📊</span>Summary &amp; Audit</button>
     </nav>
@@ -99,6 +100,7 @@
         <button onclick="openClosingModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow">📋 Closing</button>
         <button onclick="exportCSVReport()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">⬇ CSV</button>
         <span id="syncBadge" class="text-xs bg-emerald-600/90 px-2.5 py-1 rounded-full font-semibold">● Ready</span>
+        <button onclick="downloadBackup()" id="btnBackup" class="hidden text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">💾 Backup</button>
         <button onclick="openPinModal()" id="btnManagePins" class="hidden text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">🔑 PINs</button>
         <button onclick="logoutToGate()" class="text-xs bg-amber-400 hover:bg-amber-300 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold shadow">
           🚪 <span id="currentUserBadge">USER</span>
@@ -487,6 +489,35 @@
             </tr>
           </thead>
           <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SR CASH HANDOVER: what each SR collected in cash, what they handed to the office, what is still in hand -->
+    <section id="view-cash" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">💵 SR ক্যাশ হ্যান্ডওভার</h2>
+          <p class="text-xs text-slate-500">SR দোকান থেকে যে নগদ (Cash) আদায় করেছেন, তার কত অফিসে জমা দিয়েছেন আর কত এখনো হাতে আছে। bKash / Nagad / Bank-এর টাকা SR-এর হাতে থাকে না, তাই এখানে ধরা হয় না।</p>
+        </div>
+        <button onclick="openHandoverModal()" id="btnAddHandover" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ ক্যাশ গ্রহণ</button>
+      </div>
+      <div id="handoverCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-700">হ্যান্ডওভার লেজার</h3>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="hoSr" onchange="renderHandovers()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold"><option value="ALL">All SR</option></select>
+          <label class="inline-flex items-center gap-1 text-slate-600">From <input type="date" id="hoFrom" onchange="renderHandovers()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+          <label class="inline-flex items-center gap-1 text-slate-600">To <input type="date" id="hoTo" onchange="renderHandovers()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-[#1F3A4D] text-white">
+            <th class="p-2 text-left">Date</th><th class="p-2 text-left">SR</th><th class="p-2 text-right">Amount (৳)</th>
+            <th class="p-2 text-left">Received By</th><th class="p-2 text-left">Note</th><th class="p-2 text-center">Action</th>
+          </tr></thead>
+          <tbody id="handoverBody"></tbody>
         </table>
       </div>
     </section>
@@ -898,6 +929,28 @@
   </div>
 </div>
 
+<!-- SR CASH HANDOVER: RECEIVE / EDIT -->
+<div id="handoverModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <form onsubmit="saveHandover(event)" class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-3">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 id="handoverModalTitle" class="text-base font-bold text-[#1F3A4D]">💵 SR থেকে ক্যাশ গ্রহণ</h3>
+      <button type="button" onclick="closeHandoverModal()" class="text-slate-500 text-xl font-bold">&times;</button>
+    </div>
+    <input type="hidden" id="hoId" />
+    <div class="grid grid-cols-2 gap-3 text-xs">
+      <label class="block font-bold text-slate-700">SR<select id="hoSrInput" onchange="updateHandoverHint()" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"></select></label>
+      <label class="block font-bold text-slate-700">Date<input type="date" id="hoDate" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+      <label class="block font-bold text-slate-700 col-span-2">টাকার পরিমাণ (৳)<input type="number" id="hoAmount" min="1" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-right text-emerald-700" /></label>
+      <div id="hoHint" class="col-span-2 text-[11px] text-slate-500"></div>
+      <label class="block font-bold text-slate-700 col-span-2">Note<input type="text" id="hoNote" placeholder="যেমন: বিকালের কালেকশন" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="closeHandoverModal()" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">Cancel</button>
+      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-700 text-white">✅ Save</button>
+    </div>
+  </form>
+</div>
+
 <!-- LOTTERY WINNER CONGRATULATION MESSAGE -->
 <div id="congratsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
@@ -1015,7 +1068,7 @@ let dec31ExclusiveGifts = JSON.parse(localStorage.getItem('md_dec31_exclusive_gi
 };
 let payouts = JSON.parse(localStorage.getItem('md_cache_payouts') || '[]');
 let audits = JSON.parse(localStorage.getItem('md_cache_audits') || '[]');
-let cashHandovers = JSON.parse(localStorage.getItem('md_handovers') || '{}');
+let handovers = []; // SR cash handed over to the office, one row per handover (from the server)
 let oilStockTotal = Number(localStorage.getItem('md_oil_stock_total') || '0');
 let offerSlabPhotos = JSON.parse(localStorage.getItem('md_offer_slab_photos') || '{}');
 // Today's date in Bangladesh time (YYYY-MM-DD). toISOString() is UTC, which gave yesterday's date before 6 AM.
@@ -1060,7 +1113,7 @@ async function loadPortalState() {
     const st = res.settings || {};
     if (st.oil_stock_total != null) oilStockTotal = Number(st.oil_stock_total) || 0;
     if (st.offer_slab_photos) offerSlabPhotos = st.offer_slab_photos;
-    if (st.cash_handovers) cashHandovers = st.cash_handovers;
+    handovers = res.handovers || [];
     localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
     localStorage.setItem('md_cache_entries', JSON.stringify(entries));
     setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
@@ -1190,7 +1243,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -1219,7 +1272,7 @@ function setupBackNavigationGuard() {
 }
 
 function renderTabOnly(tabName) {
-  ['entry', 'lottery', 'offer', 'ledger', 'incentive', 'summary'].forEach(t => {
+  ['entry', 'lottery', 'offer', 'ledger', 'cash', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
     if (btn) btn.classList.toggle('active', t === tabName);
@@ -1311,6 +1364,7 @@ function applyUserPermissions() {
     : `মোহাম্মাদীয়া ডিজিটাল — SR Dashboard (${u.dsr})`;
 
   document.getElementById('btnManagePins').classList.toggle('hidden', !admin);
+  document.getElementById('btnBackup').classList.toggle('hidden', !admin);
   document.getElementById('btnAddRetailer').classList.toggle('hidden', !admin);
   document.getElementById('btnArchiveMonth').classList.toggle('hidden', !admin);
   document.getElementById('btnSetOilStock').classList.toggle('hidden', !admin);
@@ -1364,7 +1418,7 @@ function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
   [populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
-   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary].forEach(fn => {
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
 }
@@ -1520,6 +1574,130 @@ function renderAdminLottery() {
       </tr>
     `;
   }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো লটারি বিজয়ী রেকর্ড পাওয়া যায়নি</td></tr>';
+}
+
+// ---------- SR cash handover ----------
+function handoverSrList() {
+  const u = getUserObj();
+  if (!isAdminUser()) return [u.dsr];
+  const set = new Set(['MILON', 'HABIB', 'RANA', 'RUHUL']);
+  retailers.forEach(r => r.dsr && set.add(r.dsr));
+  handovers.forEach(h => h.sr && set.add(h.sr));
+  return [...set];
+}
+// Cash in an SR's hand = cash (not bKash/Nagad/Bank) they collected on approved entries, minus what they handed over
+function srCashPosition(sr) {
+  const collected = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (e.payMethod || 'Cash') === 'Cash').reduce((s, e) => s + e.cashPaid, 0);
+  const handed = handovers.filter(h => h.sr === sr).reduce((s, h) => s + h.amount, 0);
+  const last = handovers.filter(h => h.sr === sr).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return { collected, handed, inHand: collected - handed, lastDate: last ? last.date : '' };
+}
+
+function renderHandovers() {
+  const cards = document.getElementById('handoverCards');
+  if (!cards) return;
+  const admin = isAdminUser();
+  const srs = handoverSrList();
+  document.getElementById('btnAddHandover').classList.toggle('hidden', !admin);
+  const sel = document.getElementById('hoSr');
+  const keep = sel.value || 'ALL';
+  sel.innerHTML = (admin ? '<option value="ALL">All SR</option>' : '') + srs.map(sr => `<option value="${esc(sr)}">${esc(sr)}</option>`).join('');
+  sel.value = srs.includes(keep) || keep === 'ALL' ? keep : sel.options[0].value;
+
+  cards.innerHTML = srs.map(sr => {
+    const p = srCashPosition(sr);
+    return `
+      <div class="border ${p.inHand > 0 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} rounded-xl p-3 space-y-1.5">
+        <div class="flex justify-between items-center"><span class="font-extrabold text-sm text-[#1F3A4D]">${esc(sr)}</span>
+          <span class="text-[11px] font-bold ${p.inHand > 0 ? 'text-rose-600' : 'text-emerald-700'}">হাতে আছে: ৳${p.inHand.toLocaleString()}</span></div>
+        <div class="text-xs text-slate-600">নগদ আদায়: <strong>৳${p.collected.toLocaleString()}</strong></div>
+        <div class="text-xs text-slate-600">অফিসে জমা: <strong class="text-emerald-700">৳${p.handed.toLocaleString()}</strong>${p.lastDate ? ` <span class="text-[10px] text-slate-400">(শেষ: ${p.lastDate})</span>` : ''}</div>
+        ${admin ? `<button onclick="openHandoverModal(null, '${jq(sr)}')" class="mt-1 w-full bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg">💵 Receive Cash</button>` : ''}
+      </div>`;
+  }).join('');
+
+  const fSr = sel.value, from = document.getElementById('hoFrom').value, to = document.getElementById('hoTo').value;
+  const list = handovers.filter(h => (fSr === 'ALL' || h.sr === fSr) && (!from || h.date >= from) && (!to || h.date <= to))
+    .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+  const total = list.reduce((s, h) => s + h.amount, 0);
+  document.getElementById('handoverBody').innerHTML = list.map(h => `
+    <tr class="border-b hover:bg-slate-50">
+      <td class="p-2 whitespace-nowrap">${esc(h.date)}</td><td class="p-2 font-bold">${esc(h.sr)}</td>
+      <td class="p-2 text-right font-bold text-emerald-700">৳${h.amount.toLocaleString()}</td>
+      <td class="p-2">${esc(h.receivedBy)}</td><td class="p-2 text-slate-500">${esc(h.note)}</td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">${admin ? `<button onclick="openHandoverModal('${jq(h.id)}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button><button onclick="deleteHandover('${jq(h.id)}')" class="bg-rose-600 text-white px-2 py-0.5 rounded font-bold">Delete</button>` : '-'}</td>
+    </tr>`).join('') +
+    (list.length ? `<tr class="bg-slate-100 font-extrabold"><td class="p-2" colspan="2">মোট (${list.length} টি)</td><td class="p-2 text-right text-emerald-700">৳${total.toLocaleString()}</td><td colspan="3"></td></tr>`
+                 : '<tr><td colspan="6" class="p-4 text-center text-slate-400">কোনো হ্যান্ডওভার নেই</td></tr>');
+}
+
+function openHandoverModal(id, sr) {
+  if (!isAdminUser()) return;
+  const h = id ? handovers.find(x => x.id === id) : null;
+  const srSel = document.getElementById('hoSrInput');
+  srSel.innerHTML = handoverSrList().map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  document.getElementById('handoverModalTitle').textContent = h ? '✏️ হ্যান্ডওভার এডিট করুন' : '💵 SR থেকে ক্যাশ গ্রহণ';
+  document.getElementById('hoId').value = h ? h.id : '';
+  srSel.value = h ? h.sr : (sr || srSel.options[0].value);
+  document.getElementById('hoDate').value = h ? h.date : todayBD();
+  document.getElementById('hoNote').value = h ? h.note : '';
+  const inHand = srCashPosition(srSel.value).inHand;
+  document.getElementById('hoAmount').value = h ? h.amount : (inHand > 0 ? inHand : '');
+  updateHandoverHint();
+  document.getElementById('handoverModal').classList.remove('hidden');
+}
+function closeHandoverModal() { document.getElementById('handoverModal').classList.add('hidden'); }
+function updateHandoverHint() {
+  const p = srCashPosition(document.getElementById('hoSrInput').value);
+  document.getElementById('hoHint').textContent = `এই SR-এর হাতে এখন আছে: ৳${p.inHand.toLocaleString()} (নগদ আদায় ৳${p.collected.toLocaleString()} − অফিসে জমা ৳${p.handed.toLocaleString()})`;
+}
+
+async function saveHandover(ev) {
+  ev.preventDefault();
+  const body = {
+    id: document.getElementById('hoId').value || null,
+    sr: document.getElementById('hoSrInput').value,
+    date: document.getElementById('hoDate').value,
+    amount: Number(document.getElementById('hoAmount').value) || 0,
+    note: document.getElementById('hoNote').value.trim()
+  };
+  if (body.amount <= 0) return alert('টাকার পরিমাণ লিখুন।');
+  const p = srCashPosition(body.sr);
+  const prev = body.id ? (handovers.find(h => h.id === body.id) || {}).amount || 0 : 0;
+  if (body.amount - prev > p.inHand && !confirm(`⚠️ ${body.sr}-এর হাতে আছে ৳${p.inHand.toLocaleString()}, কিন্তু ৳${(body.amount - prev).toLocaleString()} জমা নেওয়া হচ্ছে। তবুও সেভ করবেন?`)) return;
+  setSyncStatus('Saving...', 'bg-amber-500');
+  const res = await cfPost('/api/handover/save', body);
+  if (!res || res.error || !res.handover) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('সেভ হয়নি: ' + ((res && res.error) || 'Network error')); }
+  handovers = handovers.filter(h => h.id !== res.handover.id).concat(res.handover);
+  setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+  closeHandoverModal();
+  refreshAllUI();
+}
+
+async function deleteHandover(id) {
+  const h = handovers.find(x => x.id === id);
+  if (!h || !confirm(`এই হ্যান্ডওভার ডিলিট করবেন?\n\n${h.date} • ${h.sr} • ৳${h.amount.toLocaleString()}`)) return;
+  const res = await cfPost('/api/handover/delete', { id });
+  if (!res || res.error) return alert('ডিলিট হয়নি: ' + ((res && res.error) || 'Network error'));
+  handovers = handovers.filter(x => x.id !== id);
+  refreshAllUI();
+}
+
+// ---------- Full backup download (admin) ----------
+async function downloadBackup() {
+  if (!isAdminUser()) return;
+  setSyncStatus('Backup...', 'bg-amber-500');
+  const res = await cfGet('/api/admin/backup');
+  if (!res || res.error || !res.data) { setSyncStatus('● Backup Failed', 'bg-rose-600'); return alert('Backup হয়নি: ' + ((res && res.error) || 'Network error')); }
+  const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mohammadia-backup-${todayBD()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+  const c = res.counts || {};
+  alert(`✅ Backup ডাউনলোড হয়েছে।\n\nরিটেইলার: ${c.retailers || 0}\nএন্ট্রি: ${c.daily_sales || 0}\nহ্যান্ডওভার: ${c.cash_handovers || 0}\nলটারি বিজয়ী: ${c.lottery_winners || 0}\n\nফাইলটা নিরাপদ জায়গায় (Google Drive / কম্পিউটার) রেখে দিন।`);
 }
 
 // ---------- Congratulation message to a lottery winner (admin) ----------
@@ -2371,41 +2549,6 @@ function renderSrMyTarget() {
       <div>Target: <strong>${tgt} Pcs</strong></div><div>Sold: <strong class="text-emerald-700">${sold} Pcs</strong></div><div>বাকি: <strong>${Math.max(tgt - sold, 0)} Pcs</strong></div>
       <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong></div><div>Due: <strong class="text-rose-600">৳${(bill - cash).toLocaleString()}</strong></div>
     </div>`;
-}
-
-function renderApprovals() {
-  const admin = isAdminUser();
-  const u = getUserObj();
-  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
-  document.getElementById('cashHandoverGrid').innerHTML = srs.map(sr => {
-    const collected = entries.filter(e => e.dsr === sr && e.status === 'Approved').reduce((s, e) => s + e.cashPaid, 0);
-    const handed = Number(cashHandovers[sr] || 0);
-    const inHand = collected - handed;
-    return `
-      <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-1">
-        <div class="flex justify-between items-center"><span class="font-extrabold text-sm text-[#1F3A4D]">${sr}</span><span class="text-[11px] font-bold text-rose-600">হাতে জমা: ৳${inHand.toLocaleString()}</span></div>
-        <div class="text-xs text-slate-600">মোট আদায়: ৳${collected.toLocaleString()} • অফিসে জমা: ৳${handed.toLocaleString()}</div>
-        ${admin && inHand > 0 ? `<button onclick="receiveSrCash('${sr}', ${inHand})" class="mt-1 w-full bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg">💵 Receive Cash</button>` : ''}
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('pendingTableBody').innerHTML = getScopedEntries().filter(e => e.status === 'Pending').map(e => `
-    <tr class="border-b">
-      <td class="p-2">${e.date}</td><td class="p-2 font-bold">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2">${e.retailerName}</td>
-      <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}</td><td class="p-2">${e.enteredBy}</td>
-      <td class="p-2 text-center space-x-1">${admin ? `<button onclick="decideEntry('${e.id}', 'Approved')" class="bg-emerald-600 text-white px-2 py-1 rounded font-bold">✓ Approve</button><button onclick="decideEntry('${e.id}', 'Rejected')" class="bg-rose-600 text-white px-2 py-1 rounded font-bold">✕</button>` : '⏳ Waiting'}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো Pending এন্ট্রি নেই</td></tr>';
-}
-
-function receiveSrCash(sr, amt) {
-  const val = prompt(`${sr}-এর কাছ থেকে অফিসে কত টাকা ক্যাশ বুঝে পেলেন?`, amt);
-  if (!val || isNaN(val)) return;
-  cashHandovers[sr] = (Number(cashHandovers[sr]) || 0) + Number(val);
-  localStorage.setItem('md_handovers', JSON.stringify(cashHandovers));
-  saveSharedSetting('cash_handovers', cashHandovers);
-  renderApprovals();
 }
 
 function decideEntry(id, status) {

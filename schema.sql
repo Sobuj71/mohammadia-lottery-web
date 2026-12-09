@@ -103,6 +103,16 @@ CREATE TABLE IF NOT EXISTS settings (
   updated_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS cash_handovers (
+  id TEXT PRIMARY KEY,
+  sr TEXT NOT NULL,
+  handover_date TEXT NOT NULL,
+  amount REAL NOT NULL DEFAULT 0,
+  received_by TEXT,
+  note TEXT,
+  created_at TEXT
+);
+
 CREATE TABLE srs (
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,

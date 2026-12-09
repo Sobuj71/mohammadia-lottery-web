@@ -78,12 +78,36 @@ async function ensureAuthTables(db) {
         .bind(u.id, u.role, u.dsr, u.label, await hashPin(u.pin)).run();
     }
   }
+  // Cash an SR hands over to the office: one row per handover, so there is a dated history
+  await db.prepare(`CREATE TABLE IF NOT EXISTS cash_handovers (
+    id TEXT PRIMARY KEY, sr TEXT NOT NULL, handover_date TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0,
+    received_by TEXT, note TEXT, created_at TEXT)`).run();
+  await migrateOldHandoverTotals(db);
   // Payment method (Cash / bKash / Nagad / Bank) for each entry; added once to databases made before it existed
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
   // Admins enter every sale themselves, so there is no approval step: older entries left Pending are approved once.
   try { await db.prepare("UPDATE daily_sales SET status = 'Approved' WHERE status IS NULL OR status = '' OR status = 'Pending'").run(); } catch (_) {}
   authReady = true;
 }
+
+// Before the cash_handovers table, each SR's handovers were one running total in settings.cash_handovers.
+// Those totals become one opening row per SR, once (marked by the handover_migrated setting).
+async function migrateOldHandoverTotals(db) {
+  const done = await db.prepare("SELECT value FROM settings WHERE key = 'handover_migrated'").first();
+  if (done) return;
+  const old = await db.prepare("SELECT value FROM settings WHERE key = 'cash_handovers'").first();
+  let totals = {};
+  try { totals = JSON.parse((old && old.value) || '{}') || {}; } catch (_) {}
+  const now = new Date().toISOString();
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  const stmts = Object.entries(totals).filter(([, v]) => Number(v) > 0).map(([sr, v]) =>
+    db.prepare('INSERT OR IGNORE INTO cash_handovers (id, sr, handover_date, amount, received_by, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind('HO-OPENING-' + sr, sr, day, Number(v), 'SYSTEM', 'আগের মোট জমা (পুরোনো হিসাব থেকে আনা)', now));
+  stmts.push(db.prepare("INSERT OR REPLACE INTO settings (key, value, updated_by, updated_at) VALUES ('handover_migrated', 'true', 'SYSTEM', ?)").bind(now));
+  await db.batch(stmts);
+}
+
+const mapHandover = (h) => ({ id: h.id, sr: h.sr, date: h.handover_date, amount: Number(h.amount) || 0, receivedBy: h.received_by || '', note: h.note || '' });
 
 async function getSessionUser(request, db) {
   const m = (request.headers.get('Authorization') || '').match(/^Bearer\s+([a-f0-9]{64})$/i);
@@ -99,7 +123,7 @@ async function getSessionUser(request, db) {
 async function buildState(db, user) {
   const sr = user.isAdmin ? null : user.dsr;
   const q = (sqlAll, sqlSr, ...binds) => (sr ? db.prepare(sqlSr).bind(sr, ...binds) : db.prepare(sqlAll)).all();
-  const [retR, entR, giftR, winR, giftPoolR, payR, audR, setR] = await Promise.all([
+  const [retR, entR, giftR, winR, giftPoolR, payR, audR, setR, hoR] = await Promise.all([
     q('SELECT * FROM retailers', 'SELECT * FROM retailers WHERE dsr = ?'),
     q('SELECT * FROM daily_sales ORDER BY sale_date DESC, entry_id DESC', 'SELECT * FROM daily_sales WHERE dsr = ? ORDER BY sale_date DESC, entry_id DESC'),
     q('SELECT * FROM offer_gift_status', 'SELECT g.* FROM offer_gift_status g JOIN retailers r ON r.lookup_key = g.retailer_key WHERE r.dsr = ?'),
@@ -107,7 +131,8 @@ async function buildState(db, user) {
     db.prepare('SELECT * FROM lottery_gifts').all(),
     q('SELECT * FROM incentive_payouts ORDER BY payout_date ASC', 'SELECT * FROM incentive_payouts WHERE recipient = ? ORDER BY payout_date ASC'),
     sr ? Promise.resolve({ results: [] }) : db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 60').all(),
-    db.prepare('SELECT key, value FROM settings').all().catch(() => ({ results: [] }))
+    db.prepare('SELECT key, value FROM settings').all().catch(() => ({ results: [] })),
+    q('SELECT * FROM cash_handovers ORDER BY handover_date DESC, created_at DESC', 'SELECT * FROM cash_handovers WHERE sr = ? ORDER BY handover_date DESC, created_at DESC')
   ]);
 
   const retailers = (retR.results || []).map((r, i) => ({
@@ -141,7 +166,8 @@ async function buildState(db, user) {
   (setR.results || []).forEach(s => { try { settings[s.key] = JSON.parse(s.value); } catch (_) {} });
   if (sr && settings.cash_handovers) settings.cash_handovers = { [sr]: settings.cash_handovers[sr] || 0 };
 
-  return { retailers, entries, gifts, winners, giftItems, dec31Gifts, payouts, audits, settings };
+  const handovers = (hoR.results || []).map(mapHandover);
+  return { retailers, entries, gifts, winners, giftItems, dec31Gifts, payouts, audits, settings, handovers };
 }
 
 function splitGifts(rows) {
@@ -306,6 +332,54 @@ export default {
         `).bind(b.key, JSON.stringify(b.value ?? null), actor, new Date().toISOString()).run();
         await audit(actor, 'SETTING_' + b.key.toUpperCase(), b.key, b.key === 'offer_slab_photos' ? 'Photos updated' : JSON.stringify(b.value).slice(0, 200));
         return json({ success: true });
+      }
+
+      // ----- SR cash handovers (admin) -----
+      if (path === '/api/handover/save' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const amount = Number(b.amount) || 0;
+        const sr = String(b.sr || '').trim().toUpperCase();
+        if (!sr || amount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(b.date || '')) return json({ error: 'SR, date and an amount above 0 are needed.' }, 400);
+        const old = b.id ? await db.prepare('SELECT * FROM cash_handovers WHERE id = ?').bind(b.id).first() : null;
+        if (b.id && !old) return json({ error: 'Handover not found' }, 404);
+        const id = old ? old.id : 'HO-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        if (old) {
+          await db.prepare('UPDATE cash_handovers SET sr = ?, handover_date = ?, amount = ?, note = ?, received_by = ? WHERE id = ?')
+            .bind(sr, b.date, amount, b.note || '', actor, id).run();
+          await audit(actor, 'HANDOVER_EDIT', `${id} - ${sr}`, `Before: ${old.handover_date} ${old.sr} ৳${old.amount} -> After: ${b.date} ${sr} ৳${amount}`);
+        } else {
+          await db.prepare('INSERT INTO cash_handovers (id, sr, handover_date, amount, received_by, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+            .bind(id, sr, b.date, amount, actor, b.note || '', new Date().toISOString()).run();
+          await audit(actor, 'HANDOVER_RECEIVE', `${id} - ${sr}`, `${b.date} ৳${amount}${b.note ? ' | ' + b.note : ''}`);
+        }
+        const row = await db.prepare('SELECT * FROM cash_handovers WHERE id = ?').bind(id).first();
+        return json({ success: true, handover: mapHandover(row) });
+      }
+
+      if (path === '/api/handover/delete' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const old = await db.prepare('SELECT * FROM cash_handovers WHERE id = ?').bind(b.id).first();
+        if (!old) return json({ error: 'Handover not found' }, 404);
+        await db.prepare('DELETE FROM cash_handovers WHERE id = ?').bind(b.id).run();
+        await audit(actor, 'HANDOVER_DELETE', `${old.id} - ${old.sr}`, `Deleted: ${old.handover_date} ৳${old.amount}`);
+        return json({ success: true });
+      }
+
+      // ----- Full backup download (admin): every table, users without their PIN hashes -----
+      if (path === '/api/admin/backup' && request.method === 'GET') {
+        const deny = adminOnly(); if (deny) return deny;
+        const tables = ['retailers', 'daily_sales', 'cash_handovers', 'offer_gift_status', 'incentive_payouts',
+                        'lottery_gifts', 'lottery_winners', 'settings', 'srs', 'audit_log'];
+        const data = {};
+        for (const t of tables) {
+          try { data[t] = (await db.prepare(`SELECT * FROM ${t}`).all()).results || []; } catch (_) { data[t] = []; }
+        }
+        data.users = ((await db.prepare('SELECT user_id, role, dsr, label, active FROM users').all()).results) || [];
+        const counts = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length]));
+        await audit(actor, 'BACKUP_DOWNLOAD', 'D1', JSON.stringify(counts).slice(0, 200));
+        return json({ app: 'mohammadia-lottery', exportedAt: new Date().toISOString(), exportedBy: actor, counts, data });
       }
 
       // ----- Bulk sync (admin) -----
