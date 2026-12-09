@@ -79,7 +79,7 @@
   <main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
 
     <!-- KPI CARDS -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
       <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500 font-semibold">Total Target</div>
         <div id="kpiTarget" class="text-xl font-extrabold text-[#1F3A4D] mt-1">0 Pcs</div>
@@ -99,6 +99,11 @@
         <div class="text-xs text-slate-500 font-semibold">Total Sale (৳)</div>
         <div id="kpiSaleAmt" class="text-xl font-extrabold text-blue-700 mt-1">৳0</div>
         <div id="kpiCashAmt" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Cash: ৳0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Total Cash Collection (জমা)</div>
+        <div id="kpiCollectAmt" class="text-xl font-extrabold text-emerald-700 mt-1">৳0</div>
+        <div id="kpiCollectPct" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Sale − Due • 0.0%</div>
       </div>
       <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500 font-semibold">Retailer Due (বাকি)</div>
@@ -1986,7 +1991,11 @@ function renderKPIs() {
   document.getElementById('kpiAchPct').textContent = `${totTarget ? ((totSold / totTarget) * 100).toFixed(1) : 0}% Achieved`;
   document.getElementById('kpiSaleAmt').textContent = `৳${totSale.toLocaleString()}`;
   document.getElementById('kpiCashAmt').textContent = `Cash: ৳${totCash.toLocaleString()}`;
-  document.getElementById('kpiDueAmt').textContent = `৳${(totSale - totCash).toLocaleString()}`;
+  const totDue = totSale - totCash;
+  const totCollected = totSale - totDue;
+  document.getElementById('kpiDueAmt').textContent = `৳${totDue.toLocaleString()}`;
+  document.getElementById('kpiCollectAmt').textContent = `৳${totCollected.toLocaleString()}`;
+  document.getElementById('kpiCollectPct').textContent = `Sale − Due • ${totSale ? ((totCollected / totSale) * 100).toFixed(1) : '0.0'}%`;
   document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d`;
   const pendingQty = eList.filter(e => e.status === 'Pending').reduce((s, e) => s + e.qty, 0);
   const pendEl = document.getElementById('kpiPendingQty');
