@@ -876,6 +876,29 @@
   </div>
 </div>
 
+<!-- LOTTERY WINNER CONGRATULATION MESSAGE -->
+<div id="congratsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="text-base font-bold text-[#1F3A4D]">🎉 বিজয়ীকে অভিনন্দন বার্তা</h3>
+      <button type="button" onclick="closeCongratsModal()" class="text-slate-500 text-xl font-bold">&times;</button>
+    </div>
+    <div id="congratsWho" class="text-xs text-slate-600"></div>
+    <label class="block text-xs font-bold text-slate-700">মোবাইল নম্বর
+      <input type="tel" id="congratsPhone" placeholder="01XXXXXXXXX" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+    </label>
+    <label class="block text-xs font-bold text-slate-700">বার্তা (চাইলে বদলে নিন)
+      <textarea id="congratsText" rows="10" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm leading-relaxed"></textarea>
+    </label>
+    <div class="grid grid-cols-3 gap-2">
+      <button type="button" onclick="sendCongrats('wa')" class="bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp</button>
+      <button type="button" onclick="sendCongrats('sms')" class="bg-blue-700 text-white font-bold py-2 rounded-lg text-xs">✉️ SMS</button>
+      <button type="button" onclick="sendCongrats('copy')" class="bg-slate-200 font-bold py-2 rounded-lg text-xs">📋 কপি</button>
+    </div>
+    <p class="text-[11px] text-slate-400">WhatsApp বা SMS অ্যাপ বার্তাসহ খুলবে, সেখান থেকে Send চাপুন।</p>
+  </div>
+</div>
+
 <!-- MEMO PRINT / WHATSAPP MODAL -->
 <div id="entryEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="handleSaveEntryEdit(event)" class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
@@ -1455,12 +1478,64 @@ function renderAdminLottery() {
         <td class="p-2"><div class="flex items-center gap-2">${giftThumb}<span class="font-bold text-blue-900">${w.prize}</span>${delivThumb}</div></td>
         <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
         <td class="p-2 text-center space-x-1 whitespace-nowrap">
+          ${admin ? `<button onclick="openCongratsModal(${realIdx})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">🎉 অভিনন্দন</button>` : ''}
           ${admin ? `<button onclick="openLotteryEditModal(${realIdx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
           ${canManageLotteryRow(w) ? `<button onclick="openSrDeliveryModal(${realIdx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
         </td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো লটারি বিজয়ী রেকর্ড পাওয়া যায়নি</td></tr>';
+}
+
+// ---------- Congratulation message to a lottery winner (admin) ----------
+let congratsWinner = null;
+function congratsMessage(w) {
+  const kind = w.tier ? `৩১ ডিসেম্বর মেগা লটারি (${w.tier})` : 'ডেইলি রিটেইলার লটারি';
+  return [
+    '🎉 *অভিনন্দন!* 🎉',
+    '',
+    `প্রিয় ${w.retailerName}${w.market ? ` (${w.market})` : ''},`,
+    `মোহাম্মাদীয়া ডিজিটালের "বিজয় ধামাকা ২০২৬" ${kind}-তে আপনি ${w.date} তারিখের বিজয়ী হয়েছেন!`,
+    '',
+    `🎁 পুরস্কার: ${w.prize || 'লটারি গিফট'}`,
+    w.qualifiedQty ? `📦 এ মাসে আপনার কেনা: ${w.qualifiedQty} পিস` : '',
+    '',
+    `আপনার SR ${w.dsr} শীঘ্রই পুরস্কারটি আপনার দোকানে পৌঁছে দেবেন।`,
+    'আমাদের সাথে থাকার জন্য আন্তরিক ধন্যবাদ। 🙏',
+    '',
+    '— মোহাম্মাদীয়া ডিজিটাল',
+    'পরিবেশক: সিম্ফনি মোবাইল'
+  ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+}
+function openCongratsModal(idx) {
+  if (!isAdminUser()) return;
+  const w = lotteryWinners[idx];
+  if (!w) return;
+  congratsWinner = w;
+  const r = retailers.find(x => x.lookupKey === w.lookupKey) || {};
+  document.getElementById('congratsWho').innerHTML = `বিজয়ী: <strong class="text-[#1F3A4D]">${esc(w.retailerName)}</strong> • ${esc(w.market || '')} • SR: ${esc(w.dsr)} • ${esc(w.date)}`;
+  document.getElementById('congratsPhone').value = r.bkash || '';
+  document.getElementById('congratsText').value = congratsMessage(w);
+  document.getElementById('congratsModal').classList.remove('hidden');
+}
+function closeCongratsModal() { document.getElementById('congratsModal').classList.add('hidden'); }
+async function sendCongrats(how) {
+  const text = document.getElementById('congratsText').value.trim();
+  if (!text) return alert('বার্তা লিখুন।');
+  const digits = document.getElementById('congratsPhone').value.replace(/\D/g, '');
+  if (how === 'copy') {
+    try { await navigator.clipboard.writeText(text); alert('বার্তা কপি হয়েছে।'); }
+    catch (_) { const t = document.getElementById('congratsText'); t.select(); document.execCommand('copy'); alert('বার্তা কপি হয়েছে।'); }
+    return;
+  }
+  if (!digits) return alert('মোবাইল নম্বর লিখুন।');
+  if (how === 'wa') {
+    const waNum = digits.startsWith('01') ? '88' + digits : digits;
+    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(text)}`, '_blank');
+  } else {
+    const local = digits.startsWith('8801') ? digits.slice(2) : digits;
+    window.location.href = `sms:${local}?body=${encodeURIComponent(text.replace(/\*/g, ''))}`;
+  }
 }
 
 function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
