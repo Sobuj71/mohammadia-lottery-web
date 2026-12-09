@@ -135,10 +135,12 @@
           <p class="text-xs text-slate-500">ডুপ্লিকেট ইনভয়েস ও বকেয়ার অতিরিক্ত ক্যাশ জমার অটোমেটিক সতর্কতা চালু আছে</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="setEntryMode('sale')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1F3A4D] text-white">+ Sale + Cash</button>
-          <button type="button" onclick="setEntryMode('due')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">+ Due Collection Only</button>
+          <button type="button" id="btnModeSale" onclick="setEntryMode('sale')" class="px-3 py-1.5 rounded-lg text-xs font-bold border">+ Sale + Cash</button>
+          <button type="button" id="btnModeDue" onclick="setEntryMode('due')" class="px-3 py-1.5 rounded-lg text-xs font-bold border">+ Due Collection Only</button>
         </div>
       </div>
+
+      <div id="entryModeBanner" class="rounded-lg px-3 py-2 text-xs font-bold border"></div>
 
       <div id="srMyTargetBox" class="hidden border-2 border-emerald-300 bg-emerald-50/50 rounded-xl p-4 space-y-2"></div>
 
@@ -175,18 +177,18 @@
           <div><span class="text-slate-500">Offer Slab:</span> <strong id="infoOffer" class="text-blue-700">-</strong></div>
         </div>
 
-        <div>
+        <div id="wrapQty">
           <label class="block text-xs font-bold text-slate-700 mb-1">Sale Qty (পিস) *</label>
           <input type="number" id="inpQty" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
         </div>
 
-        <div>
+        <div id="wrapSaleAmt">
           <label class="block text-xs font-bold text-slate-700 mb-1">Sale Amount (মোট বিল ৳) *</label>
           <input type="number" id="inpSaleAmt" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Cash / bKash Paid (নগদ জমা ৳) *</label>
+          <label id="lblCashPaid" class="block text-xs font-bold text-slate-700 mb-1">Cash / bKash Paid (নগদ জমা ৳) *</label>
           <input type="number" id="inpCashPaid" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right text-emerald-700" />
         </div>
 
@@ -1881,7 +1883,7 @@ function refreshAutoInvoice() {
   const ym = dt.slice(2, 4) + dt.slice(5, 7);
   const qtyVal = Number(document.getElementById('inpQty')?.value) || 0;
   const amtVal = Number(document.getElementById('inpSaleAmt')?.value) || 0;
-  const isDueOnly = (qtyVal === 0 && amtVal === 0);
+  const isDueOnly = (typeof entryMode !== 'undefined') ? entryMode === 'due' : (qtyVal === 0 && amtVal === 0);
   const prefix = isDueOnly ? `COL-${ym}-` : `MD-${ym}-`;
 
   let maxNum = 0;
@@ -1906,9 +1908,34 @@ function toggleManualInvoice() {
   if (!chk) refreshAutoInvoice(); else inp.focus();
 }
 
-function setEntryMode(mode) {
-  if (mode === 'due') { document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; }
+// Two ways to enter: a sale (qty + bill + cash), or a due collection (cash only, no new sale)
+let entryMode = 'sale';
+document.addEventListener('DOMContentLoaded', () => { try { setEntryMode('sale', { silent: true }); } catch (e) { console.error(e); } });
+function setEntryMode(mode, opts) {
+  entryMode = mode === 'due' ? 'due' : 'sale';
+  const due = entryMode === 'due';
+  const on = 'bg-[#1F3A4D] text-white border-[#1F3A4D] ring-2 ring-offset-1 ring-[#1F3A4D]';
+  const offSale = 'bg-white text-[#1F3A4D] border-slate-300';
+  const offDue = 'bg-amber-100 text-amber-900 border-amber-300';
+  const base = 'px-3 py-1.5 rounded-lg text-xs font-bold border ';
+  const onDue = 'bg-amber-500 text-[#1F3A4D] border-amber-600 ring-2 ring-offset-1 ring-amber-500';
+  document.getElementById('btnModeSale').className = base + (due ? offSale : on);
+  document.getElementById('btnModeDue').className = base + (due ? onDue : offDue);
+  // A due collection has no new sale: qty and bill are 0 and hidden
+  document.getElementById('wrapQty').classList.toggle('hidden', due);
+  document.getElementById('wrapSaleAmt').classList.toggle('hidden', due);
+  if (due) { document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; }
+  document.getElementById('lblCashPaid').textContent = due ? 'ডিউ কালেকশন — জমার টাকা (৳) *' : 'Cash / bKash Paid (নগদ জমা ৳) *';
+  const banner = document.getElementById('entryModeBanner');
+  banner.className = 'rounded-lg px-3 py-2 text-xs font-bold border ' + (due ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-[#1F3A4D]');
+  banner.textContent = due
+    ? '💰 Due Collection মোড: নতুন সেল ছাড়া শুধু আগের বাকির টাকা জমা নিন। রিটেইলার বেছে জমার টাকা লিখে Save করুন।'
+    : '🧾 Sale + Cash মোড: নতুন সেলের পিস, মোট বিল আর নগদ জমা লিখে Save করুন।';
   refreshAutoInvoice(); updateLiveCalc();
+  if (opts && opts.silent) return;
+  document.getElementById('saleForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const focusEl = document.getElementById(due ? 'inpCashPaid' : 'inpQty');
+  if (focusEl && !focusEl.disabled) setTimeout(() => { focusEl.focus(); focusEl.select && focusEl.select(); }, 250);
 }
 
 function populateRetailerDropdown() {
@@ -1995,6 +2022,12 @@ function handleSaveEntry(ev) {
   const key = document.getElementById('inpRetailer').value;
   const r = retailers.find(x => x.lookupKey === key);
   if (!r) return alert('দয়া করে একটি রিটেইলার নির্বাচন করুন!');
+  if (entryMode === 'due') {
+    document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0;
+    if (!(Number(document.getElementById('inpCashPaid').value) > 0)) return alert('Due Collection-এ জমার টাকা (৳) লিখুন।');
+  } else if (!(Number(document.getElementById('inpQty').value) > 0) && !(Number(document.getElementById('inpSaleAmt').value) > 0)) {
+    return alert('Sale-এর পিস বা বিলের টাকা লিখুন। শুধু বাকি জমা নিতে চাইলে "+ Due Collection Only" চাপুন।');
+  }
   const warnings = checkEntryWarnings();
   if (warnings.length && !confirm(`${warnings.join('\n')}\n\nতবুও কি এন্ট্রিটি সেভ করতে চান?`)) return;
 
