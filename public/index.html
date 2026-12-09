@@ -190,6 +190,7 @@
         <div>
           <label id="lblCashPaid" class="block text-xs font-bold text-slate-700 mb-1">Cash / bKash Paid (নগদ জমা ৳) *</label>
           <input type="number" id="inpCashPaid" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right text-emerald-700" />
+          <button type="button" id="btnFillDue" onclick="fillFullDue()" class="hidden mt-1 w-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold"></button>
         </div>
 
         <div>
@@ -967,11 +968,13 @@ let audits = JSON.parse(localStorage.getItem('md_cache_audits') || '[]');
 let cashHandovers = JSON.parse(localStorage.getItem('md_handovers') || '{}');
 let oilStockTotal = Number(localStorage.getItem('md_oil_stock_total') || '0');
 let offerSlabPhotos = JSON.parse(localStorage.getItem('md_offer_slab_photos') || '{}');
+// Today's date in Bangladesh time (YYYY-MM-DD). toISOString() is UTC, which gave yesterday's date before 6 AM.
+function todayBD() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }); }
 let offerFilter = 'ALL';
 let activeMemoEntry = null;
 
 window.onload = function() {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = todayBD();
   document.getElementById('inpDate').value = todayStr;
   refreshAutoInvoice();
   document.getElementById('lotDrawDate').value = todayStr;
@@ -1490,7 +1493,7 @@ function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
 
 function drawDailyLotteryWinner() {
   if (!isAdminUser()) return;
-  const drawDate = document.getElementById('lotDrawDate').value || new Date().toISOString().slice(0, 10);
+  const drawDate = document.getElementById('lotDrawDate').value || todayBD();
   if (drawDate === '2026-12-31') return drawDec31ExclusiveFourWinners();
 
   const autoGift = getAutoGiftForDate(drawDate);
@@ -1646,7 +1649,7 @@ function openLotteryEditModal(idx) {
     document.getElementById('editLotRetPhoto').value = w.retailerPhoto || '';
     document.getElementById('editLotGiftPhoto').value = w.giftPhoto || '';
   } else {
-    document.getElementById('editLotDate').value = document.getElementById('lotDrawDate').value || new Date().toISOString().slice(0, 10);
+    document.getElementById('editLotDate').value = document.getElementById('lotDrawDate').value || todayBD();
     document.getElementById('editLotTier').value = '';
     document.getElementById('editLotStatus').value = 'Selected';
     document.getElementById('editLotPrize').value = document.getElementById('lotPrizeInput').value || 'ডিসেম্বর ধামাকা লটারি গিফট';
@@ -1861,7 +1864,7 @@ function toggleGiftDelivery(lookupKey) {
   const cur = gifts[lookupKey] || { delivered: false };
   const nextState = !cur.delivered;
   const note = nextState ? (prompt('গিফট গ্রহণকারীর নাম/নোট লিখুন:', 'Delivered') || 'Delivered') : '';
-  const dt = nextState ? new Date().toISOString().slice(0, 10) : '';
+  const dt = nextState ? todayBD() : '';
   gifts[lookupKey] = { delivered: nextState, date: dt, note, updatedBy: currentUser };
   localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
   cfPost('/api/gift/status', { lookupKey, delivered: nextState, date: dt, note, updatedBy: currentUser });
@@ -1879,7 +1882,7 @@ function refreshAutoInvoice() {
   }
   inp.readOnly = true;
   const dtEl = document.getElementById('inpDate');
-  const dt = (dtEl && dtEl.value) ? dtEl.value : new Date().toISOString().slice(0, 10);
+  const dt = (dtEl && dtEl.value) ? dtEl.value : todayBD();
   const ym = dt.slice(2, 4) + dt.slice(5, 7);
   const qtyVal = Number(document.getElementById('inpQty')?.value) || 0;
   const amtVal = Number(document.getElementById('inpSaleAmt')?.value) || 0;
@@ -1984,6 +1987,12 @@ function onSelectRetailer() {
   updateLiveCalc();
 }
 
+function fillFullDue() {
+  const key = document.getElementById('inpRetailer').value;
+  const due = key ? getRetailerStats(key).due : 0;
+  if (due > 0) { document.getElementById('inpCashPaid').value = due; updateLiveCalc(); }
+}
+
 function updateLiveCalc() {
   const key = document.getElementById('inpRetailer').value;
   const st = key ? getRetailerStats(key) : { due: 0 };
@@ -1992,6 +2001,12 @@ function updateLiveCalc() {
   const entryDue = saleAmt - cashPaid;
   document.getElementById('calcEntryDue').textContent = `৳${entryDue.toLocaleString()}`;
   document.getElementById('calcNewTotalDue').textContent = `৳${(st.due + entryDue).toLocaleString()}`;
+  const fillBtn = document.getElementById('btnFillDue');
+  if (fillBtn) {
+    const show = typeof entryMode !== 'undefined' && entryMode === 'due' && st.due > 0;
+    fillBtn.classList.toggle('hidden', !show);
+    fillBtn.textContent = `পুরো বাকি জমা নিন: ৳${(st.due || 0).toLocaleString()}`;
+  }
   refreshAutoInvoice();
   checkEntryWarnings();
 }
@@ -2016,8 +2031,10 @@ function checkEntryWarnings() {
   return warnings;
 }
 
+let lastEntrySaveAt = 0;
 function handleSaveEntry(ev) {
   ev.preventDefault();
+  if (Date.now() - lastEntrySaveAt < 2000) return; // a second click on Save within 2 seconds is ignored
   if (!isAdminUser()) { alert('🚫 অনুমতি নেই: SR অ্যাকাউন্ট থেকে Sale, Qty বা Cash এন্ট্রি লক করা আছে। শুধুমাত্র Admin ইনপুট দিতে পারবেন।'); return; }
   const key = document.getElementById('inpRetailer').value;
   const r = retailers.find(x => x.lookupKey === key);
@@ -2042,6 +2059,7 @@ function handleSaveEntry(ev) {
     status: 'Approved', enteredBy: currentUser, approvedBy: currentUser,
     note: document.getElementById('inpNote').value.trim()
   };
+  lastEntrySaveAt = Date.now();
   entries.unshift(payload);
   localStorage.setItem('md_cache_entries', JSON.stringify(entries));
   setSyncStatus('Saving...', 'bg-amber-500');
@@ -2504,7 +2522,7 @@ function recordPayout(recipient, suggestedAmt) {
   const val = prompt(`${recipient}-কে কত টাকা ইনসেনটিভ পেমেন্ট দিচ্ছেন?`, suggestedAmt);
   if (!val || isNaN(val) || Number(val) <= 0) return;
   const note = prompt('নোট:', 'Incentive Payment') || '';
-  const item = { id: 'PAY-' + Date.now(), date: new Date().toISOString().slice(0, 10), recipient, amount: Number(val), paidBy: currentUser, note };
+  const item = { id: 'PAY-' + Date.now(), date: todayBD(), recipient, amount: Number(val), paidBy: currentUser, note };
   payouts.push(item);
   localStorage.setItem('md_cache_payouts', JSON.stringify(payouts));
   cfPost('/api/payout/save', { payout: item });
@@ -2614,7 +2632,7 @@ function renderSRSummary() {
 
 function openClosingModal() {
   const dtInput = document.getElementById('closingDate');
-  if (!dtInput.value) dtInput.value = document.getElementById('inpDate').value || new Date().toISOString().slice(0, 10);
+  if (!dtInput.value) dtInput.value = document.getElementById('inpDate').value || todayBD();
   renderClosingText();
   document.getElementById('closingModal').classList.remove('hidden');
 }
@@ -2622,7 +2640,7 @@ function openClosingModal() {
 function renderClosingText() {
   const admin = isAdminUser();
   const u = getUserObj();
-  const selDate = document.getElementById('closingDate').value || new Date().toISOString().slice(0, 10);
+  const selDate = document.getElementById('closingDate').value || todayBD();
   const isCum = document.getElementById('closingCumulative').checked;
   const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
   let lines = [`*মোহাম্মাদীয়া ডিজিটাল — Daily Closing Summary*`, `তারিখ: ${selDate} (${isCum ? 'Cumulative Approved' : 'Selected Date'})`, `----------------------------------`];
