@@ -38,6 +38,16 @@ jobs:
       - name: Create the Android project
         run: npx cap add android
 
+      # Keep the page below the status bar and camera: the WebView gets margins for the
+      # system bars (adjustMarginsForEdgeToEdge in capacitor.config.json), and the bars
+      # get the portal's dark header colour with light icons.
+      - name: Status bar and navigation bar colours
+        run: |
+          STYLES=android/app/src/main/res/values/styles.xml
+          sed -i 's#<item name="android:background">@null</item>#<item name="android:background">@null</item>\n        <item name="android:windowBackground">\#FF132633</item>\n        <item name="android:statusBarColor">\#FF132633</item>\n        <item name="android:navigationBarColor">\#FF132633</item>\n        <item name="android:windowLightStatusBar">false</item>#' "$STYLES"
+          grep -q statusBarColor "$STYLES"
+          cat "$STYLES"
+
       # Same signing key on every build, so a new APK installs over the old one
       - name: Use the project's signing key
         run: |
