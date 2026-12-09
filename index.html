@@ -11,6 +11,12 @@
   .tab-active { background: linear-gradient(135deg, #132A3A 0%, #1F4E5F 100%); color: #FFFFFF; border-color: #132A3A; box-shadow: 0 4px 12px rgba(19,42,58,0.22); }
   .tab-inactive { background: #FFFFFF; color: #334155; border-color: #CBD5E1; }
   .tab-inactive:hover { background: #F8FAFC; }
+  /* Sidebar menu */
+  .side-item { display: flex; align-items: center; gap: .65rem; width: 100%; text-align: left; padding: .7rem .85rem; border-radius: .65rem;
+               font-weight: 700; font-size: .9rem; color: #CBD5E1; transition: background .15s, color .15s; }
+  .side-item:hover { background: rgba(255,255,255,.08); color: #FFFFFF; }
+  .side-item.active { background: #FBBF24; color: #1F3A4D; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .side-item .ico { width: 1.6rem; text-align: center; font-size: 1.05rem; }
   @media print {
     body * { visibility: hidden !important; }
     #printArea, #printArea * { visibility: visible !important; }
@@ -53,14 +59,39 @@
 
 <!-- MAIN PORTAL -->
 <div id="mainPortal" class="hidden">
+  <!-- SIDEBAR MENU: always open on wide screens, slides in from the left on phones -->
+  <div id="sideNavBackdrop" onclick="toggleSideNav(false)" class="hidden lg:hidden fixed inset-0 bg-black/50 z-40"></div>
+  <aside id="sideNav" class="fixed top-0 left-0 h-full w-64 z-50 bg-gradient-to-b from-[#102432] via-[#1B3B4E] to-[#134E4A] text-white shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-4 border-b border-white/10">
+      <div>
+        <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-[10px] px-2 py-0.5 rounded">SYMPHONY</span>
+        <div class="font-extrabold text-base mt-1">Mohammadia Digital</div>
+        <div id="sideNavUser" class="text-[11px] text-slate-300"></div>
+      </div>
+      <button type="button" onclick="toggleSideNav(false)" class="lg:hidden text-2xl leading-none text-slate-300 px-1" aria-label="Close menu">&times;</button>
+    </div>
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+      <button onclick="switchTab('entry')" id="tab-entry" class="side-item active"><span class="ico">⚡</span>Daily Entry</button>
+      <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
+      <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>বিজয় ধামাকা ও তেল স্টক</button>
+      <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
+      <button onclick="switchTab('incentive')" id="tab-incentive" class="side-item"><span class="ico">💰</span>Incentive &amp; Payout</button>
+      <button onclick="switchTab('summary')" id="tab-summary" class="side-item"><span class="ico">📊</span>Summary &amp; Audit</button>
+    </nav>
+  </aside>
+
+  <div class="lg:pl-64">
   <header class="bg-gradient-to-r from-[#102432] via-[#1B3B4E] to-[#134E4A] text-white shadow-lg sticky top-0 z-30 border-b border-amber-400/30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
+      <div class="flex items-start gap-3">
+        <button type="button" onclick="toggleSideNav(true)" class="lg:hidden mt-0.5 shrink-0 bg-white/10 hover:bg-white/20 rounded-lg w-10 h-10 flex items-center justify-center text-xl font-bold" aria-label="Menu">☰</button>
+        <div>
         <div class="flex items-center gap-2">
           <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">SYMPHONY</span>
           <h1 id="headerTitle" class="text-lg sm:text-xl font-bold tracking-tight">মোহাম্মাদীয়া ডিজিটাল</h1>
         </div>
         <p id="headerSub" class="text-xs text-slate-300 mt-0.5">বিজয় ধামাকা অফার-২০২৬ • ৩০ ডিসেম্বর ২০২৬ শেষ সময়</p>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -116,16 +147,6 @@
         <div id="kpiIncSub" class="text-[11px] text-slate-200 mt-0.5">-</div>
       </div>
     </section>
-
-    <!-- NAVIGATION TABS -->
-    <nav class="flex flex-wrap gap-2">
-      <button onclick="switchTab('entry')" id="tab-entry" class="tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">⚡ Daily Entry</button>
-      <button onclick="switchTab('lottery')" id="tab-lottery" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">🎰 ডেইলি রিটেইলার লটারি</button>
-      <button onclick="switchTab('offer')" id="tab-offer" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">🎁 বিজয় ধামাকা ও তেল স্টক</button>
-      <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">📒 Retailers, Due &amp; Age</button>
-      <button onclick="switchTab('incentive')" id="tab-incentive" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">💰 Incentive &amp; Payout</button>
-      <button onclick="switchTab('summary')" id="tab-summary" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">📊 Summary &amp; Audit</button>
-    </nav>
 
     <!-- TAB 1: DAILY ENTRY -->
     <section id="view-entry" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -566,6 +587,7 @@
     </section>
 
   </main>
+  </div>
 </div>
 
 <!-- LIVE LOTTERY SPINNER MODAL -->
@@ -1166,6 +1188,8 @@ async function logoutToGate() {
 }
 
 function closeAnyOpenModal() {
+  const nav = document.getElementById('sideNav');
+  if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
   const modals = ['entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
@@ -1198,8 +1222,19 @@ function renderTabOnly(tabName) {
   ['entry', 'lottery', 'offer', 'ledger', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
-    if (btn) btn.className = (t === tabName ? 'tab-active' : 'tab-inactive') + ' px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border';
+    if (btn) btn.classList.toggle('active', t === tabName);
   });
+  toggleSideNav(false);
+  window.scrollTo({ top: 0 });
+}
+
+function toggleSideNav(open) {
+  const nav = document.getElementById('sideNav');
+  if (!nav) return;
+  nav.classList.toggle('-translate-x-full', !open);
+  document.getElementById('sideNavBackdrop').classList.toggle('hidden', !open);
+  const who = document.getElementById('sideNavUser');
+  if (who && typeof currentUser !== 'undefined') who.textContent = currentUser ? `Login: ${currentUser}` : '';
 }
 
 function switchTab(tabName) {
