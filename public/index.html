@@ -222,7 +222,18 @@
       </form>
 
       <div class="pt-4 border-t">
-        <h3 class="text-sm font-bold text-slate-700 mb-2">সাম্প্রতিক এন্ট্রি তালিকা</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-bold text-slate-700">সাম্প্রতিক এন্ট্রি তালিকা <span class="text-[11px] font-semibold text-slate-400">(সব এন্ট্রি, নতুন থেকে পুরোনো)</span></h3>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <input type="text" id="recentSearch" oninput="resetRecentPaging()" placeholder="দোকান / মেমো / বাজার খুঁজুন..." class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <select id="recentSr" onchange="resetRecentPaging()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold">
+              <option value="ALL">All SR</option><option value="MILON">MILON</option><option value="HABIB">HABIB</option><option value="RANA">RANA</option><option value="RUHUL">RUHUL</option>
+            </select>
+            <label class="inline-flex items-center gap-1 text-slate-600">From <input type="date" id="recentFrom" onchange="resetRecentPaging()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+            <label class="inline-flex items-center gap-1 text-slate-600">To <input type="date" id="recentTo" onchange="resetRecentPaging()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+          </div>
+        </div>
+        <div id="recentSummary" class="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 mb-2"></div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
             <thead>
@@ -241,6 +252,7 @@
             <tbody id="recentEntryBody"></tbody>
           </table>
         </div>
+        <div class="text-center pt-2"><button type="button" id="recentMoreBtn" onclick="showMoreRecent()" class="hidden px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300">আরো দেখুন ⬇</button></div>
       </div>
     </section>
 
@@ -826,6 +838,37 @@
   </div>
 </div>
 
+<!-- RETAILER LEDGER MODAL (sits under the edit and memo modals, which open on top of it) -->
+<div id="ledgerModal" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-5xl max-h-[94vh] flex flex-col">
+    <div class="flex justify-between items-start gap-2 border-b p-4">
+      <div>
+        <h3 id="ledgerModalTitle" class="text-base font-bold text-[#1F3A4D]">📒 রিটেইলার লেজার</h3>
+        <div id="ledgerModalSub" class="text-xs text-slate-500"></div>
+      </div>
+      <button type="button" onclick="closeLedgerModal()" class="text-slate-500 text-2xl font-bold leading-none">&times;</button>
+    </div>
+    <div id="ledgerModalCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-4 pb-2 text-xs"></div>
+    <div class="overflow-auto px-4 flex-1">
+      <table class="w-full text-xs border-collapse">
+        <thead class="sticky top-0">
+          <tr class="bg-[#1F3A4D] text-white">
+            <th class="p-2 text-left">Date</th><th class="p-2 text-left">Memo No</th><th class="p-2 text-right">Qty</th>
+            <th class="p-2 text-right">Bill (৳)</th><th class="p-2 text-right">Paid (৳)</th><th class="p-2 text-right">Balance / বাকি (৳)</th>
+            <th class="p-2 text-left">Note</th><th class="p-2 text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerModalBody"></tbody>
+      </table>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2 border-t p-3">
+      <button type="button" id="ledgerAddBtn" onclick="ledgerAddEntry()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-[#1F3A4D]">+ নতুন এন্ট্রি</button>
+      <button type="button" onclick="sendRetailerWA(activeLedgerKey)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">📲 WA</button>
+      <button type="button" onclick="closeLedgerModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- MEMO PRINT / WHATSAPP MODAL -->
 <div id="entryEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="handleSaveEntryEdit(event)" class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
@@ -835,6 +878,10 @@
     </div>
     <input type="hidden" id="editEntryId" />
     <div class="text-xs text-slate-600">দোকান: <strong id="editEntryShop" class="text-[#1F3A4D]">-</strong></div>
+    <label class="block text-xs font-bold text-slate-700">রিটেইলার (ভুল দোকানে এন্ট্রি হলে এখান থেকে বদলান)
+      <input type="text" id="editEntryShopSearch" oninput="fillEditRetailerOptions()" placeholder="দোকান / বাজার খুঁজুন..." class="mt-1 w-full border border-slate-300 rounded-t-lg px-2 py-1 text-xs bg-amber-50/60" />
+      <select id="editEntryRetailer" class="w-full border border-t-0 border-slate-300 rounded-b-lg px-2 py-1.5 text-sm"></select>
+    </label>
     <div class="grid grid-cols-2 gap-3 text-xs">
       <label class="block font-bold text-slate-700">Date<input type="date" id="editEntryDate" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
       <label class="block font-bold text-slate-700">Memo No<input type="text" id="editEntryInvoice" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
@@ -1249,7 +1296,7 @@ function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
   [populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
-   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary].forEach(fn => {
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
 }
@@ -1747,6 +1794,7 @@ async function saveSharedSetting(key, value) {
 }
 
 // Escapes text for use inside onclick="fn('...')" (e.g. shop names with an apostrophe)
+function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function jq(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
 function updateOilStock() {
@@ -2021,10 +2069,33 @@ function renderKPIs() {
   }
 }
 
+const RECENT_PAGE = 50;
+let recentLimit = RECENT_PAGE;
+function resetRecentPaging() { recentLimit = RECENT_PAGE; renderRecentEntries(); }
+function showMoreRecent() { recentLimit += RECENT_PAGE; renderRecentEntries(); }
+// Newest first: by date, then by when the entry was made
+const byNewest = (a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id));
+const byOldest = (a, b) => -byNewest(a, b);
+
 function renderRecentEntries() {
-  document.getElementById('recentEntryBody').innerHTML = getScopedEntries().slice(0, 20).map(e => `
+  const q = (document.getElementById('recentSearch')?.value || '').toLowerCase().trim();
+  const sr = document.getElementById('recentSr')?.value || 'ALL';
+  const from = document.getElementById('recentFrom')?.value || '';
+  const to = document.getElementById('recentTo')?.value || '';
+  const list = getScopedEntries().filter(e =>
+    (sr === 'ALL' || e.dsr === sr) && (!from || e.date >= from) && (!to || e.date <= to) &&
+    (!q || `${e.retailerName} ${e.invoiceNo} ${e.market || ''} ${e.lookupKey}`.toLowerCase().includes(q))
+  ).sort(byNewest);
+  const counted = list.filter(e => e.status === 'Approved');
+  const sumQty = counted.reduce((s, e) => s + e.qty, 0), sumSale = counted.reduce((s, e) => s + e.saleAmount, 0), sumCash = counted.reduce((s, e) => s + e.cashPaid, 0);
+  document.getElementById('recentSummary').innerHTML =
+    `মোট ${list.length} টি এন্ট্রি • Qty: <strong>${sumQty.toLocaleString()}</strong> Pcs • Sale: <strong class="text-blue-700">৳${sumSale.toLocaleString()}</strong> • Paid: <strong class="text-emerald-700">৳${sumCash.toLocaleString()}</strong> • Due: <strong class="text-rose-600">৳${(sumSale - sumCash).toLocaleString()}</strong>` +
+    (list.length > recentLimit ? ` <span class="text-slate-400">(প্রথম ${recentLimit} টি দেখানো হচ্ছে)</span>` : '');
+  const moreBtn = document.getElementById('recentMoreBtn');
+  if (moreBtn) moreBtn.classList.toggle('hidden', list.length <= recentLimit);
+  document.getElementById('recentEntryBody').innerHTML = list.slice(0, recentLimit).map(e => `
     <tr class="border-b hover:bg-slate-50">
-      <td class="p-2">${e.date}</td><td class="p-2 font-bold text-blue-800">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2">${e.retailerName}</td>
+      <td class="p-2">${e.date}</td><td class="p-2 font-bold text-blue-800">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2"><button type="button" onclick="openLedgerModal('${jq(e.lookupKey)}')" class="text-left hover:underline">${e.retailerName}</button></td>
       <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}</td>
       <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">${e.status}</span></td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
@@ -2047,7 +2118,20 @@ function openEntryEditModal(id) {
   document.getElementById('editEntrySale').value = e.saleAmount || 0;
   document.getElementById('editEntryCash').value = e.cashPaid || 0;
   document.getElementById('editEntryNote').value = e.note || '';
+  document.getElementById('editEntryShopSearch').value = '';
+  fillEditRetailerOptions(e.lookupKey);
   document.getElementById('entryEditModal').classList.remove('hidden');
+}
+
+function fillEditRetailerOptions(selectedKey) {
+  const sel = document.getElementById('editEntryRetailer');
+  const keep = selectedKey || sel.value;
+  const q = (document.getElementById('editEntryShopSearch').value || '').toLowerCase();
+  let list = retailers.filter(r => !q || r.lookupKey.toLowerCase().includes(q) || (r.market || '').toLowerCase().includes(q));
+  const cur = retailers.find(r => r.lookupKey === keep);
+  if (cur && !list.includes(cur)) list = [cur, ...list];
+  sel.innerHTML = list.map(r => `<option value="${esc(r.lookupKey)}">${esc(r.lookupKey)} — ${esc(r.market || '')}</option>`).join('');
+  if (keep) sel.value = keep;
 }
 
 function closeEntryEditModal() { document.getElementById('entryEditModal').classList.add('hidden'); }
@@ -2067,6 +2151,10 @@ async function handleSaveEntryEdit(ev) {
     status: 'Approved',
     note: document.getElementById('editEntryNote').value.trim()
   };
+  const shop = retailers.find(r => r.lookupKey === document.getElementById('editEntryRetailer').value);
+  if (shop && shop.lookupKey !== entries[idx].lookupKey) {
+    Object.assign(changes, { lookupKey: shop.lookupKey, retailerId: shop.id, dsr: shop.dsr, retailerName: shop.name, market: shop.market });
+  }
   setSyncStatus('Saving...', 'bg-amber-500');
   const res = await cfPost('/api/entry/update', { entryId: id, ...changes, actor: currentUser });
   if (!res || res.error) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('সেভ হয়নি: ' + ((res && res.error) || 'Network error')); }
@@ -2175,19 +2263,78 @@ function renderLedger() {
   document.getElementById('ledgerTableBody').innerHTML = rows.map(x => `
     <tr class="border-b hover:bg-slate-50">
       <td class="p-2 font-bold">${x.dsr}</td>
-      <td class="p-2 font-bold">${x.name} ${x.photoUrl ? '🖼️' : ''}</td>
+      <td class="p-2 font-bold"><button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left text-[#1F3A4D] hover:underline">${x.name}</button> ${x.photoUrl ? '🖼️' : ''}</td>
       <td class="p-2 text-slate-600">${x.market} • ${x.bkash}</td>
       <td class="p-2 text-right font-bold text-[#1F3A4D]">${x.target}</td>
       <td class="p-2 text-right font-bold ${x.soldQty === 0 ? 'text-amber-600' : 'text-emerald-700'}">${x.soldQty}</td>
       <td class="p-2 text-right font-extrabold ${x.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${x.due.toLocaleString()}</td>
       <td class="p-2 text-center">${x.due > 0 ? `${x.dueAge} দিন` : '-'}</td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
+        <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">📒 Ledger</button>
         ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">+ Entry</button>` : ''}
         <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">WA</button>
         ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
       </td>
     </tr>
   `).join('');
+}
+
+// ---------- Per-retailer ledger: every transaction with a running balance ----------
+let activeLedgerKey = null;
+function openLedgerModal(lookupKey) {
+  activeLedgerKey = lookupKey;
+  renderLedgerModal();
+  document.getElementById('ledgerModal').classList.remove('hidden');
+}
+function closeLedgerModal() { activeLedgerKey = null; document.getElementById('ledgerModal').classList.add('hidden'); }
+function ledgerAddEntry() {
+  const key = activeLedgerKey; const due = getRetailerStats(key).due;
+  closeLedgerModal(); quickCollectDue(key, due);
+}
+
+// A negative balance means the shop has paid in advance
+const balText = (n) => n < 0 ? `৳${(-n).toLocaleString()} অগ্রিম` : `৳${n.toLocaleString()}`;
+
+function renderLedgerModal() {
+  if (!activeLedgerKey) return;
+  const admin = isAdminUser();
+  const st = getRetailerStats(activeLedgerKey);
+  const tx = getScopedEntries().filter(e => e.lookupKey === activeLedgerKey).sort(byOldest);
+  document.getElementById('ledgerModalTitle').textContent = `📒 লেজার: ${st.name || activeLedgerKey}`;
+  document.getElementById('ledgerModalSub').textContent = `SR: ${st.dsr || '-'} • বাজার: ${st.market || '-'} • মালিক: ${st.owner || '-'} • bKash: ${st.bkash || '-'}`;
+  const card = (label, val, cls) => `<div class="bg-slate-50 border border-slate-200 rounded-lg p-2"><div class="text-slate-500 font-semibold">${label}</div><div class="text-sm font-extrabold ${cls}">${val}</div></div>`;
+  document.getElementById('ledgerModalCards').innerHTML =
+    card('Target / Sold', `${st.target} / ${st.soldQty} Pcs`, 'text-[#1F3A4D]') +
+    card('মোট বিল (Sale)', `৳${st.saleAmt.toLocaleString()}`, 'text-blue-700') +
+    card('মোট জমা (Paid)', `৳${st.cashPaid.toLocaleString()}`, 'text-emerald-700') +
+    card('বর্তমান বাকি (Due)', balText(st.due), st.due > 0 ? 'text-rose-600' : 'text-slate-600') +
+    card('বাকির বয়স', st.due > 0 ? `${st.dueAge} দিন` : '-', 'text-rose-500');
+  document.getElementById('ledgerAddBtn').classList.toggle('hidden', !admin);
+
+  let bal = 0;
+  const rows = tx.map(e => {
+    const counted = e.status === 'Approved';
+    if (counted) bal += e.saleAmount - e.cashPaid;
+    return `
+    <tr class="border-b hover:bg-slate-50 ${counted ? '' : 'line-through text-slate-400'}">
+      <td class="p-2 whitespace-nowrap">${e.date}</td><td class="p-2 font-bold text-blue-800">${esc(e.invoiceNo)}</td>
+      <td class="p-2 text-right font-bold">${e.qty}</td>
+      <td class="p-2 text-right">${e.saleAmount ? '৳' + e.saleAmount.toLocaleString() : '-'}</td>
+      <td class="p-2 text-right text-emerald-700 font-bold">${e.cashPaid ? '৳' + e.cashPaid.toLocaleString() : '-'}</td>
+      <td class="p-2 text-right font-extrabold ${bal > 0 ? 'text-rose-600' : 'text-slate-600'}">${balText(bal)}${counted ? '' : ' <span class="no-underline text-[10px]">(Rejected — হিসাবের বাইরে)</span>'}</td>
+      <td class="p-2 text-slate-500">${esc(e.note || '')}</td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">
+        <button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>
+        ${admin ? `<button onclick="openEntryEditModal('${e.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button><button onclick="deleteEntry('${e.id}')" class="bg-rose-600 text-white px-2 py-0.5 rounded font-bold">Delete</button>` : ''}
+      </td>
+    </tr>`;
+  });
+  document.getElementById('ledgerModalBody').innerHTML = rows.join('') +
+    (tx.length ? `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300">
+      <td class="p-2" colspan="2">মোট (${tx.length} টি লেনদেন)</td><td class="p-2 text-right">${st.soldQty}</td>
+      <td class="p-2 text-right text-blue-700">৳${st.saleAmt.toLocaleString()}</td><td class="p-2 text-right text-emerald-700">৳${st.cashPaid.toLocaleString()}</td>
+      <td class="p-2 text-right ${st.due > 0 ? 'text-rose-600' : ''}">${balText(st.due)}</td><td colspan="2"></td></tr>`
+      : '<tr><td colspan="8" class="p-4 text-center text-slate-400">এই রিটেইলারের কোনো লেনদেন নেই</td></tr>');
 }
 
 function sendRetailerWA(lookupKey) {
