@@ -3,10 +3,11 @@
   "appName": "Mohammadia Digital",
   "webDir": "www",
   "server": {
+    "url": "https://mohammadia-lottery-api.sksobuj7171.workers.dev",
     "androidScheme": "https",
-    "cleartext": true
+    "cleartext": false
   },
   "android": {
-    "allowMixedContent": true
+    "allowMixedContent": false
   }
 }
