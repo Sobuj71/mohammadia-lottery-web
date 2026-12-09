@@ -372,13 +372,23 @@ export default {
           return json({ success: true });
         }
         const status = b.status === 'Rejected' ? 'Rejected' : 'Approved';
+        // An entry made for the wrong shop can be moved to the right one; the shop details come from the retailers table
+        let shop = { retailer_key: old.retailer_key, retailer_id: old.retailer_id, dsr: old.dsr, retailer_name: old.retailer_name, market: old.market };
+        if (b.lookupKey && b.lookupKey !== old.retailer_key) {
+          const r = await db.prepare('SELECT * FROM retailers WHERE lookup_key = ?').bind(b.lookupKey).first();
+          if (!r) return json({ error: 'Retailer not found' }, 404);
+          shop = { retailer_key: r.lookup_key, retailer_id: r.retailer_id || '', dsr: r.dsr, retailer_name: r.name, market: r.market || '' };
+        }
         await db.prepare(`
-          UPDATE daily_sales SET sale_date = ?, invoice_no = ?, sale_pcs = ?, sale_amount = ?, cash_paid = ?, status = ?, note = ?, approved_by = ?
+          UPDATE daily_sales SET sale_date = ?, invoice_no = ?, sale_pcs = ?, sale_amount = ?, cash_paid = ?, status = ?, note = ?, approved_by = ?,
+            retailer_key = ?, retailer_id = ?, dsr = ?, retailer_name = ?, market = ?
           WHERE entry_id = ?
         `).bind(b.date || old.sale_date, b.invoiceNo ?? old.invoice_no, Number(b.qty) || 0, Number(b.saleAmount) || 0,
-                Number(b.cashPaid) || 0, status, b.note ?? old.note, actor, b.entryId).run();
-        await audit(actor, 'ENTRY_EDIT', `${b.entryId} - ${old.retailer_name}`,
-          `Before: ${oldInfo} -> After: ${b.date} | ${b.invoiceNo} | ${Number(b.qty) || 0} Pcs | Sale ${Number(b.saleAmount) || 0} | Paid ${Number(b.cashPaid) || 0} | ${status}`);
+                Number(b.cashPaid) || 0, status, b.note ?? old.note, actor,
+                shop.retailer_key, shop.retailer_id, shop.dsr, shop.retailer_name, shop.market, b.entryId).run();
+        const moved = shop.retailer_key !== old.retailer_key ? ` | Shop: ${old.retailer_name} -> ${shop.retailer_name}` : '';
+        await audit(actor, 'ENTRY_EDIT', `${b.entryId} - ${shop.retailer_name}`,
+          `Before: ${oldInfo} -> After: ${b.date} | ${b.invoiceNo} | ${Number(b.qty) || 0} Pcs | Sale ${Number(b.saleAmount) || 0} | Paid ${Number(b.cashPaid) || 0} | ${status}${moved}`);
         return json({ success: true });
       }
 
