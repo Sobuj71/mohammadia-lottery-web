@@ -35,7 +35,7 @@ CREATE TABLE daily_sales (
   sale_amount REAL DEFAULT 0,
   cash_paid REAL DEFAULT 0,
   invoice_no TEXT,
-  status TEXT DEFAULT 'Pending',
+  status TEXT DEFAULT 'Approved',
   entered_by TEXT,
   approved_by TEXT,
   note TEXT

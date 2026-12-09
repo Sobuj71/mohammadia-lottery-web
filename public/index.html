@@ -88,7 +88,7 @@
       <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500 font-semibold">Approved Sold</div>
         <div id="kpiSold" class="text-xl font-extrabold text-emerald-700 mt-1">0 Pcs</div>
-        <div id="kpiPendingQty" class="text-[11px] text-amber-600 font-semibold mt-0.5">Pending: 0 Pcs</div>
+        <div id="kpiPendingQty" class="text-[11px] text-slate-500 font-semibold mt-0.5">0 Entries</div>
       </div>
       <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500 font-semibold">Remaining Target</div>
@@ -841,11 +841,6 @@
       <label class="block font-bold text-slate-700">Qty (Pcs)<input type="number" id="editEntryQty" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Sale (৳)<input type="number" id="editEntrySale" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Paid (৳)<input type="number" id="editEntryCash" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
-      <label class="block font-bold text-slate-700">Status
-        <select id="editEntryStatus" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm">
-          <option value="Approved">Approved</option><option value="Pending">Pending</option><option value="Rejected">Rejected</option>
-        </select>
-      </label>
       <label class="block font-bold text-slate-700 col-span-2">Note<input type="text" id="editEntryNote" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
     </div>
     <div class="flex justify-end gap-2 pt-2">
@@ -907,6 +902,8 @@ let currentUser = (sessionInfo && getAuthToken()) ? sessionInfo.id : null;
 let tabHistory = ['entry'];
 let retailers = [];
 let entries = [];
+// No approval step: admins enter sales directly, so a Pending entry counts as Approved.
+const approveAll = (list) => list.map(e => (e.status === 'Pending' || !e.status) ? { ...e, status: 'Approved' } : e);
 let gifts = {};
 let lotteryWinners = JSON.parse(localStorage.getItem('md_cache_lottery') || '[]');
 let lotteryGiftItems = JSON.parse(localStorage.getItem('md_lottery_gift_items') || '[]');
@@ -951,7 +948,7 @@ async function loadPortalState() {
       rowIndex: x.rowIndex || (5 + i),
       lookupKey: x.lookupKey || `${x.name} [${x.dsr} - ${x.id || 'NO-ID'}]`
     }));
-    entries = res.entries || [];
+    entries = approveAll(res.entries || []);
     gifts = res.gifts || {};
     if (res.winners) lotteryWinners = res.winners;
     if (res.giftItems) lotteryGiftItems = res.giftItems;
@@ -971,7 +968,7 @@ async function loadPortalState() {
   if (!currentUser) return; // session expired: login screen already shown
   // Offline: show the last data this device loaded
   retailers = JSON.parse(localStorage.getItem('md_cache_retailers') || '[]');
-  entries = JSON.parse(localStorage.getItem('md_cache_entries') || '[]');
+  entries = approveAll(JSON.parse(localStorage.getItem('md_cache_entries') || '[]'));
   setSyncStatus('● Offline Cache', 'bg-rose-600');
   refreshAllUI();
 }
@@ -1142,7 +1139,7 @@ function loadFromGoogleSheet() {
           rowIndex: r.rowIndex || (5 + i),
           lookupKey: `${r.name} [${r.dsr} - ${r.id || 'NO-ID'}]`
         }));
-        entries = res.entries || [];
+        entries = approveAll(res.entries || []);
         gifts = res.gifts || {};
         if (res.winners) lotteryWinners = res.winners;
         if (res.giftItems) lotteryGiftItems = res.giftItems;
@@ -1170,7 +1167,7 @@ function loadFromGoogleSheet() {
 
 function loadFromLocalCache() {
   retailers = JSON.parse(localStorage.getItem('md_cache_retailers') || '[]');
-  entries = JSON.parse(localStorage.getItem('md_cache_entries') || '[]');
+  entries = approveAll(JSON.parse(localStorage.getItem('md_cache_entries') || '[]'));
   gifts = JSON.parse(localStorage.getItem('md_cache_gifts') || '{}');
   lotteryWinners = JSON.parse(localStorage.getItem('md_cache_lottery') || '[]');
   lotteryGiftItems = JSON.parse(localStorage.getItem('md_lottery_gift_items') || '[]');
@@ -1997,9 +1994,8 @@ function renderKPIs() {
   document.getElementById('kpiCollectAmt').textContent = `৳${totCollected.toLocaleString()}`;
   document.getElementById('kpiCollectPct').textContent = `Sale − Due • ${totSale ? ((totCollected / totSale) * 100).toFixed(1) : '0.0'}%`;
   document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d`;
-  const pendingQty = eList.filter(e => e.status === 'Pending').reduce((s, e) => s + e.qty, 0);
   const pendEl = document.getElementById('kpiPendingQty');
-  if (pendEl) pendEl.textContent = `Pending: ${pendingQty} Pcs`;
+  if (pendEl) pendEl.textContent = `${approved.length} Entries`;
 
   const allCompanySold = entries.filter(e => e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
   if (currentUser === 'MAMUN' || currentUser === 'CHANDAN') {
@@ -2042,7 +2038,6 @@ function openEntryEditModal(id) {
   document.getElementById('editEntryQty').value = e.qty || 0;
   document.getElementById('editEntrySale').value = e.saleAmount || 0;
   document.getElementById('editEntryCash').value = e.cashPaid || 0;
-  document.getElementById('editEntryStatus').value = e.status || 'Approved';
   document.getElementById('editEntryNote').value = e.note || '';
   document.getElementById('entryEditModal').classList.remove('hidden');
 }
@@ -2061,7 +2056,7 @@ async function handleSaveEntryEdit(ev) {
     qty: Number(document.getElementById('editEntryQty').value) || 0,
     saleAmount: Number(document.getElementById('editEntrySale').value) || 0,
     cashPaid: Number(document.getElementById('editEntryCash').value) || 0,
-    status: document.getElementById('editEntryStatus').value,
+    status: 'Approved',
     note: document.getElementById('editEntryNote').value.trim()
   };
   setSyncStatus('Saving...', 'bg-amber-500');

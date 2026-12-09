@@ -78,6 +78,8 @@ async function ensureAuthTables(db) {
         .bind(u.id, u.role, u.dsr, u.label, await hashPin(u.pin)).run();
     }
   }
+  // Admins enter every sale themselves, so there is no approval step: older entries left Pending are approved once.
+  try { await db.prepare("UPDATE daily_sales SET status = 'Approved' WHERE status IS NULL OR status = '' OR status = 'Pending'").run(); } catch (_) {}
   authReady = true;
 }
 
@@ -329,7 +331,7 @@ export default {
           const eBatch = b.entries.map(e => eStmt.bind(
             e.id, e.date, e.lookupKey, e.retailerId || '', e.dsr || '', e.retailerName || '', e.market || '',
             Number(e.qty) || 0, Number(e.saleAmount) || 0, Number(e.cashPaid) || 0, e.invoiceNo || '',
-            e.status || 'Approved', e.enteredBy || actor, e.approvedBy || actor, e.note || ''
+            e.status === 'Rejected' ? 'Rejected' : 'Approved', e.enteredBy || actor, e.approvedBy || actor, e.note || ''
           ));
           for (let i = 0; i < eBatch.length; i += 50) await db.batch(eBatch.slice(i, i + 50));
         }
@@ -345,7 +347,7 @@ export default {
           INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(p.id, p.date, p.lookupKey, p.retailerId || '', p.dsr, p.retailerName, p.market || '', Number(p.qty) || 0,
-                Number(p.saleAmount) || 0, Number(p.cashPaid) || 0, p.invoiceNo || '', p.status || 'Approved', actor, actor, p.note || '').run();
+                Number(p.saleAmount) || 0, Number(p.cashPaid) || 0, p.invoiceNo || '', 'Approved', actor, actor, p.note || '').run();
         await audit(actor, 'SALE_ENTRY', `${p.invoiceNo} - ${p.retailerName}`, `${p.qty} Pcs, ৳${p.saleAmount}`);
         return json({ success: true });
       }
@@ -369,7 +371,7 @@ export default {
           await audit(actor, 'ENTRY_DELETE', `${b.entryId} - ${old.retailer_name}`, `Deleted: ${oldInfo}`);
           return json({ success: true });
         }
-        const status = ['Approved', 'Pending', 'Rejected'].includes(b.status) ? b.status : old.status;
+        const status = b.status === 'Rejected' ? 'Rejected' : 'Approved';
         await db.prepare(`
           UPDATE daily_sales SET sale_date = ?, invoice_no = ?, sale_pcs = ?, sale_amount = ?, cash_paid = ?, status = ?, note = ?, approved_by = ?
           WHERE entry_id = ?
