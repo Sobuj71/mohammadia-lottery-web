@@ -38,7 +38,8 @@ CREATE TABLE daily_sales (
   status TEXT DEFAULT 'Approved',
   entered_by TEXT,
   approved_by TEXT,
-  note TEXT
+  note TEXT,
+  pay_method TEXT DEFAULT 'Cash'
 );
 
 CREATE TABLE offer_gift_status (

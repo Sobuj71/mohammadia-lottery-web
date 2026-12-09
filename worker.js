@@ -78,6 +78,8 @@ async function ensureAuthTables(db) {
         .bind(u.id, u.role, u.dsr, u.label, await hashPin(u.pin)).run();
     }
   }
+  // Payment method (Cash / bKash / Nagad / Bank) for each entry; added once to databases made before it existed
+  try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
   // Admins enter every sale themselves, so there is no approval step: older entries left Pending are approved once.
   try { await db.prepare("UPDATE daily_sales SET status = 'Approved' WHERE status IS NULL OR status = '' OR status = 'Pending'").run(); } catch (_) {}
   authReady = true;
@@ -119,7 +121,7 @@ async function buildState(db, user) {
     dsr: e.dsr || '', retailerName: e.retailer_name || '', market: e.market || '',
     qty: Number(e.sale_pcs) || 0, saleAmount: Number(e.sale_amount) || 0, cashPaid: Number(e.cash_paid) || 0,
     invoiceNo: e.invoice_no || '', status: e.status || 'Approved', enteredBy: e.entered_by || '',
-    approvedBy: e.approved_by || '', note: e.note || ''
+    approvedBy: e.approved_by || '', note: e.note || '', payMethod: e.pay_method || 'Cash'
   }));
 
   const gifts = {};
@@ -164,6 +166,9 @@ function mapWinner(w) {
     giftPhoto: w.gift_photo || '', status: w.status || 'Selected', updatedBy: w.updated_by || '', deliveryPhoto: w.delivery_photo || ''
   };
 }
+
+const PAY_METHODS = ['Cash', 'bKash', 'Nagad', 'Bank'];
+const payMethodOf = (m) => PAY_METHODS.includes(m) ? m : 'Cash';
 
 // ---------- main ----------
 export default {
@@ -324,14 +329,14 @@ export default {
         }
         if (Array.isArray(b.entries) && b.entries.length) {
           const eStmt = db.prepare(`
-            INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note, pay_method)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(entry_id) DO UPDATE SET status = excluded.status, approved_by = excluded.approved_by
           `);
           const eBatch = b.entries.map(e => eStmt.bind(
             e.id, e.date, e.lookupKey, e.retailerId || '', e.dsr || '', e.retailerName || '', e.market || '',
             Number(e.qty) || 0, Number(e.saleAmount) || 0, Number(e.cashPaid) || 0, e.invoiceNo || '',
-            e.status === 'Rejected' ? 'Rejected' : 'Approved', e.enteredBy || actor, e.approvedBy || actor, e.note || ''
+            e.status === 'Rejected' ? 'Rejected' : 'Approved', e.enteredBy || actor, e.approvedBy || actor, e.note || '', payMethodOf(e.payMethod)
           ));
           for (let i = 0; i < eBatch.length; i += 50) await db.batch(eBatch.slice(i, i + 50));
         }
@@ -344,10 +349,10 @@ export default {
         const deny = adminOnly(); if (deny) return deny;
         const p = await request.json();
         await db.prepare(`
-          INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note, pay_method)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(p.id, p.date, p.lookupKey, p.retailerId || '', p.dsr, p.retailerName, p.market || '', Number(p.qty) || 0,
-                Number(p.saleAmount) || 0, Number(p.cashPaid) || 0, p.invoiceNo || '', 'Approved', actor, actor, p.note || '').run();
+                Number(p.saleAmount) || 0, Number(p.cashPaid) || 0, p.invoiceNo || '', 'Approved', actor, actor, p.note || '', payMethodOf(p.payMethod)).run();
         await audit(actor, 'SALE_ENTRY', `${p.invoiceNo} - ${p.retailerName}`, `${p.qty} Pcs, ৳${p.saleAmount}`);
         return json({ success: true });
       }
@@ -381,11 +386,12 @@ export default {
         }
         await db.prepare(`
           UPDATE daily_sales SET sale_date = ?, invoice_no = ?, sale_pcs = ?, sale_amount = ?, cash_paid = ?, status = ?, note = ?, approved_by = ?,
-            retailer_key = ?, retailer_id = ?, dsr = ?, retailer_name = ?, market = ?
+            retailer_key = ?, retailer_id = ?, dsr = ?, retailer_name = ?, market = ?, pay_method = ?
           WHERE entry_id = ?
         `).bind(b.date || old.sale_date, b.invoiceNo ?? old.invoice_no, Number(b.qty) || 0, Number(b.saleAmount) || 0,
                 Number(b.cashPaid) || 0, status, b.note ?? old.note, actor,
-                shop.retailer_key, shop.retailer_id, shop.dsr, shop.retailer_name, shop.market, b.entryId).run();
+                shop.retailer_key, shop.retailer_id, shop.dsr, shop.retailer_name, shop.market,
+                payMethodOf(b.payMethod || old.pay_method), b.entryId).run();
         const moved = shop.retailer_key !== old.retailer_key ? ` | Shop: ${old.retailer_name} -> ${shop.retailer_name}` : '';
         await audit(actor, 'ENTRY_EDIT', `${b.entryId} - ${shop.retailer_name}`,
           `Before: ${oldInfo} -> After: ${b.date} | ${b.invoiceNo} | ${Number(b.qty) || 0} Pcs | Sale ${Number(b.saleAmount) || 0} | Paid ${Number(b.cashPaid) || 0} | ${status}${moved}`);
