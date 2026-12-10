@@ -126,7 +126,7 @@ async function buildState(db, user) {
   const [retR, entR, giftR, winR, giftPoolR, payR, audR, setR, hoR] = await Promise.all([
     q('SELECT * FROM retailers', 'SELECT * FROM retailers WHERE dsr = ?'),
     q('SELECT * FROM daily_sales ORDER BY sale_date DESC, entry_id DESC', 'SELECT * FROM daily_sales WHERE dsr = ? ORDER BY sale_date DESC, entry_id DESC'),
-    q('SELECT * FROM offer_gift_status', 'SELECT g.* FROM offer_gift_status g JOIN retailers r ON r.lookup_key = g.retailer_key WHERE r.dsr = ?'),
+    q('SELECT * FROM offer_gift_status', "SELECT g.* FROM offer_gift_status g JOIN retailers r ON (g.retailer_key = r.lookup_key OR g.retailer_key LIKE '%|' || r.lookup_key) WHERE r.dsr = ?"),
     q('SELECT * FROM lottery_winners ORDER BY draw_date ASC', 'SELECT * FROM lottery_winners WHERE dsr = ? ORDER BY draw_date ASC'),
     db.prepare('SELECT * FROM lottery_gifts').all(),
     q('SELECT * FROM incentive_payouts ORDER BY payout_date ASC', 'SELECT * FROM incentive_payouts WHERE recipient = ? ORDER BY payout_date ASC'),
@@ -197,6 +197,16 @@ const PAY_METHODS = ['Cash', 'bKash', 'Nagad', 'Bank'];
 const payMethodOf = (m) => PAY_METHODS.includes(m) ? m : 'Cash';
 
 // ---------- main ----------
+// The running offer: dates, slabs and lottery rules. Admin changes it in the portal (settings key 'campaign').
+const DEFAULT_CAMPAIGN = {
+  id: 'BIJOY-2026', name: 'বিজয় ধামাকা অফার-২০২৬', active: true, start: '2026-12-01', end: '2026-12-30',
+  lottery: true, lotteryMinPcs: 5, lotteryPrize: 'ডিসেম্বর ধামাকা লটারি গিফট', megaDraw: '2026-12-31'
+};
+async function loadCampaign(db) {
+  const row = await db.prepare("SELECT value FROM settings WHERE key = 'campaign'").first().catch(() => null);
+  try { return { ...DEFAULT_CAMPAIGN, ...(row && row.value ? JSON.parse(row.value) : {}) }; } catch (_) { return DEFAULT_CAMPAIGN; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -263,18 +273,19 @@ export default {
 
       // ===== Public: retailer lottery page (winners + gift names only) =====
       if (path === '/api/public/lottery' && request.method === 'GET') {
-        const month = '2026-12';
+        const camp = await loadCampaign(db);
         const [winR, giftR, eligR] = await Promise.all([
           db.prepare('SELECT * FROM lottery_winners ORDER BY draw_date ASC').all(),
           db.prepare("SELECT * FROM lottery_gifts WHERE id LIKE 'DEC31-%'").all(),
-          db.prepare("SELECT COUNT(*) AS n FROM (SELECT retailer_key FROM daily_sales WHERE status = 'Approved' AND sale_date LIKE ? GROUP BY retailer_key HAVING SUM(sale_pcs) >= 5)").bind(month + '%').first()
+          db.prepare("SELECT COUNT(*) AS n FROM (SELECT retailer_key FROM daily_sales WHERE status = 'Approved'  AND sale_date BETWEEN ? AND ? GROUP BY retailer_key HAVING SUM(sale_pcs) >= ?)").bind(camp.start, camp.end, Number(camp.lotteryMinPcs) || 5).first()
         ]);
         const winners = (winR.results || []).map(mapWinner).map(w => ({
           date: w.date, tier: w.tier, dsr: w.dsr, retailerName: w.retailerName, market: w.market,
           qualifiedQty: w.qualifiedQty, prize: w.prize, retailerPhoto: w.retailerPhoto, giftPhoto: w.giftPhoto,
           deliveryPhoto: w.deliveryPhoto, status: w.status
         }));
-        return json({ winners, dec31Gifts: splitGifts(giftR.results).dec31Gifts, eligibleCount: (eligR && eligR.n) || 0 });
+        return json({ winners, dec31Gifts: splitGifts(giftR.results).dec31Gifts, eligibleCount: (eligR && eligR.n) || 0,
+          campaign: { name: camp.name, active: camp.active, start: camp.start, end: camp.end, lottery: camp.lottery, lotteryMinPcs: camp.lotteryMinPcs, megaDraw: camp.megaDraw } });
       }
 
       // ===== Everything below needs a logged-in user =====
@@ -325,7 +336,7 @@ export default {
       if (path === '/api/settings/save' && isPost) {
         const deny = adminOnly(); if (deny) return deny;
         const b = await request.json();
-        if (!['oil_stock_total', 'offer_slab_photos', 'cash_handovers', 'fp_targets'].includes(b.key)) return json({ error: 'Unknown setting' }, 400);
+        if (!['oil_stock_total', 'offer_slab_photos', 'cash_handovers', 'fp_targets', 'campaign'].includes(b.key)) return json({ error: 'Unknown setting' }, 400);
         await db.prepare(`
           INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?, ?, ?, ?)
           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at
@@ -519,7 +530,7 @@ export default {
         const b = await request.json();
         const w = b.winner || {};
         const d = String(w.date || '').slice(0, 10);
-        const id = d === '2026-12-31' ? `${d}-${w.lookupKey}` : d;
+        const id = w.tier ? `${d}-${w.lookupKey}` : d;
 
         if (!user.isAdmin) {
           const existing = await db.prepare('SELECT * FROM lottery_winners WHERE id = ?').bind(id).first();
@@ -530,7 +541,7 @@ export default {
           return json({ success: true });
         }
 
-        const prizeWithTier = (w.tier && !String(w.prize || '').startsWith('[')) ? `[${w.tier}] ${w.prize}` : (w.prize || 'ডিসেম্বর ধামাকা লটারি গিফট');
+        const prizeWithTier = (w.tier && !String(w.prize || '').startsWith('[')) ? `[${w.tier}] ${w.prize}` : (w.prize || 'লটারি গিফট');
         await db.prepare(`
           INSERT INTO lottery_winners (id, draw_date, month_str, tier_label, lookup_key, dsr, retailer_name, market, qualified_qty, prize, retailer_photo, gift_photo, delivery_photo, status, updated_by)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -584,27 +595,32 @@ export default {
     const minute = nowDhaka.getMinutes();
     const todayStr = nowDhaka.toISOString().slice(0, 10);
     const monthStr = todayStr.slice(0, 7);
-    if (monthStr !== '2026-12' || todayStr === '2026-12-31') return;
+    const db = env.mohammadia_lottery_db_2026;
+    const camp = await loadCampaign(db);
+    // Only while an offer with a lottery is running, and not on the final (mega) draw day
+    if (!camp.active || !camp.lottery || todayStr < camp.start || todayStr > camp.end || todayStr === camp.megaDraw) return;
     if (!(hour === 23 && minute >= 31 && minute <= 59)) return;
 
-    const existing = await env.mohammadia_lottery_db_2026.prepare('SELECT id FROM lottery_winners WHERE draw_date = ?').bind(todayStr).first();
+    const existing = await db.prepare("SELECT id FROM lottery_winners WHERE draw_date = ? AND (tier_label IS NULL OR tier_label = '')").bind(todayStr).first();
     if (existing) return;
 
-    const wonRows = await env.mohammadia_lottery_db_2026.prepare("SELECT lookup_key FROM lottery_winners WHERE draw_date != '2026-12-31' AND month_str = ?").bind(monthStr).all();
+    // One regular win per shop per campaign
+    const wonRows = await db.prepare("SELECT lookup_key FROM lottery_winners WHERE (tier_label IS NULL OR tier_label = '') AND draw_date BETWEEN ? AND ?").bind(camp.start, camp.end).all();
     const wonSet = new Set((wonRows.results || []).map(r => r.lookup_key));
 
-    const salesRows = await env.mohammadia_lottery_db_2026.prepare("SELECT retailer_key, sale_pcs FROM daily_sales WHERE status = 'Approved' AND sale_date LIKE ?").bind(monthStr + '%').all();
+    const salesRows = await db.prepare("SELECT retailer_key, sale_pcs FROM daily_sales WHERE status = 'Approved' AND sale_date BETWEEN ? AND ?").bind(camp.start, todayStr).all();
     const qtyMap = {};
     (salesRows.results || []).forEach(s => { qtyMap[s.retailer_key] = (qtyMap[s.retailer_key] || 0) + (Number(s.sale_pcs) || 0); });
 
-    const retRows = await env.mohammadia_lottery_db_2026.prepare('SELECT * FROM retailers').all();
-    const pool = (retRows.results || []).map(r => ({ ...r, monthQty: qtyMap[r.lookup_key] || 0 })).filter(r => r.monthQty >= 5 && !wonSet.has(r.lookup_key));
+    const minPcs = Number(camp.lotteryMinPcs) || 5;
+    const retRows = await db.prepare('SELECT * FROM retailers').all();
+    const pool = (retRows.results || []).map(r => ({ ...r, monthQty: qtyMap[r.lookup_key] || 0 })).filter(r => r.monthQty >= minPcs && !wonSet.has(r.lookup_key));
     if (!pool.length) return;
 
     const picked = pool[Math.floor(Math.random() * pool.length)];
-    await env.mohammadia_lottery_db_2026.prepare(`
+    await db.prepare(`
       INSERT INTO lottery_winners (id, draw_date, month_str, tier_label, lookup_key, dsr, retailer_name, market, qualified_qty, prize, retailer_photo, gift_photo, delivery_photo, status, updated_by)
-      VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, 'ডিসেম্বর ধামাকা লটারি গিফট', ?, '', '', 'Selected', 'CF-CRON (11:31-11:59)')
-    `).bind(todayStr, todayStr, monthStr, picked.lookup_key, picked.dsr, picked.name, picked.market || '', picked.monthQty, picked.photo_url || '').run();
+      VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, '', '', 'Selected', 'CF-CRON (11:31-11:59)')
+    `).bind(todayStr, todayStr, monthStr, picked.lookup_key, picked.dsr, picked.name, picked.market || '', picked.monthQty, camp.lotteryPrize || 'লটারি গিফট', picked.photo_url || '').run();
   }
 };

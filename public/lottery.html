@@ -22,13 +22,13 @@
     <div class="flex items-start gap-3">
     <img src="/logo-mark.png" alt="Mohammadia Digital" class="h-14 w-14 bg-white rounded-xl p-1.5 object-contain shrink-0" />
     <div>
-      <span class="bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded">মোহাম্মাদীয়া ডিজিটাল • ডিসেম্বর ২০২৬ ক্যাম্পেইন</span>
-      <h1 class="text-xl sm:text-2xl font-extrabold mt-1">🎰 ডেইলি রিটেইলার লটারি ও ৩১ ডিসেম্বর মেগা ধামাকা</h1>
-      <p class="text-xs text-emerald-100 mt-0.5">রেগুলার: ≥5 Pcs Approved (মাসে ১ বার) • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due = ৳0 থাকা ৪ জন (রেগুলার বিজয়ীরাও গণ্য)</p>
+      <span id="campBadge" class="bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded">Mohammadia Digital</span>
+      <h1 id="campTitle" class="text-xl sm:text-2xl font-extrabold mt-1">🎰 ডেইলি রিটেইলার লটারি</h1>
+      <p id="campRule" class="text-xs text-emerald-100 mt-0.5"></p>
     </div>
     </div>
     <div class="bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-right">
-      <div class="text-[11px] text-amber-300 font-bold">ডিসেম্বর ২০২৬ অবশিষ্ট দিন</div>
+      <div id="daysLeftLabel" class="text-[11px] text-amber-300 font-bold">অফার শেষ হতে</div>
       <div id="daysLeftText" class="text-lg font-extrabold">-- দিন</div>
     </div>
   </div>
@@ -37,14 +37,14 @@
 <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
   <!-- TOP SHOWCASE: 31 DEC EXCLUSIVE 4-TIER GIFTS -->
-  <section class="bg-[#0E2A47] text-white rounded-2xl p-4 sm:p-5 border-l-4 border-[#F26B1D] space-y-3">
+  <section id="megaSection" class="bg-[#0E2A47] text-white rounded-2xl p-4 sm:p-5 border-l-4 border-[#F26B1D] space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
       <div>
-        <span class="bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">👑 ৩১ ডিসেম্বর ২০২৬ মেগা এক্সক্লুসিভ লটারি</span>
+        <span id="megaBadge" class="bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">👑 মেগা এক্সক্লুসিভ লটারি</span>
         <h2 class="text-lg sm:text-xl font-bold leading-tight text-white mt-1">🎁 স্ল্যাব অনুযায়ী ৪টি স্পেশাল গিফট (প্রতি স্ল্যাবে ১ জন বিজয়ী)</h2>
       </div>
-      <div class="text-[11px] bg-rose-600/80 border border-rose-300/40 px-3 py-1.5 rounded-xl font-bold text-amber-100">
-        শর্ত: ৩১ ডিসেম্বরের মধ্যে সম্পূর্ণ বকেয়া পরিশোধ (Due = ৳0) থাকতে হবে
+      <div class="text-[11px] bg-rose-600/80 border border-rose-300/40 px-3 py-1.5 rounded-xl font-bold text-amber-100" id="megaRule">
+        শর্ত: সম্পূর্ণ বকেয়া পরিশোধ (Due = ৳0) থাকতে হবে
       </div>
     </div>
     <div id="dec31ShowcaseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -82,11 +82,25 @@ let winners = [];
 let eligibleCount = 0;
 let dec31Gifts = {};
 
+// Offer name, dates and rules come from the portal's offer settings
+function applyCampaign(c) {
+  const bn = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const t = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  const days = Math.round((new Date(c.end + 'T00:00:00') - new Date(t + 'T00:00:00')) / 86400000);
+  const running = c.active && t >= c.start && t <= c.end;
+  document.getElementById('campBadge').textContent = `মোহাম্মাদীয়া ডিজিটাল • ${c.name}`;
+  document.getElementById('campTitle').textContent = `🎰 ডেইলি রিটেইলার লটারি${c.megaDraw ? ' ও মেগা ড্র' : ''}`;
+  document.getElementById('campRule').textContent = `${bn(c.start)} – ${bn(c.end)} • অফারের মধ্যে ≥${c.lotteryMinPcs || 5} পিস কেনা দোকান লটারিতে অংশ নেবে (প্রতি দোকান একবার)`;
+  document.getElementById('daysLeftLabel').textContent = running ? 'অফার শেষ হতে' : (c.active && t < c.start ? 'অফার শুরু' : 'অফারের অবস্থা');
+  document.getElementById('daysLeftText').textContent = running ? `${days} দিন বাকি` : (c.active && t < c.start ? bn(c.start) : 'শেষ হয়েছে');
+  document.getElementById('megaSection').classList.toggle('hidden', !c.megaDraw);
+  if (c.megaDraw) {
+    document.getElementById('megaBadge').textContent = `👑 ${bn(c.megaDraw)} মেগা এক্সক্লুসিভ লটারি`;
+    document.getElementById('megaRule').textContent = `শর্ত: ${bn(c.megaDraw)}-এর মধ্যে সম্পূর্ণ বকেয়া পরিশোধ (Due = ৳0) থাকতে হবে`;
+  }
+}
+
 window.onload = function() {
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  const endDec = new Date('2026-12-31T00:00:00');
-  const rem = Math.max(Math.ceil((endDec - now) / (1000 * 60 * 60 * 24)) + 1, 0);
-  document.getElementById('daysLeftText').textContent = `${rem} দিন বাকি`;
 
   renderDec31Showcase({});
 
@@ -100,6 +114,7 @@ window.onload = function() {
         winners = res.winners || [];
         eligibleCount = Number(res.eligibleCount) || 0;
         dec31Gifts = res.dec31Gifts || {};
+        if (res.campaign) applyCampaign(res.campaign);
         renderDec31Showcase(dec31Gifts);
         renderStats();
         renderWinners();

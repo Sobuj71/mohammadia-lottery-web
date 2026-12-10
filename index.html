@@ -87,7 +87,7 @@
       <button onclick="switchTab('home')" id="tab-home" class="side-item active"><span class="ico">🏠</span>Dashboard</button>
       <button onclick="switchTab('entry')" id="tab-entry" class="side-item"><span class="ico">⚡</span>Daily Entry</button>
       <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
-      <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>বিজয় ধামাকা ও তেল স্টক</button>
+      <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>অফার ও গিফট স্টক</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
       <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico">💵</span>SR Cash Handover</button>
       <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico">📨</span>আজকের মেসেজ</button>
@@ -118,6 +118,7 @@
         <div id="headerMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 text-sm z-40">
           <button onclick="exportCSVReport()" class="hm-item">⬇️ CSV রিপোর্ট ডাউনলোড</button>
           <button onclick="downloadBackup()" id="btnBackup" class="hm-item hidden">💾 পুরো ব্যাকআপ</button>
+          <button onclick="openCampaignModal()" class="hm-item btn-campaign hidden">⚙️ অফার সেটিং</button>
           <button onclick="openPinModal()" id="btnManagePins" class="hm-item hidden">🔑 PIN বদলান</button>
           <div class="border-t my-1"></div>
           <button onclick="logoutToGate()" class="hm-item text-rose-700">🚪 লগআউট</button>
@@ -336,7 +337,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
           <h2 class="text-lg sm:text-xl font-bold leading-tight text-[#0E2A47]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
-          <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs Approved (মাসে ১ বার) • রাত ১১:৩০-এ Admin না করলে ১১:৩১–১১:৫৯ অটো ড্র • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due=৳0 থাকা ৪ জন</p>
+          <p class="text-xs text-slate-500">রেগুলার: চালু অফারের মধ্যে নির্দিষ্ট পিস কেনা দোকান (অফারে ১ বার) • রাত ১১:৩০-এ Admin না করলে ১১:৩১–১১:৫৯ অটো ড্র • মেগা ড্র: স্ল্যাব পূর্ণ ও Due = ৳0</p>
+          <div id="lotteryStatusNote" class="mt-2"></div>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="openDec31GiftUploadModal()" id="btnSetDec31Gifts" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
@@ -387,7 +389,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs pt-1">
           <div>
             <label class="block font-bold mb-1">Schedule Start Date</label>
-            <input type="date" id="lotScheduleStart" value="2026-12-07" onchange="onChangeLotDrawDate()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white" />
+            <input type="date" id="lotScheduleStart" onchange="this.dataset.touched=1; onChangeLotDrawDate()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white" />
           </div>
           <div>
             <label class="block font-bold mb-1">Draw Date *</label>
@@ -396,7 +398,7 @@
           <div>
             <label class="block font-bold mb-1">Gift / Prize (Auto / Select)</label>
             <select id="lotPrizeSelect" onchange="onSelectLotPrizeDropdown()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white mb-1"></select>
-            <input type="text" id="lotPrizeInput" value="ডিসেম্বর ধামাকা লটারি গিফট" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white" />
+            <input type="text" id="lotPrizeInput" oninput="this.dataset.touched=1" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white" />
             <input type="hidden" id="lotGiftPhotoInput" />
           </div>
           <div class="flex items-end">
@@ -410,7 +412,7 @@
             </button>
           </div>
           <div class="flex items-end">
-            <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">
+            <button type="button" onclick="drawDec31ExclusiveFourWinners()" id="btnMegaDraw" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">
               👑 31 Dec 4-Tier (Due=0)
             </button>
           </div>
@@ -437,10 +439,12 @@
 
     <!-- TAB 4: BIJOY DHAMAKA OFFER 2026 + SOYBEAN OIL STOCK + GIFT SLAB PHOTOS -->
     <section id="view-offer" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div id="offerStatusNote" class="hidden rounded-xl bg-amber-50 border border-amber-300 text-amber-950 px-3 py-2.5 text-xs font-bold"></div>
       <div class="bg-[#0E2A47] text-white rounded-2xl p-4 border-l-4 border-[#F26B1D]">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg sm:text-xl font-bold leading-tight text-amber-300">🎁 SYMPHONY বিজয় ধামাকা অফার-২০২৬ (সয়াবিন তেল গিফট ও স্টক)</h2>
+          <h2 id="offerTitle" class="text-lg sm:text-xl font-bold leading-tight text-amber-300">🎁 অফার</h2>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openCampaignModal()" class="btn-campaign hidden bg-white text-[#0E2A47] text-xs font-bold px-3 py-1.5 rounded-lg">⚙️ অফার সেটিং</button>
             <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#0E2A47] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg">🖼️ গিফট ছবি সেট করুন</button>
             <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg">🛢️ তেল স্টক সেট করুন</button>
           </div>
@@ -1075,6 +1079,53 @@
   </div>
 </div>
 
+<!-- OFFER / CAMPAIGN SETTINGS (admin) -->
+<div id="campaignModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <form onsubmit="saveCampaign(event)" class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+    <div class="flex justify-between items-center border-b pb-2">
+      <div>
+        <h3 class="font-display text-lg font-bold text-[#0E2A47]">⚙️ অফার সেটিং</h3>
+        <p id="campModalStatus" class="text-[11px] text-slate-500"></p>
+      </div>
+      <button type="button" onclick="closeCampaignModal()" class="text-slate-400 text-xl font-bold">&times;</button>
+    </div>
+    <input type="hidden" id="campIsNew" value="" />
+    <div id="campNewNote" class="hidden rounded-xl bg-blue-50 border border-blue-200 text-blue-900 px-3 py-2 font-semibold">নতুন অফারের তথ্য লিখে সেভ করুন। আগের অফার "পুরনো অফার" তালিকায় থাকবে, তার বিক্রি ও গিফটের হিসাব মুছবে না।</div>
+    <label class="block font-bold text-slate-700">অফারের নাম *
+      <input type="text" id="campName" required class="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold" placeholder="যেমন: নতুন বছর অফার-২০২৭" />
+    </label>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="block font-bold text-slate-700">শুরু *<input type="date" id="campStart" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+      <label class="block font-bold text-slate-700">শেষ (এই দিন পর্যন্ত কেনা ও বকেয়া পরিশোধ) *<input type="date" id="campEnd" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+    </div>
+    <div class="border rounded-xl p-3 space-y-2">
+      <div class="font-bold text-[#0E2A47]">🎁 স্ল্যাব ও গিফট</div>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="block font-semibold text-slate-600 col-span-2">গিফটের নাম<input type="text" id="campGiftName" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" placeholder="সয়াবিন তেল" /></label>
+        <label class="block font-semibold text-slate-600">একক<input type="text" id="campGiftUnit" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" placeholder="L / পিস" /></label>
+      </div>
+      <div class="grid grid-cols-[auto_1fr_1fr] gap-x-2 gap-y-1.5 items-center" id="campSlabRows"></div>
+      <p class="text-[11px] text-slate-500">যে স্ল্যাব লাগবে না, তার পিসের ঘর খালি রাখুন। অফারে কোনো গিফট না থাকলে সব খালি রাখুন।</p>
+      <label class="block font-semibold text-slate-600">সর্বোচ্চ কয়টি ইনভয়েসে লিফটিং গণ্য হবে<input type="number" id="campMaxInv" min="1" class="mt-1 w-24 border border-slate-300 rounded-lg px-2 py-1.5" /></label>
+    </div>
+    <div class="border rounded-xl p-3 space-y-2">
+      <label class="flex items-center gap-2 font-bold text-[#0E2A47]"><input type="checkbox" id="campLottery" /> 🎰 এই অফারে ডেইলি লটারি চলবে</label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block font-semibold text-slate-600">যোগ্যতা: অফারের মধ্যে কমপক্ষে (পিস)<input type="number" id="campLotMin" min="1" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" /></label>
+        <label class="block font-semibold text-slate-600">লটারির গিফটের নাম<input type="text" id="campLotPrize" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" /></label>
+      </div>
+      <label class="block font-semibold text-slate-600">মেগা ড্র-এর তারিখ (না থাকলে খালি রাখুন)<input type="date" id="campMegaDraw" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" /></label>
+      <p class="text-[11px] text-slate-500">অফারের শুরু থেকে শেষ পর্যন্ত প্রতি রাতে ১১:৩১–১১:৫৯-এর মধ্যে অটো ড্র হবে (Admin আগে না করলে)। প্রতি দোকান এক অফারে একবারই জিতবে।</p>
+    </div>
+    <div class="flex flex-wrap gap-2 pt-1">
+      <button type="submit" class="flex-1 bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2.5 rounded-xl text-sm">💾 সেভ করুন</button>
+      <button type="button" id="btnCampToggle" onclick="toggleCampaignActive()" class="px-3 py-2.5 rounded-xl font-bold border"></button>
+      <button type="button" id="btnCampNew" onclick="startNewCampaignForm()" class="px-3 py-2.5 rounded-xl font-bold bg-emerald-600 text-white">➕ নতুন অফার শুরু</button>
+    </div>
+    <div id="campHistory" class="border-t pt-2"></div>
+  </form>
+</div>
+
 <!-- SHOP PHOTO, LARGE -->
 <div id="photoViewer" onclick="closePhotoViewer()" class="hidden fixed inset-0 bg-black/85 z-[60] flex flex-col items-center justify-center p-4 cursor-zoom-out">
   <img id="photoViewerImg" alt="" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl object-contain" />
@@ -1179,6 +1230,12 @@ let audits = JSON.parse(localStorage.getItem('md_cache_audits') || '[]');
 let handovers = []; // SR cash handed over to the office, one row per handover (from the server)
 let oilStockTotal = Number(localStorage.getItem('md_oil_stock_total') || '0');
 let offerSlabPhotos = JSON.parse(localStorage.getItem('md_offer_slab_photos') || '{}');
+const DEFAULT_CAMPAIGN = {
+  id: 'BIJOY-2026', name: 'বিজয় ধামাকা অফার-২০২৬', active: true, start: '2026-12-01', end: '2026-12-30',
+  giftName: 'সয়াবিন তেল', giftUnit: 'L', slabs: [{ pcs: 25, qty: 5 }, { pcs: 45, qty: 10 }, { pcs: 90, qty: 20 }, { pcs: 180, qty: 40 }], maxInvoices: 2,
+  lottery: true, lotteryMinPcs: 5, lotteryPrize: 'ডিসেম্বর ধামাকা লটারি গিফট', megaDraw: '2026-12-31', history: []
+};
+let campaign = { ...DEFAULT_CAMPAIGN, ...JSON.parse(localStorage.getItem('md_campaign') || '{}') };
 // Today's date in Bangladesh time (YYYY-MM-DD). toISOString() is UTC, which gave yesterday's date before 6 AM.
 function todayBD() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }); }
 let offerFilter = 'ALL';
@@ -1222,6 +1279,7 @@ async function loadPortalState() {
     if (st.oil_stock_total != null) oilStockTotal = Number(st.oil_stock_total) || 0;
     if (st.offer_slab_photos) offerSlabPhotos = st.offer_slab_photos;
     if (st.fp_targets) fpTargets = st.fp_targets;
+    if (st.campaign) { campaign = { ...DEFAULT_CAMPAIGN, ...st.campaign }; localStorage.setItem('md_campaign', JSON.stringify(campaign)); renderDeadlineCountdown(); }
     handovers = res.handovers || [];
     localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
     localStorage.setItem('md_cache_entries', JSON.stringify(entries));
@@ -1263,19 +1321,25 @@ function handleImageUpload(fileInput, targetInputId, previewImgId) {
 }
 
 function renderDeadlineCountdown() {
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  const deadline = new Date('2026-12-30T00:00:00');
-  const diffDays = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+  const st = campaignStatus();
+  const c = campaign;
   const badge = document.getElementById('deadlineBadge');
   const banner = document.getElementById('deadlineAlertBanner');
-  if (diffDays > 0) {
-    badge.textContent = `⏰ ৩০ Dec বাকি: ${diffDays} দিন`;
-    banner.textContent = `শর্তাবলি: সর্বোচ্চ ২টি ইনভয়েসে লিফটিং • ৩০ ডিসেম্বর ২০২৬ (আর ${diffDays} দিন বাকি)-এর মধ্যে বকেয়া পরিশোধ (Due = ৳0) সাপেক্ষে গিফট প্রযোজ্য।`;
-  } else if (diffDays === 0) {
-    badge.textContent = `🚨 আজই ৩০ Dec শেষ দিন!`;
+  if (st.code === 'running') {
+    badge.textContent = st.days > 0 ? `⏰ অফার শেষ হতে ${st.days} দিন` : '🚨 আজ অফারের শেষ দিন';
+    if (banner) banner.textContent = `শর্তাবলি: সর্বোচ্চ ${c.maxInvoices || 2}টি ইনভয়েসে লিফটিং • ${bnDate(c.end)} (আর ${st.days} দিন)-এর মধ্যে বকেয়া পরিশোধ (Due = ৳0) সাপেক্ষে গিফট প্রযোজ্য।`;
+  } else if (st.code === 'upcoming') {
+    badge.textContent = `🗓️ অফার শুরু ${bnDate(c.start)}`;
+    if (banner) banner.textContent = `${c.name} ${bnDate(c.start)} থেকে ${bnDate(c.end)} পর্যন্ত চলবে।`;
+  } else if (st.code === 'ended') {
+    badge.textContent = '⌛ অফার শেষ • নতুন অফার নেই';
+    if (banner) banner.textContent = `অফার ${bnDate(c.end)}-এ শেষ হয়েছে। শুধু বাকি গিফট ডেলিভারির কাজ চলছে।`;
   } else {
-    badge.textContent = `⌛ ৩০ Dec সময় শেষ`;
+    badge.textContent = '⏸️ কোনো অফার চালু নেই';
+    if (banner) banner.textContent = 'এখন কোনো অফার চালু নেই।';
   }
+  badge.className = `font-bold whitespace-nowrap ${st.code === 'running' ? 'text-[#C2410C]' : 'text-slate-500'}`;
+  applyCampaignUI();
 }
 
 async function renderLoginGate() {
@@ -1353,7 +1417,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -1571,7 +1635,7 @@ function removeLotteryGiftItem(idx) {
 
 function getAutoGiftForDate(targetDateStr) {
   if (!lotteryGiftItems.length || !targetDateStr) return null;
-  const startStr = (document.getElementById('lotScheduleStart') && document.getElementById('lotScheduleStart').value) || '2026-12-07';
+  const startStr = (document.getElementById('lotScheduleStart') && document.getElementById('lotScheduleStart').value) || campaign.start;
   const dTarget = new Date(targetDateStr + 'T00:00:00');
   const dStart = new Date(startStr + 'T00:00:00');
   const dayOffset = Math.floor((dTarget - dStart) / (1000 * 60 * 60 * 24));
@@ -1635,12 +1699,12 @@ function syncLotteryGiftDropdown() {
   }
 }
 
-function getEligibleLotteryRetailers(monthStr) {
-  const m = monthStr || '2026-12';
+function getEligibleLotteryRetailers(date) {
+  const w = lotteryWindow(date || todayBD());
   return retailers.map(r => {
-    const qty = entries.filter(e => e.lookupKey === r.lookupKey && e.status === 'Approved' && e.date.startsWith(m)).reduce((s, e) => s + (Number(e.qty) || 0), 0);
+    const qty = entries.filter(e => e.lookupKey === r.lookupKey && e.status === 'Approved' && e.date >= w.from && e.date <= w.to && e.date <= (date || todayBD())).reduce((s, e) => s + (Number(e.qty) || 0), 0);
     return { ...r, monthQty: qty };
-  }).filter(x => x.monthQty >= 5);
+  }).filter(x => x.monthQty >= w.minPcs);
 }
 
 function canManageLotteryRow(w) {
@@ -1655,9 +1719,10 @@ function renderAdminLottery() {
   if (admin) {
     syncLotteryGiftDropdown();
     const dtEl = document.getElementById('lotDrawDate');
-    const monthStr = (dtEl.value || '2026-12').slice(0, 7);
-    const eligible = getEligibleLotteryRetailers(monthStr);
-    document.getElementById('lotEligibleSummary').textContent = `Eligible (${monthStr}, ≥5 Pcs): ${eligible.length} দোকান`;
+    const lw = lotteryWindow(dtEl.value || todayBD());
+    const monthStr = lw.label;
+    const eligible = getEligibleLotteryRetailers(dtEl.value || todayBD());
+    document.getElementById('lotEligibleSummary').textContent = `Eligible (${monthStr}, ≥${lw.minPcs} Pcs): ${eligible.length} দোকান`;
   }
 
   const visibleWinners = lotteryWinners
@@ -1920,15 +1985,15 @@ async function downloadBackup() {
 // ---------- Congratulation message to a lottery winner (admin) ----------
 let congratsWinner = null;
 function congratsMessage(w) {
-  const kind = w.tier ? `৩১ ডিসেম্বর মেগা লটারি (${w.tier})` : 'ডেইলি রিটেইলার লটারি';
+  const kind = w.tier ? `মেগা লটারি (${w.tier})` : 'ডেইলি রিটেইলার লটারি';
   return [
     '🎉 *অভিনন্দন!* 🎉',
     '',
     `প্রিয় ${w.retailerName}${w.market ? ` (${w.market})` : ''},`,
-    `মোহাম্মাদীয়া ডিজিটালের "বিজয় ধামাকা ২০২৬" ${kind}-তে আপনি ${w.date} তারিখের বিজয়ী হয়েছেন!`,
+    `মোহাম্মাদীয়া ডিজিটালের "${campaign.name}" ${kind}-তে আপনি ${w.date} তারিখের বিজয়ী হয়েছেন!`,
     '',
     `🎁 পুরস্কার: ${w.prize || 'লটারি গিফট'}`,
-    w.qualifiedQty ? `📦 এ মাসে আপনার কেনা: ${w.qualifiedQty} পিস` : '',
+    w.qualifiedQty ? `📦 অফারে আপনার কেনা: ${w.qualifiedQty} পিস` : '',
     '',
     `আপনার SR ${w.dsr} শীঘ্রই পুরস্কারটি আপনার দোকানে পৌঁছে দেবেন।`,
     'আমাদের সাথে থাকার জন্য আন্তরিক ধন্যবাদ। 🙏',
@@ -2004,22 +2069,23 @@ function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
 function drawDailyLotteryWinner() {
   if (!isAdminUser()) return;
   const drawDate = document.getElementById('lotDrawDate').value || todayBD();
-  if (drawDate === '2026-12-31') return drawDec31ExclusiveFourWinners();
+  if (campaign.megaDraw && drawDate === campaign.megaDraw) return drawDec31ExclusiveFourWinners();
 
   const autoGift = getAutoGiftForDate(drawDate);
-  const prize = document.getElementById('lotPrizeInput').value.trim() || (autoGift && autoGift.name) || 'ডিসেম্বর ধামাকা লটারি গিফট';
+  const prize = document.getElementById('lotPrizeInput').value.trim() || (autoGift && autoGift.name) || campaign.lotteryPrize || 'লটারি গিফট';
   const giftPhoto = document.getElementById('lotGiftPhotoInput').value.trim() || (autoGift && autoGift.photo) || '';
   const monthStr = drawDate.slice(0, 7);
+  const lw = lotteryWindow(drawDate);
 
-  if (lotteryWinners.some(w => w.date === drawDate) && !confirm(`${drawDate} তারিখের বিজয়ী ইতিমধ্যে নির্ধারিত আছে। পরিবর্তন করবেন?`)) return;
+  if (lotteryWinners.some(w => w.date === drawDate && !w.tier) && !confirm(`${drawDate} তারিখের বিজয়ী ইতিমধ্যে নির্ধারিত আছে। পরিবর্তন করবেন?`)) return;
 
   const wonRegularKeys = new Set(
     lotteryWinners
-      .filter(w => w.date !== '2026-12-31' && w.date !== drawDate && (!monthStr || w.date.startsWith(monthStr)))
+      .filter(w => !w.tier && w.date !== drawDate && w.date >= lw.from && w.date <= lw.to)
       .map(w => w.lookupKey)
   );
-  const pool = getEligibleLotteryRetailers(monthStr).filter(r => !wonRegularKeys.has(r.lookupKey));
-  if (!pool.length) return alert(`${monthStr} মাসে অন্তত ৫ পিস Approved সেল সম্পন্ন এমন নতুন যোগ্য রিটেইলার নেই (যারা আগে রেগুলার গিফট পাননি)!`);
+  const pool = getEligibleLotteryRetailers(drawDate).filter(r => !wonRegularKeys.has(r.lookupKey));
+  if (!pool.length) return alert(`${lw.label}-এ অন্তত ${lw.minPcs} পিস Approved কেনা এমন নতুন যোগ্য রিটেইলার নেই (যারা আগে রেগুলার গিফট পাননি)!`);
 
   const picked = pool[Math.floor(Math.random() * pool.length)];
   runLotterySpinAnimation(`🎰 রেগুলার লটারি (${drawDate})`, prize, pool, () => {
@@ -2035,35 +2101,32 @@ function drawDailyLotteryWinner() {
 
 function drawDec31ExclusiveFourWinners() {
   if (!isAdminUser()) return;
-  const drawDate = '2026-12-31';
-  const tiers = [
-    { minQty: 180, label: '১৮০ পিস স্ল্যাব' },
-    { minQty: 90,  label: '৯০ পিস স্ল্যাব' },
-    { minQty: 45,  label: '৪৫ পিস স্ল্যাব' },
-    { minQty: 25,  label: '২৫ পিস স্ল্যাব' }
-  ];
+  const drawDate = campaign.megaDraw;
+  if (!drawDate) return alert('এই অফারে মেগা ড্র-এর তারিখ সেট করা নেই। "অফার সেটিং" থেকে তারিখ দিন।');
+  const tiers = campaignSlabs().slice().reverse().map(sl => ({ minQty: sl.pcs, label: `${sl.pcs} পিস স্ল্যাব` }));
+  if (!tiers.length) return alert('এই অফারে কোনো স্ল্যাব নেই, তাই মেগা ড্র হবে না।');
 
   const pickedKeysOnDec31 = new Set(lotteryWinners.filter(w => w.date === drawDate).map(w => w.lookupKey));
   const summaryLines = [];
-  const allQualifiedCandidates = retailers.map(r => getRetailerStats(r.lookupKey)).filter(st => st.soldQty >= 25 && st.due <= 0);
+  const allQualifiedCandidates = retailers.map(r => getRetailerStats(r.lookupKey)).filter(st => st.offerQty >= tiers[tiers.length - 1].minQty && st.due <= 0);
 
   const executeFourDraw = () => {
     tiers.forEach(t => {
       const slabGift = dec31ExclusiveGifts[String(t.minQty)] || { name: `${t.minQty} পিস এক্সক্লুসিভ গিফট`, photo: '' };
       const pool = retailers
         .map(r => getRetailerStats(r.lookupKey))
-        .filter(st => st.soldQty >= t.minQty && st.due <= 0 && !pickedKeysOnDec31.has(st.lookupKey));
+        .filter(st => st.offerQty >= t.minQty && st.due <= 0 && !pickedKeysOnDec31.has(st.lookupKey));
 
       if (pool.length) {
         const winner = pool[Math.floor(Math.random() * pool.length)];
         pickedKeysOnDec31.add(winner.lookupKey);
         saveLotteryRecord({
-          date: drawDate, month: '2026-12', tier: t.label,
+          date: drawDate, month: drawDate.slice(0, 7), tier: t.label,
           lookupKey: winner.lookupKey, dsr: winner.dsr, retailerName: winner.name, market: winner.market,
-          qualifiedQty: winner.soldQty, prize: slabGift.name, retailerPhoto: winner.photoUrl || '', giftPhoto: slabGift.photo || '',
+          qualifiedQty: winner.offerQty, prize: slabGift.name, retailerPhoto: winner.photoUrl || '', giftPhoto: slabGift.photo || '',
           status: 'Selected', updatedBy: currentUser
         });
-        summaryLines.push(`✅ ${t.label}: ${winner.name} (${winner.dsr}) — ${winner.soldQty} Pcs, Due ৳0 → ${slabGift.name}`);
+        summaryLines.push(`✅ ${t.label}: ${winner.name} (${winner.dsr}) — ${winner.offerQty} Pcs, Due ৳0 → ${slabGift.name}`);
       } else {
         summaryLines.push(`⚠️ ${t.label}: যোগ্য রিটেইলার নেই (≥${t.minQty} Pcs ও Due ৳0 শর্তে)`);
       }
@@ -2162,7 +2225,7 @@ function openLotteryEditModal(idx) {
     document.getElementById('editLotDate').value = document.getElementById('lotDrawDate').value || todayBD();
     document.getElementById('editLotTier').value = '';
     document.getElementById('editLotStatus').value = 'Selected';
-    document.getElementById('editLotPrize').value = document.getElementById('lotPrizeInput').value || 'ডিসেম্বর ধামাকা লটারি গিফট';
+    document.getElementById('editLotPrize').value = document.getElementById('lotPrizeInput').value || campaign.lotteryPrize || 'লটারি গিফট';
     document.getElementById('editLotGiftPhoto').value = document.getElementById('lotGiftPhotoInput').value || '';
     onPickEditLotRetailer();
   }
@@ -2172,7 +2235,7 @@ function openLotteryEditModal(idx) {
 function onPickEditLotRetailer() {
   const key = document.getElementById('editLotRetailer').value;
   const r = retailers.find(x => x.lookupKey === key);
-  const dt = document.getElementById('editLotDate').value || '2026-12-07';
+  const dt = document.getElementById('editLotDate').value || campaign.start;
   const m = dt.slice(0, 7);
   document.getElementById('editLotQty').value = entries.filter(e => e.lookupKey === key && e.status === 'Approved' && e.date.startsWith(m)).reduce((s, e) => s + (Number(e.qty) || 0), 0);
   if (r) document.getElementById('editLotRetPhoto').value = r.photoUrl || '';
@@ -2199,7 +2262,7 @@ function handleSaveLotteryEdit(ev) {
 
 function saveLotteryRecord(item) {
   const existingIdx = lotteryWinners.findIndex(w =>
-    item.date === '2026-12-31' ? (w.date === item.date && w.lookupKey === item.lookupKey) : (w.date === item.date)
+    item.tier ? (w.date === item.date && w.lookupKey === item.lookupKey) : (w.date === item.date && !w.tier)
   );
   if (existingIdx >= 0) lotteryWinners[existingIdx] = { ...lotteryWinners[existingIdx], ...item };
   else lotteryWinners.push(item);
@@ -2254,14 +2317,9 @@ function copyRetailerLotteryLink() {
 
 // OFFER SLAB GALLERY & STOCK
 function renderOfferSlabGallery(scopedRetailers) {
-  const slabs = [
-    { key: '5',  title: '১ম স্ল্যাব (২৫ পিস)',  gift: '৫ লিটার সয়াবিন তেল',  oil: 5 },
-    { key: '10', title: '২য় স্ল্যাব (৪৫ পিস)',  gift: '১০ লিটার সয়াবিন তেল', oil: 10 },
-    { key: '20', title: '৩য় স্ল্যাব (৯০ পিস)',  gift: '২০ লিটার সয়াবিন তেল', oil: 20 },
-    { key: '40', title: '৪র্থ স্ল্যাব (১৮০ পিস)', gift: '৪০ লিটার সয়াবিন তেল', oil: 40 }
-  ];
+  const slabs = campaignSlabs().map((sl, i) => ({ key: slabPhotoKey(i), idx: i, title: `${BN_ORD[i]} স্ল্যাব (${sl.pcs} পিস)`, gift: giftText(sl.qty) }));
   document.getElementById('offerSlabGallery').innerHTML = slabs.map(s => {
-    const count = scopedRetailers.filter(x => x.oil === s.oil).length;
+    const count = scopedRetailers.filter(x => x.slabIdx === s.idx).length;
     const imgUrl = offerSlabPhotos[s.key] || '';
     const imgHtml = imgUrl ? `<img src="${imgUrl}" class="w-12 h-12 rounded-xl object-cover border border-white/30 shrink-0 bg-white" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">🛢️</div>`;
     return `
@@ -2279,11 +2337,12 @@ function renderOfferSlabGallery(scopedRetailers) {
 
 function openOfferGiftPhotoModal() {
   if (!isAdminUser()) return;
-  ['5', '10', '20', '40'].forEach(k => {
+  ['5', '10', '20', '40'].forEach((k, i) => {
     const inp = document.getElementById('slabPhoto' + k);
     const prev = document.getElementById('slabPrev' + k);
-    inp.value = offerSlabPhotos[k] || '';
-    if (offerSlabPhotos[k]) { prev.src = offerSlabPhotos[k]; prev.classList.remove('hidden'); }
+    const url = offerSlabPhotos[slabPhotoKey(i)] || '';
+    inp.value = url;
+    if (url) { prev.src = url; prev.classList.remove('hidden'); }
     else prev.classList.add('hidden');
   });
   document.getElementById('offerPhotoModal').classList.remove('hidden');
@@ -2292,7 +2351,7 @@ function openOfferGiftPhotoModal() {
 function saveOfferSlabPhotos(ev) {
   ev.preventDefault();
   if (!isAdminUser()) return;
-  ['5', '10', '20', '40'].forEach(k => offerSlabPhotos[k] = (document.getElementById('slabPhoto' + k).value || '').trim());
+  ['5', '10', '20', '40'].forEach((k, i) => offerSlabPhotos[slabPhotoKey(i)] = (document.getElementById('slabPhoto' + k).value || '').trim());
   localStorage.setItem('md_offer_slab_photos', JSON.stringify(offerSlabPhotos));
   saveSharedSetting('offer_slab_photos', offerSlabPhotos);
   document.getElementById('offerPhotoModal').classList.add('hidden');
@@ -2314,7 +2373,7 @@ function jq(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\
 
 function updateOilStock() {
   if (!isAdminUser()) return;
-  const val = prompt('অফিসে মোট কত লিটার সয়াবিন তেল স্টক আছে?', oilStockTotal);
+  const val = prompt(`অফিসে মোট কত ${campaign.giftUnit || ''} ${campaign.giftName || 'গিফট'} স্টক আছে?`, oilStockTotal);
   if (val === null || isNaN(val)) return;
   oilStockTotal = Math.max(Number(val), 0);
   localStorage.setItem('md_oil_stock_total', String(oilStockTotal));
@@ -2328,10 +2387,10 @@ function renderOfferTable() {
   const admin = isAdminUser();
   const scoped = getScopedRetailers().map(r => {
     const st = getRetailerStats(r.lookupKey);
-    const g = gifts[r.lookupKey] || { delivered: false };
+    const g = gifts[giftKey(r.lookupKey)] || { delivered: false };
     let statusCode = 'IN_PROGRESS';
     if (st.oil > 0) statusCode = g.delivered ? 'DELIVERED' : (st.due > 0 ? 'DUE_PENDING' : 'GIFT_PENDING');
-    const remToNext = st.nextTarget > 0 ? st.nextTarget - st.soldQty : 0;
+    const remToNext = st.nextTarget > 0 ? st.nextTarget - st.offerQty : 0;
     return { ...st, g, statusCode, remToNext };
   });
 
@@ -2340,11 +2399,11 @@ function renderOfferTable() {
   const deliveredOil = scoped.filter(x => x.statusCode === 'DELIVERED').reduce((s, x) => s + x.oil, 0);
   const dueHoldOil = scoped.filter(x => x.statusCode === 'DUE_PENDING').reduce((s, x) => s + x.oil, 0);
   const readyPendingOil = scoped.filter(x => x.statusCode === 'GIFT_PENDING').reduce((s, x) => s + x.oil, 0);
-  document.getElementById('oilTotalEligible').textContent = `${totalEligibleOil} L`;
-  document.getElementById('oilDelivered').textContent = `${deliveredOil} L`;
-  document.getElementById('oilDueHold').textContent = `${dueHoldOil} L`;
-  document.getElementById('oilStockLeft').textContent = `${Math.max(oilStockTotal - deliveredOil, 0)} L`;
-  document.getElementById('oilStockNote').textContent = `Total Stock: ${oilStockTotal} L • Ready Gift: ${readyPendingOil} L`;
+  document.getElementById('oilTotalEligible').textContent = `${totalEligibleOil} ${campaign.giftUnit || ''}`;
+  document.getElementById('oilDelivered').textContent = `${deliveredOil} ${campaign.giftUnit || ''}`;
+  document.getElementById('oilDueHold').textContent = `${dueHoldOil} ${campaign.giftUnit || ''}`;
+  document.getElementById('oilStockLeft').textContent = `${Math.max(oilStockTotal - deliveredOil, 0)} ${campaign.giftUnit || ''}`;
+  document.getElementById('oilStockNote').textContent = `Total Stock: ${oilStockTotal} ${campaign.giftUnit || ''} • Ready Gift: ${readyPendingOil} ${campaign.giftUnit || ''}`;
 
   const rows = scoped.filter(x => {
     if (offerFilter === 'GIFT_PENDING') return x.statusCode === 'GIFT_PENDING';
@@ -2358,10 +2417,10 @@ function renderOfferTable() {
     <tr class="border-b hover:bg-slate-50">
       <td class="p-2 font-bold">${x.dsr}</td>
       <td class="p-2"><div class="font-bold">${x.name}</div><div class="text-[11px] text-slate-500">${x.market}</div></td>
-      <td class="p-2 text-right font-extrabold">${x.soldQty} Pcs</td>
-      <td class="p-2 text-center font-bold">${x.invCount}/2</td>
+      <td class="p-2 text-right font-extrabold">${x.offerQty} Pcs</td>
+      <td class="p-2 text-center font-bold">${x.invCount}/${campaign.maxInvoices || 2}</td>
       <td class="p-2 text-right font-bold ${x.due > 0 ? 'text-rose-600' : 'text-emerald-700'}">৳${x.due.toLocaleString()}</td>
-      <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🛢️ ${x.oil}L সয়াবিন তেল` : `আর ${x.remToNext} Pcs বাকি`}</td>
+      <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🎁 ${giftText(x.oil)}` : x.remToNext > 0 ? `আর ${x.remToNext} Pcs বাকি` : '-'}</td>
       <td class="p-2 text-center">${x.statusCode}</td>
       <td class="p-2 text-center space-x-1">
         ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#1E6FD9] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
@@ -2371,13 +2430,14 @@ function renderOfferTable() {
 }
 
 function toggleGiftDelivery(lookupKey) {
-  const cur = gifts[lookupKey] || { delivered: false };
+  const gk = giftKey(lookupKey);
+  const cur = gifts[gk] || { delivered: false };
   const nextState = !cur.delivered;
   const note = nextState ? (prompt('গিফট গ্রহণকারীর নাম/নোট লিখুন:', 'Delivered') || 'Delivered') : '';
   const dt = nextState ? todayBD() : '';
-  gifts[lookupKey] = { delivered: nextState, date: dt, note, updatedBy: currentUser };
+  gifts[gk] = { delivered: nextState, date: dt, note, updatedBy: currentUser };
   localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
-  cfPost('/api/gift/status', { lookupKey, delivered: nextState, date: dt, note, updatedBy: currentUser });
+  cfPost('/api/gift/status', { lookupKey: gk, delivered: nextState, date: dt, note, updatedBy: currentUser });
   renderOfferTable();
 }
 
@@ -2476,13 +2536,11 @@ function getRetailerStats(lookupKey) {
   const cashPaid = approved.reduce((s, e) => s + e.cashPaid, 0);
   const due = saleAmt - cashPaid;
   const dueAge = due > 0 ? calcDueAgeDays(lookupKey) : 0;
-  const invoices = new Set(approved.filter(e => e.qty > 0 && e.invoiceNo).map(e => e.invoiceNo));
-  let slab = 'No Slab Yet', oil = 0, nextTarget = 25;
-  if (soldQty >= 180) { slab = '৪র্থ স্ল্যাব (180 Pcs)'; oil = 40; nextTarget = 0; }
-  else if (soldQty >= 90) { slab = '৩য় স্ল্যাব (90 Pcs)'; oil = 20; nextTarget = 180; }
-  else if (soldQty >= 45) { slab = '২য় স্ল্যাব (45 Pcs)'; oil = 10; nextTarget = 90; }
-  else if (soldQty >= 25) { slab = '১ম স্ল্যাব (25 Pcs)'; oil = 5; nextTarget = 45; }
-  return { ...r, soldQty, saleAmt, cashPaid, due, dueAge, invCount: invoices.size, slab, oil, nextTarget };
+  const inOffer = approved.filter(e => e.date >= campaign.start && e.date <= campaign.end);
+  const offerQty = inOffer.reduce((s, e) => s + e.qty, 0);
+  const invoices = new Set(inOffer.filter(e => e.qty > 0 && e.invoiceNo).map(e => e.invoiceNo));
+  const { slab, oil, nextTarget, slabIdx } = offerSlabOf(offerQty);
+  return { ...r, soldQty, offerQty, saleAmt, cashPaid, due, dueAge, invCount: invoices.size, slab, oil, nextTarget, slabIdx };
 }
 
 function onSelectRetailer() {
@@ -2493,7 +2551,7 @@ function onSelectRetailer() {
   document.getElementById('infoOwner').textContent = st.owner || '-';
   document.getElementById('infoTargetSold').textContent = `${st.target} / ${st.soldQty} Pcs`;
   document.getElementById('infoDue').textContent = `৳${st.due.toLocaleString()}${st.due > 0 ? ` (${st.dueAge}d)` : ''}`;
-  document.getElementById('infoOffer').textContent = st.oil > 0 ? `${st.slab} → ${st.oil}L তেল` : `আর ${25 - st.soldQty} Pcs বাকি (5L তেল)`;
+  document.getElementById('infoOffer').textContent = !campaignSlabs().length ? 'এই অফারে স্ল্যাব গিফট নেই' : st.oil > 0 ? `${st.slab} → ${giftText(st.oil)}` : `আর ${campaignSlabs()[0].pcs - st.offerQty} Pcs বাকি (${giftText(campaignSlabs()[0].qty)})`;
   updateLiveCalc();
 }
 
@@ -3354,7 +3412,7 @@ function renderSRLeaderboardAndRecovery() {
         <div class="bg-white border border-rose-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="font-bold text-[#0E2A47] truncate">${st.name} <span class="text-slate-500">(${st.dsr})</span></div>
-            <div class="text-[11px] text-blue-800 font-semibold">${st.slab} (${st.oil}L তেল) • বকেয়া: <span class="text-rose-600 font-extrabold">৳${st.due.toLocaleString()}</span></div>
+            <div class="text-[11px] text-blue-800 font-semibold">${st.slab} (${giftText(st.oil)}) • বকেয়া: <span class="text-rose-600 font-extrabold">৳${st.due.toLocaleString()}</span></div>
           </div>
           <button onclick="sendRetailerWA('${jq(st.lookupKey)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold shrink-0">📲 Remind</button>
         </div>
@@ -3424,6 +3482,172 @@ function renderClosingText() {
   renderClosingImage();
 }
 
+// ---------- Offer / campaign: dates, slabs and lottery rules (admin sets them; settings key 'campaign') ----------
+const BN_ORD = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ'];
+function bnDate(d) { return d ? new Date(d + 'T00:00:00').toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
+function dayDiff(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+function campaignSlabs() { return (campaign.slabs || []).filter(s => s.pcs > 0).sort((a, b) => a.pcs - b.pcs); }
+// running | upcoming | ended | off
+function campaignStatus(today = todayBD()) {
+  const c = campaign;
+  if (!c.active) return { code: 'off' };
+  if (today < c.start) return { code: 'upcoming', days: dayDiff(today, c.start) };
+  if (today <= c.end) return { code: 'running', days: dayDiff(today, c.end) };
+  return { code: 'ended', days: dayDiff(c.end, today) };
+}
+// Gift delivery and slab photos are kept per offer; the first offer keeps its old keys
+const isFirstCampaign = () => campaign.id === 'BIJOY-2026';
+function giftKey(lookupKey) { return isFirstCampaign() ? lookupKey : `${campaign.id}|${lookupKey}`; }
+function slabPhotoKey(i) { return isFirstCampaign() ? ['5', '10', '20', '40'][i] : `${campaign.id}:${i}`; }
+function giftText(q) { return `${q}${campaign.giftUnit || ''} ${campaign.giftName || 'গিফট'}`.trim(); }
+function offerSlabOf(qty) {
+  const sl = campaignSlabs();
+  let idx = -1;
+  sl.forEach((s, i) => { if (qty >= s.pcs) idx = i; });
+  return {
+    slabIdx: idx,
+    slab: idx >= 0 ? `${BN_ORD[idx]} স্ল্যাব (${sl[idx].pcs} Pcs)` : 'No Slab Yet',
+    oil: idx >= 0 ? Number(sl[idx].qty) || 0 : 0,
+    nextTarget: sl[idx + 1] ? sl[idx + 1].pcs : 0
+  };
+}
+// Lottery eligibility window: the offer period when the date is inside it, otherwise that calendar month
+function lotteryWindow(date) {
+  const c = campaign;
+  if (c.active && c.lottery && date >= c.start && date <= c.end) return { from: c.start, to: c.end, label: c.name, minPcs: Number(c.lotteryMinPcs) || 5 };
+  const m = date.slice(0, 7);
+  return { from: m + '-01', to: m + '-31', label: m, minPcs: Number(c.lotteryMinPcs) || 5 };
+}
+
+// Header, banners and labels that name the offer
+function applyCampaignUI() {
+  const st = campaignStatus();
+  const c = campaign;
+  const sub = document.getElementById('headerSub');
+  if (sub) sub.textContent = st.code === 'off' ? 'এখন কোনো অফার চালু নেই' : `${c.name} • ${bnDate(c.start)} – ${bnDate(c.end)}`;
+  const title = document.getElementById('offerTitle');
+  if (title) title.textContent = `🎁 ${c.name}${campaignSlabs().length ? ` (${c.giftName || 'গিফট'} গিফট ও স্টক)` : ''}`;
+  const note = document.getElementById('offerStatusNote');
+  if (note) {
+    const msg = {
+      running: '',
+      upcoming: `🗓️ এই অফার ${bnDate(c.start)} থেকে শুরু হবে।`,
+      ended: `⌛ এই অফার ${bnDate(c.end)}-এ শেষ হয়েছে। নিচে যাদের গিফট বাকি, তাদের ডেলিভারি দিন। নতুন অফার এলে "অফার সেটিং" থেকে সেট করুন — না এলে কিছু করতে হবে না, বিক্রি, বাকি ও টার্গেটের কাজ স্বাভাবিক চলবে।`,
+      off: '⛔ অফার বন্ধ রাখা আছে। বিক্রি, বাকি, টার্গেট ও লেজারের কাজ স্বাভাবিক চলবে। নতুন অফার এলে "অফার সেটিং" থেকে চালু করুন।'
+    }[st.code];
+    note.textContent = msg;
+    note.classList.toggle('hidden', !msg);
+  }
+  const lotNote = document.getElementById('lotteryStatusNote');
+  if (lotNote) {
+    const on = c.active && c.lottery && st.code === 'running';
+    lotNote.textContent = on ? `অটো ড্র চালু: ${bnDate(c.start)} – ${bnDate(c.end)} • যোগ্যতা: অফারের মধ্যে ≥${c.lotteryMinPcs} পিস • প্রতি দোকান একবার`
+      : '⏸️ এখন অটো লটারি বন্ধ (কোনো চালু অফারে লটারি নেই)। চাইলে নিচ থেকে হাতে ড্র করা যাবে।';
+    lotNote.className = `text-xs font-semibold rounded-xl px-3 py-2 ${on ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}`;
+  }
+  const mega = document.getElementById('btnMegaDraw');
+  if (mega) { mega.classList.toggle('hidden', !c.megaDraw); mega.textContent = `👑 মেগা ড্র (${c.megaDraw ? bnDate(c.megaDraw) : '-'}, Due=0)`; }
+  const lotStart = document.getElementById('lotScheduleStart');
+  if (lotStart && !lotStart.dataset.touched) lotStart.value = c.start;
+  const prize = document.getElementById('lotPrizeInput');
+  if (prize && !prize.dataset.touched) prize.value = c.lotteryPrize || 'লটারি গিফট';
+  document.querySelectorAll('.btn-campaign').forEach(b => b.classList.toggle('hidden', !isAdminUser()));
+}
+
+function fillSlabRows(slabs) {
+  const rows = [0, 1, 2, 3].map(i => slabs[i] || { pcs: '', qty: '' });
+  document.getElementById('campSlabRows').innerHTML = '<div></div><div class="font-semibold text-slate-500">কত পিস কিনলে</div><div class="font-semibold text-slate-500">কত গিফট</div>' +
+    rows.map((s, i) => `<div class="font-bold text-slate-600">${BN_ORD[i]}</div>
+      <input type="number" min="1" id="campSlabPcs${i}" value="${s.pcs}" class="border border-slate-300 rounded-lg px-2 py-1.5" />
+      <input type="number" min="0" step="any" id="campSlabQty${i}" value="${s.qty}" class="border border-slate-300 rounded-lg px-2 py-1.5" />`).join('');
+}
+function openCampaignModal() {
+  if (!isAdminUser()) return;
+  const c = campaign;
+  document.getElementById('campIsNew').value = '';
+  document.getElementById('campNewNote').classList.add('hidden');
+  document.getElementById('campName').value = c.name;
+  document.getElementById('campStart').value = c.start;
+  document.getElementById('campEnd').value = c.end;
+  document.getElementById('campGiftName').value = c.giftName || '';
+  document.getElementById('campGiftUnit').value = c.giftUnit || '';
+  document.getElementById('campMaxInv').value = c.maxInvoices || 2;
+  document.getElementById('campLottery').checked = !!c.lottery;
+  document.getElementById('campLotMin').value = c.lotteryMinPcs || 5;
+  document.getElementById('campLotPrize').value = c.lotteryPrize || '';
+  document.getElementById('campMegaDraw').value = c.megaDraw || '';
+  fillSlabRows(c.slabs || []);
+  const st = campaignStatus();
+  document.getElementById('campModalStatus').textContent = { running: `চালু আছে • শেষ হতে ${st.days} দিন`, upcoming: `শুরু হবে ${st.days} দিন পর`, ended: `শেষ হয়েছে ${st.days} দিন আগে`, off: 'বন্ধ রাখা আছে' }[st.code];
+  const tg = document.getElementById('btnCampToggle');
+  tg.textContent = c.active ? '⛔ অফার বন্ধ করুন' : '▶️ আবার চালু করুন';
+  tg.className = `px-3 py-2.5 rounded-xl font-bold border ${c.active ? 'border-rose-300 text-rose-700 bg-rose-50' : 'border-emerald-300 text-emerald-700 bg-emerald-50'}`;
+  const hist = c.history || [];
+  document.getElementById('campHistory').innerHTML = hist.length
+    ? `<div class="font-bold text-slate-600 mb-1">পুরনো অফার</div>` + hist.slice().reverse().map(h => `<div class="flex justify-between text-slate-600 py-0.5"><span>${esc(h.name)}</span><span>${bnDate(h.start)} – ${bnDate(h.end)}</span></div>`).join('')
+    : '';
+  document.getElementById('campaignModal').classList.remove('hidden');
+}
+function closeCampaignModal() { document.getElementById('campaignModal').classList.add('hidden'); }
+function startNewCampaignForm() {
+  document.getElementById('campIsNew').value = '1';
+  document.getElementById('campNewNote').classList.remove('hidden');
+  const t = todayBD();
+  const [y, m] = t.split('-').map(Number);
+  document.getElementById('campName').value = '';
+  document.getElementById('campStart').value = t;
+  document.getElementById('campEnd').value = `${y}-${String(m).padStart(2, '0')}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+  document.getElementById('campMegaDraw').value = '';
+  document.getElementById('campLotPrize').value = 'লটারি গিফট';
+  document.getElementById('campName').focus();
+}
+async function saveCampaign(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  const v = id => document.getElementById(id).value.trim();
+  const isNew = v('campIsNew') === '1';
+  const slabs = [0, 1, 2, 3].map(i => ({ pcs: Number(v('campSlabPcs' + i)) || 0, qty: Number(v('campSlabQty' + i)) || 0 })).filter(s => s.pcs > 0);
+  const next = {
+    ...campaign,
+    name: v('campName'), start: v('campStart'), end: v('campEnd'),
+    giftName: v('campGiftName'), giftUnit: v('campGiftUnit'), slabs, maxInvoices: Number(v('campMaxInv')) || 2,
+    lottery: document.getElementById('campLottery').checked, lotteryMinPcs: Number(v('campLotMin')) || 5,
+    lotteryPrize: v('campLotPrize') || 'লটারি গিফট', megaDraw: v('campMegaDraw')
+  };
+  if (!next.name) return alert('অফারের নাম লিখুন।');
+  if (next.end < next.start) return alert('শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।');
+  if (new Set(slabs.map(s => s.pcs)).size !== slabs.length) return alert('দুটি স্ল্যাবের পিস একই হতে পারে না।');
+  if (next.megaDraw && next.megaDraw < next.start) return alert('মেগা ড্র-এর তারিখ অফার শুরুর আগে হতে পারে না।');
+  if (isNew) {
+    const old = campaign;
+    const pending = retailers.map(r => getRetailerStats(r.lookupKey)).filter(x => x.oil > 0 && !(gifts[giftKey(x.lookupKey)] || {}).delivered);
+    if (pending.length && !confirm(`"${old.name}"-এর ${pending.length} টি দোকানের গিফট এখনো ডেলিভারি দেওয়া হয়নি। নতুন অফার শুরু করলে অফার পেজে নতুন অফার দেখাবে। আগে ডেলিভারি শেষ করতে চাইলে Cancel চাপুন। তবুও নতুন অফার শুরু করবেন?`)) return;
+    if (next.start <= old.end && old.active && !confirm(`আগের অফার "${old.name}" ${bnDate(old.end)} পর্যন্ত চলার কথা। নতুন অফার ${bnDate(next.start)} থেকে শুরু করলে আগেরটা সেখানেই থামবে। চালিয়ে যাবেন?`)) return;
+    next.history = [...(old.history || []), { id: old.id, name: old.name, start: old.start, end: old.start <= next.start && next.start <= old.end ? (() => { const d = new Date(next.start + 'T00:00:00'); d.setDate(d.getDate() - 1); return d.toLocaleDateString('en-CA'); })() : old.end }];
+    next.id = 'C-' + next.start + '-' + Date.now().toString(36);
+    next.active = true;
+  }
+  if (await saveSharedSetting('campaign', next)) {
+    campaign = next;
+    localStorage.setItem('md_campaign', JSON.stringify(campaign));
+    closeCampaignModal();
+    renderDeadlineCountdown();
+    refreshAllUI();
+    alert(isNew ? `✅ নতুন অফার "${next.name}" সেট হয়েছে।` : '✅ অফার সেটিং সেভ হয়েছে।');
+  }
+}
+async function toggleCampaignActive() {
+  if (!isAdminUser()) return;
+  const turnOff = campaign.active;
+  if (turnOff && !confirm(`"${campaign.name}" বন্ধ করবেন? অটো লটারি থামবে। বিক্রি, বাকি ও টার্গেটের কাজ চলবে।`)) return;
+  const next = { ...campaign, active: !turnOff };
+  if (await saveSharedSetting('campaign', next)) {
+    campaign = next;
+    localStorage.setItem('md_campaign', JSON.stringify(campaign));
+    closeCampaignModal(); renderDeadlineCountdown(); refreshAllUI();
+  }
+}
+
 // ---------- Dashboard (home) ----------
 // Signal waves like the logo: three arcs, each one fills a third of the month's target
 function signalSvg(pct, large) {
@@ -3459,7 +3683,7 @@ function renderHome() {
     ['lottery', '🎰', 'লটারি'],
     ['cash', '💵', 'SR ক্যাশ'],
     admin && ['msgs', '📨', 'আজকের মেসেজ'],
-    ['offer', '🎁', 'বিজয় ধামাকা'],
+    ['offer', '🎁', 'অফার'],
     ['incentive', '💰', 'ইনসেনটিভ'],
     ['summary', '📊', 'সামারি']
   ].filter(Boolean);
@@ -3482,7 +3706,9 @@ function renderHome() {
         <div class="text-[11px] sm:text-xs text-slate-600 tnum"><b class="text-[#0E2A47]">${r.ach.toLocaleString()}</b> / ${r.target.toLocaleString()} পিস</div>
         <div class="text-[10px] sm:text-[11px] text-slate-500 tnum leading-snug">${r.pct >= 100 ? '✓ টার্গেট পূর্ণ' : `বাকি ${r.rem.toLocaleString()} পিস`}${r.today ? ` • আজ <b class="text-[#12A150]">+${r.today.toLocaleString()}</b>` : ''}</div>
       </div>
-    </div>`).join('') || '<div class="text-xs text-slate-400">এই মাসের টার্গেট সেট করা নেই</div>';
+    </div>`).join('');
+  if (!D.total.target && admin) box.innerHTML = `<div class="col-span-2 xl:col-span-4 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-600">${D.label}-এর টার্গেট এখনো সেট করা হয়নি। <button type="button" onclick="editFpTargets('${D.month}')" class="ml-1 bg-[#1E6FD9] text-white font-bold px-3 py-1.5 rounded-lg">🎯 টার্গেট সেট করুন</button></div>`;
+  else if (!D.total.target) box.innerHTML = `<div class="col-span-2 xl:col-span-4 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-500">${D.label}-এর টার্গেট এখনো সেট করা হয়নি।</div>`;
   const rem = admin ? D.total.rem : rows.reduce((s, r) => s + r.rem, 0);
   const note = document.getElementById('homeFpNote');
   if (note) note.innerHTML = `${D.label}${admin ? ` • মোট <b class="text-[#0E2A47] tnum">${D.total.ach.toLocaleString()} / ${D.total.target.toLocaleString()}</b> পিস (${D.total.pct.toFixed(1)}%)` : ''} • মাস শেষ হতে ${D.daysLeft} দিন${D.daysLeft > 0 && rem > 0 ? ` • প্রতিদিন দরকার ${Math.ceil(rem / D.daysLeft).toLocaleString()} পিস` : ''}`;
@@ -3640,9 +3866,9 @@ function downloadClosingImage() {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
-async function editFpTargets() {
+async function editFpTargets(forMonth) {
   if (!isAdminUser()) return;
-  const month = (document.getElementById('closingDate').value || todayBD()).slice(0, 7);
+  const month = forMonth || (document.getElementById('closingDate').value || todayBD()).slice(0, 7);
   const cur = fpTargets[month] || fpTargets[Object.keys(fpTargets).sort().pop()] || {};
   const next = {};
   for (const sr of FP_SRS) {
@@ -3652,7 +3878,7 @@ async function editFpTargets() {
     next[sr] = Number(v.trim());
   }
   const all = { ...fpTargets, [month]: next };
-  if (await saveSharedSetting('fp_targets', all)) { fpTargets = all; renderClosingImage(); }
+  if (await saveSharedSetting('fp_targets', all)) { fpTargets = all; renderClosingImage(); renderHome(); }
 }
 
 function copyClosingText() {
