@@ -481,32 +481,57 @@
     <section id="view-ledger" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
-          <p class="text-xs text-slate-500">Admin চাইলে নতুন রিটেইলার যোগ, টার্গেট এডিট এবং রিটেইলারের ছবি আপলোড করতে পারবেন</p>
+          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
+          <p class="text-xs text-slate-500">দোকানের নাম বা 📒 চাপলে পুরো লেজার খুলবে। ছবিতে চাপলে বড় করে দেখাবে।</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="openRetailerModal(null)" id="btnAddRetailer" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">
-            + Add Retailer
-          </button>
-          <input type="text" id="ledgerSearch" oninput="renderLedger()" placeholder="দোকান / বাজার / SR খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
-          <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 px-3 py-1.5 rounded-lg cursor-pointer">
-            <input type="checkbox" id="chkOnlyDue" onchange="renderLedger()" /> শুধু বাকি (Has Due)
-          </label>
-          <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg cursor-pointer">
-            <input type="checkbox" id="chkZeroSale" onchange="renderLedger()" /> 0 Sold (Zero Sale)
-          </label>
+          <button onclick="openRetailerModal(null)" id="btnAddRetailer" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ Add Retailer</button>
+          <button onclick="printLedgerList()" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ প্রিন্ট</button>
+          <button onclick="exportLedgerCSV()" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">⬇️ Excel</button>
+          <button onclick="shareDueListText()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">📲 বাকির তালিকা</button>
+          <button onclick="shareDueListImage()" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖼️ বাকির ছবি</button>
         </div>
       </div>
 
-      <div class="overflow-x-auto">
+      <div id="ledgerCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-500 mb-1">বাকির বয়স অনুযায়ী (চাপ দিয়ে ফিল্টার করুন)</div>
+        <div id="ledgerAgeChips" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+        <input type="text" id="ledgerSearch" oninput="renderLedger()" placeholder="দোকান / বাজার / মালিক / মোবাইল খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-1.5 flex-1 min-w-[180px]" />
+        <select id="ledgerSr" onchange="renderLedger()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold"></select>
+        <select id="ledgerSort" onchange="renderLedger()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold">
+          <option value="due">সাজান: বাকি বেশি আগে</option>
+          <option value="age">সাজান: বাকির বয়স বেশি আগে</option>
+          <option value="sold">সাজান: বিক্রি বেশি আগে</option>
+          <option value="pctHigh">সাজান: টার্গেট % বেশি আগে</option>
+          <option value="pctLow">সাজান: টার্গেট % কম আগে</option>
+          <option value="name">সাজান: নাম (A-Z)</option>
+          <option value="sr">সাজান: SR অনুযায়ী</option>
+        </select>
+        <label class="inline-flex items-center gap-1.5 font-bold bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1.5 rounded-lg cursor-pointer">
+          <input type="checkbox" id="chkOnlyDue" onchange="renderLedger()" /> শুধু বাকি
+        </label>
+        <label class="inline-flex items-center gap-1.5 font-bold bg-amber-50 text-amber-900 border border-amber-300 px-2.5 py-1.5 rounded-lg cursor-pointer">
+          <input type="checkbox" id="chkZeroSale" onchange="renderLedger()" /> 0 বিক্রি
+        </label>
+      </div>
+      <div id="ledgerCount" class="text-[11px] font-semibold text-slate-500"></div>
+
+      <!-- Wide screens: table -->
+      <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-[#1F3A4D] text-white">
               <th class="p-2 text-left">SR</th>
-              <th class="p-2 text-left">Retailer Name</th>
-              <th class="p-2 text-left">Market &amp; bKash</th>
+              <th class="p-2 text-left">Retailer</th>
+              <th class="p-2 text-left">Market • মোবাইল</th>
               <th class="p-2 text-right">Target</th>
               <th class="p-2 text-right">Sold</th>
+              <th class="p-2 text-left w-32">Target % • স্ল্যাব</th>
               <th class="p-2 text-right">Due (৳)</th>
               <th class="p-2 text-center">Due Age</th>
               <th class="p-2 text-center">Action</th>
@@ -515,6 +540,9 @@
           <tbody id="ledgerTableBody"></tbody>
         </table>
       </div>
+      <!-- Phones: one card per shop -->
+      <div id="ledgerCardList" class="md:hidden space-y-2"></div>
+      <div class="text-center"><button type="button" id="ledgerMoreBtn" onclick="ledgerLimit += 60; renderLedger()" class="hidden px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300">আরো দেখুন ⬇</button></div>
     </section>
 
     <!-- SR CASH HANDOVER: what each SR collected in cash, what they handed to the office, what is still in hand -->
@@ -1025,6 +1053,13 @@
   </div>
 </div>
 
+<!-- SHOP PHOTO, LARGE -->
+<div id="photoViewer" onclick="closePhotoViewer()" class="hidden fixed inset-0 bg-black/85 z-[60] flex flex-col items-center justify-center p-4 cursor-zoom-out">
+  <img id="photoViewerImg" alt="" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl object-contain" />
+  <div id="photoViewerCap" class="text-white text-sm font-bold mt-3 text-center"></div>
+  <button type="button" class="mt-3 bg-white/20 text-white px-4 py-1.5 rounded-lg text-xs font-bold">✕ বন্ধ করুন</button>
+</div>
+
 <!-- MEMO PRINT / WHATSAPP MODAL -->
 <div id="entryEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="handleSaveEntryEdit(event)" class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
@@ -1296,7 +1331,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -2720,37 +2755,241 @@ function decideEntry(id, status) {
   refreshAllUI();
 }
 
-function renderLedger() {
-  const admin = isAdminUser();
-  const q = (document.getElementById('ledgerSearch').value || '').toLowerCase();
+// ---------- Retailer ledger page: cards, due-age groups, filter, sort, print, Excel, share ----------
+const AGE_BUCKETS = [
+  { k: 'all', label: 'সব দোকান', test: () => true, cls: 'slate' },
+  { k: 'a7', label: '০–৭ দিন', test: x => x.due > 0 && x.dueAge <= 7, cls: 'emerald' },
+  { k: 'a15', label: '৮–১৫ দিন', test: x => x.due > 0 && x.dueAge >= 8 && x.dueAge <= 15, cls: 'amber' },
+  { k: 'a30', label: '১৬–৩০ দিন', test: x => x.due > 0 && x.dueAge >= 16 && x.dueAge <= 30, cls: 'orange' },
+  { k: 'a31', label: '৩০+ দিন', test: x => x.due > 0 && x.dueAge > 30, cls: 'rose' }
+];
+let ledgerAge = 'all';
+let ledgerLimit = 60;
+const ageColor = d => d > 30 ? 'bg-rose-600 text-white' : d > 15 ? 'bg-orange-500 text-white' : d > 7 ? 'bg-amber-400 text-[#1F3A4D]' : 'bg-emerald-100 text-emerald-800';
+const pctOf = x => x.target ? x.soldQty / x.target * 100 : 0;
+const slabShort = x => x.oil ? x.slab.split(' (')[0] : '';
+
+// Shops after search, SR and checkbox filters (before the age chip), then each shop's stats
+function ledgerBaseRows() {
+  const q = (document.getElementById('ledgerSearch').value || '').toLowerCase().trim();
+  const sr = document.getElementById('ledgerSr').value;
   const onlyDue = document.getElementById('chkOnlyDue').checked;
   const zeroSale = document.getElementById('chkZeroSale').checked;
-
-  const rows = getScopedRetailers().map(r => getRetailerStats(r.lookupKey)).filter(x => {
+  return getScopedRetailers().map(r => getRetailerStats(r.lookupKey)).filter(x => {
+    if (sr && x.dsr !== sr) return false;
     if (onlyDue && x.due <= 0) return false;
     if (zeroSale && x.soldQty > 0) return false;
-    if (q && !x.lookupKey.toLowerCase().includes(q) && !x.market.toLowerCase().includes(q)) return false;
+    if (q && ![x.lookupKey, x.market, x.owner, x.bkash].some(v => String(v || '').toLowerCase().includes(q))) return false;
     return true;
   });
+}
+function ledgerRows() {
+  const b = AGE_BUCKETS.find(b => b.k === ledgerAge) || AGE_BUCKETS[0];
+  const rows = ledgerBaseRows().filter(b.test);
+  const sort = document.getElementById('ledgerSort').value;
+  const cmp = {
+    due: (a, b) => b.due - a.due || b.dueAge - a.dueAge,
+    age: (a, b) => b.dueAge - a.dueAge || b.due - a.due,
+    sold: (a, b) => b.soldQty - a.soldQty,
+    pctHigh: (a, b) => pctOf(b) - pctOf(a),
+    pctLow: (a, b) => pctOf(a) - pctOf(b),
+    name: (a, b) => a.name.localeCompare(b.name),
+    sr: (a, b) => a.dsr.localeCompare(b.dsr) || b.due - a.due
+  }[sort] || (() => 0);
+  return rows.sort(cmp);
+}
+function setLedgerAge(k) { ledgerAge = k; ledgerLimit = 60; renderLedger(); }
 
-  document.getElementById('ledgerTableBody').innerHTML = rows.map(x => `
+function renderLedger() {
+  const admin = isAdminUser();
+  // SR choices (an SR only sees their own shops)
+  const srSel = document.getElementById('ledgerSr');
+  const srs = [...new Set(getScopedRetailers().map(r => r.dsr))].sort();
+  const keep = srSel.value;
+  srSel.innerHTML = (admin ? '<option value="">সব SR</option>' : '') + srs.map(s => `<option value="${esc(s)}">SR: ${esc(s)}</option>`).join('');
+  srSel.value = srs.includes(keep) ? keep : (admin ? '' : srs[0] || '');
+  srSel.classList.toggle('hidden', !admin);
+
+  const base = ledgerBaseRows();
+  const rows = ledgerRows();
+  const sum = (l, k) => l.reduce((s, x) => s + x[k], 0);
+  const withDue = base.filter(x => x.due > 0);
+  const card = (label, val, sub, cls) => `<div class="bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm"><div class="text-[11px] text-slate-500 font-semibold">${label}</div><div class="text-base font-extrabold ${cls}">${val}</div><div class="text-[10px] text-slate-400">${sub}</div></div>`;
+  document.getElementById('ledgerCards').innerHTML =
+    card('দোকান', base.length.toLocaleString(), 'ফিল্টার অনুযায়ী', 'text-[#1F3A4D]') +
+    card('মোট বিক্রি', `${sum(base, 'soldQty').toLocaleString()} Pcs`, `টার্গেট ${sum(base, 'target').toLocaleString()} Pcs`, 'text-emerald-700') +
+    card('মোট বাকি', `৳${sum(withDue, 'due').toLocaleString()}`, `${withDue.length} টি দোকানে`, 'text-rose-600') +
+    card('সবচেয়ে পুরোনো বাকি', withDue.length ? `${Math.max(...withDue.map(x => x.dueAge))} দিন` : '-', withDue.length ? 'বাকির বয়স' : 'কোনো বাকি নেই', 'text-orange-600') +
+    card('০ বিক্রির দোকান', base.filter(x => x.soldQty === 0).length.toLocaleString(), 'এখনো কিছু নেয়নি', 'text-amber-600');
+
+  const chipCls = { slate: 'border-slate-300', emerald: 'border-emerald-300', amber: 'border-amber-300', orange: 'border-orange-300', rose: 'border-rose-300' };
+  document.getElementById('ledgerAgeChips').innerHTML = AGE_BUCKETS.map(b => {
+    const l = base.filter(b.test); const on = ledgerAge === b.k;
+    return `<button type="button" onclick="setLedgerAge('${b.k}')" class="text-left border-2 ${on ? 'border-[#1F3A4D] bg-[#1F3A4D] text-white' : chipCls[b.cls] + ' bg-white'} rounded-xl px-2.5 py-1.5">
+      <div class="text-[11px] font-bold">${b.label}</div>
+      <div class="text-sm font-extrabold">${l.length} <span class="text-[10px] font-semibold">দোকান</span></div>
+      <div class="text-[10px] ${on ? 'text-slate-200' : 'text-rose-600'} font-semibold">${b.k === 'all' ? `বাকি ৳${sum(l.filter(x => x.due > 0), 'due').toLocaleString()}` : `৳${sum(l, 'due').toLocaleString()}`}</div></button>`;
+  }).join('');
+
+  const shown = rows.slice(0, ledgerLimit);
+  document.getElementById('ledgerCount').textContent = `${rows.length} টি দোকান${rows.length > shown.length ? ` (প্রথম ${shown.length} টি দেখানো হচ্ছে)` : ''} • এই তালিকায় বাকি ৳${sum(rows.filter(x => x.due > 0), 'due').toLocaleString()}`;
+  document.getElementById('ledgerMoreBtn').classList.toggle('hidden', rows.length <= shown.length);
+
+  const photo = (x, size) => x.photoUrl
+    ? `<img src="${esc(x.photoUrl)}" alt="" loading="lazy" onclick="event.stopPropagation(); openPhotoViewer('${jq(x.lookupKey)}')" class="${size} rounded-lg object-cover border border-slate-200 cursor-zoom-in shrink-0" />`
+    : `<div class="${size} rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">🏪</div>`;
+  const bar = x => { const p = pctOf(x); return `<div class="flex items-center gap-1.5"><div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${p >= 100 ? 'bg-emerald-500' : p >= 50 ? 'bg-amber-500' : 'bg-rose-400'}" style="width:${Math.min(p, 100)}%"></div></div><span class="font-bold text-[10px] w-9 text-right">${p.toFixed(0)}%</span></div>`; };
+  const ageBadge = x => x.due > 0 ? `<span class="inline-block whitespace-nowrap px-1.5 py-0.5 rounded font-bold text-[10px] ${ageColor(x.dueAge)}">${x.dueAge} দিন</span>` : '-';
+  const actions = x => `
+    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#1F3A4D] text-white px-2 py-1 rounded font-bold">📒 লেজার</button>
+    ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-1 rounded font-bold">+ Entry</button>` : ''}
+    <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-1 rounded font-bold">WA</button>
+    ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-1 rounded font-bold">Edit</button>` : ''}`;
+
+  document.getElementById('ledgerTableBody').innerHTML = shown.map(x => `
     <tr class="border-b hover:bg-slate-50">
-      <td class="p-2 font-bold">${x.dsr}</td>
-      <td class="p-2 font-bold"><button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left text-[#1F3A4D] hover:underline">${x.name}</button> ${x.photoUrl ? '🖼️' : ''}</td>
-      <td class="p-2 text-slate-600">${x.market} • ${x.bkash}</td>
+      <td class="p-2 font-bold">${esc(x.dsr)}</td>
+      <td class="p-2"><div class="flex items-center gap-2">${photo(x, 'w-9 h-9')}<div><button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left font-bold text-[#1F3A4D] hover:underline">${esc(x.name)}</button><div class="text-[10px] text-slate-500">${esc(x.owner || '')}</div></div></div></td>
+      <td class="p-2 text-slate-600">${esc(x.market)} • ${esc(x.bkash || '-')}</td>
       <td class="p-2 text-right font-bold text-[#1F3A4D]">${x.target}</td>
       <td class="p-2 text-right font-bold ${x.soldQty === 0 ? 'text-amber-600' : 'text-emerald-700'}">${x.soldQty}</td>
+      <td class="p-2">${bar(x)}${slabShort(x) ? `<div class="text-[10px] text-emerald-700 font-bold">🎁 ${slabShort(x)}</div>` : ''}</td>
       <td class="p-2 text-right font-extrabold ${x.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${x.due.toLocaleString()}</td>
-      <td class="p-2 text-center">${x.due > 0 ? `${x.dueAge} দিন` : '-'}</td>
-      <td class="p-2 text-center space-x-1 whitespace-nowrap">
-        <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">📒 Ledger</button>
-        ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">+ Entry</button>` : ''}
-        <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">WA</button>
-        ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
-      </td>
-    </tr>
-  `).join('');
+      <td class="p-2 text-center">${ageBadge(x)}</td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">${actions(x)}</td>
+    </tr>`).join('') || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো দোকান পাওয়া যায়নি</td></tr>';
+
+  document.getElementById('ledgerCardList').innerHTML = shown.map(x => `
+    <div class="border ${x.due > 0 && x.dueAge > 30 ? 'border-rose-300' : 'border-slate-200'} rounded-xl p-3 space-y-2 bg-white shadow-sm">
+      <div class="flex gap-3">
+        ${photo(x, 'w-14 h-14')}
+        <div class="min-w-0 flex-1">
+          <button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left font-extrabold text-sm text-[#1F3A4D] leading-tight">${esc(x.name)}</button>
+          <div class="text-[11px] text-slate-500">${esc(x.market)} • SR ${esc(x.dsr)}${x.owner ? ' • ' + esc(x.owner) : ''}</div>
+          <div class="text-[11px] text-slate-500">📞 ${esc(x.bkash || '-')}</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[10px] text-slate-500 font-semibold">বাকি</div>
+          <div class="font-extrabold text-sm ${x.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${x.due.toLocaleString()}</div>
+          ${x.due > 0 ? ageBadge(x) : ''}
+        </div>
+      </div>
+      <div class="text-[11px]"><div class="flex justify-between font-semibold text-slate-600 mb-0.5"><span>বিক্রি ${x.soldQty} / টার্গেট ${x.target} Pcs</span>${slabShort(x) ? `<span class="text-emerald-700 font-bold">🎁 ${slabShort(x)}</span>` : ''}</div>${bar(x)}</div>
+      <div class="flex flex-wrap gap-1.5 text-[11px]">${actions(x)}</div>
+    </div>`).join('') || '<div class="p-4 text-center text-xs text-slate-400 border border-dashed rounded-xl">কোনো দোকান পাওয়া যায়নি</div>';
 }
+
+// Shop photo, large
+function openPhotoViewer(lookupKey) {
+  const r = retailers.find(x => x.lookupKey === lookupKey);
+  if (!r || !r.photoUrl) return;
+  document.getElementById('photoViewerImg').src = r.photoUrl;
+  document.getElementById('photoViewerCap').textContent = `${r.name} • ${r.market || ''} • SR ${r.dsr}`;
+  document.getElementById('photoViewer').classList.remove('hidden');
+}
+function closePhotoViewer() { document.getElementById('photoViewer').classList.add('hidden'); }
+
+function ledgerFilterLabel() {
+  const b = AGE_BUCKETS.find(b => b.k === ledgerAge);
+  const sr = document.getElementById('ledgerSr').value;
+  return [sr ? `SR: ${sr}` : 'সব SR', ledgerAge !== 'all' ? `বাকির বয়স ${b.label}` : '', document.getElementById('chkOnlyDue').checked ? 'শুধু বাকি' : '', document.getElementById('chkZeroSale').checked ? '০ বিক্রি' : ''].filter(Boolean).join(' • ');
+}
+
+function printLedgerList() {
+  const rows = ledgerRows();
+  const tot = k => rows.reduce((s, x) => s + x[k], 0);
+  const w = window.open('', '_blank');
+  if (!w) return alert('প্রিন্ট উইন্ডো খোলা যায়নি। ব্রাউজারে Pop-up চালু করুন।');
+  const tr = rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.dsr)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.market)}</td><td>${esc(x.bkash || '')}</td><td class="r">${x.target}</td><td class="r">${x.soldQty}</td><td class="r">${pctOf(x).toFixed(0)}%</td><td class="r"><b>${x.due ? '৳' + x.due.toLocaleString() : '-'}</b></td><td class="r">${x.due > 0 ? x.dueAge + ' দিন' : '-'}</td></tr>`).join('');
+  w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Retailer list ${todayBD()}</title>
+    <style>body{font-family:'Hind Siliguri',Arial,sans-serif;font-size:11px;color:#0f172a;margin:20px}h1{font-size:17px;margin:4px 0}table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:left}th{background:#1F3A4D;color:#fff}.r{text-align:right}.tot td{font-weight:bold;background:#f1f5f9}</style></head><body>
+    <img src="${location.origin}/logo.png" alt="Mohammadia Digital" style="height:50px"><h1>রিটেইলার তালিকা — টার্গেট, বিক্রি ও বাকি</h1>
+    <div>${esc(ledgerFilterLabel())} • প্রিন্টের তারিখ: ${todayBD()} • ${rows.length} টি দোকান</div>
+    <table><thead><tr><th>#</th><th>SR</th><th>দোকান</th><th>বাজার</th><th>মোবাইল</th><th class="r">টার্গেট</th><th class="r">বিক্রি</th><th class="r">%</th><th class="r">বাকি</th><th class="r">বয়স</th></tr></thead>
+    <tbody>${tr}<tr class="tot"><td colspan="5">মোট</td><td class="r">${tot('target')}</td><td class="r">${tot('soldQty')}</td><td></td><td class="r">৳${rows.filter(x => x.due > 0).reduce((s, x) => s + x.due, 0).toLocaleString()}</td><td></td></tr></tbody></table>
+    <script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
+  w.document.close();
+}
+
+function exportLedgerCSV() {
+  const rows = ledgerRows();
+  const head = ['SR', 'Retailer', 'Retailer ID', 'Market', 'Owner', 'Mobile', 'Target', 'Sold', 'Target %', 'Slab', 'Total Bill', 'Total Paid', 'Due', 'Due Age (days)'];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.retailerId || x.id || '', x.market, x.owner, x.bkash, x.target, x.soldQty, pctOf(x).toFixed(1), slabShort(x), x.saleAmt, x.cashPaid, x.due, x.due > 0 ? x.dueAge : 0].map(q).join(','))];
+  // BOM so Excel shows Bengali correctly
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `Retailer-Ledger-${todayBD()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// Shops that owe money in the current list, grouped by SR
+function dueGroups() {
+  const rows = ledgerRows().filter(x => x.due > 0).sort((a, b) => b.due - a.due);
+  const by = {};
+  rows.forEach(x => (by[x.dsr] = by[x.dsr] || []).push(x));
+  return { rows, by };
+}
+function shareDueListText() {
+  const { rows, by } = dueGroups();
+  if (!rows.length) return alert('এই তালিকায় কোনো বাকি নেই।');
+  const lines = [`*মোহাম্মাদীয়া ডিজিটাল — বাকির তালিকা*`, `তারিখ: ${todayBD()} • ${ledgerFilterLabel()}`, ''];
+  Object.keys(by).sort().forEach(sr => {
+    const l = by[sr];
+    lines.push(`*SR: ${sr}* — ${l.length} দোকান • ৳${l.reduce((s, x) => s + x.due, 0).toLocaleString()}`);
+    l.forEach((x, i) => lines.push(`${i + 1}. ${x.name} (${x.market}) — ৳${x.due.toLocaleString()} • ${x.dueAge} দিন`));
+    lines.push('');
+  });
+  lines.push(`*মোট বাকি: ৳${rows.reduce((s, x) => s + x.due, 0).toLocaleString()}* (${rows.length} দোকান)`);
+  openWhatsApp('', lines.join('\n'));
+}
+
+function drawDueListImage() {
+  const { rows } = dueGroups();
+  const W = 1240, headH = 170, colH = 64, rowH = 52, footH = 90;
+  const H = headH + colH + rowH * rows.length + footH;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const F = (size, w = 'bold') => `${w} ${size}px "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", Roboto, Arial, sans-serif`;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#B91C1C'; g.fillRect(0, 0, W, headH);
+  if (brandMark.complete && brandMark.naturalWidth) {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(90, headH / 2, 62, 0, Math.PI * 2); g.fill();
+    const sc = Math.min(92 / brandMark.naturalWidth, 92 / brandMark.naturalHeight);
+    g.drawImage(brandMark, 90 - brandMark.naturalWidth * sc / 2, headH / 2 - brandMark.naturalHeight * sc / 2, brandMark.naturalWidth * sc, brandMark.naturalHeight * sc);
+  }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = F(52); g.fillText('Retailer Due List', W / 2 + 70, 62);
+  g.font = F(28, '600'); g.fillText(`${todayBD()} • ${ledgerFilterLabel()}`, W / 2 + 70, 122);
+  const cols = [{ t: '#', w: 70 }, { t: 'SR', w: 150 }, { t: 'Retailer', w: 420 }, { t: 'Market', w: 250 }, { t: 'Due (৳)', w: 200 }, { t: 'Age', w: 150 }];
+  let x = 0; cols.forEach(cl => { g.fillStyle = '#1F3A4D'; g.fillRect(x, headH, cl.w, colH); g.fillStyle = '#fff'; g.font = F(28); g.fillText(cl.t, x + cl.w / 2, headH + colH / 2); x += cl.w; });
+  const fit = (txt, w, size) => { let s = size; g.font = F(s, '600'); while (s > 14 && g.measureText(txt).width > w - 16) g.font = F(--s, '600'); return txt; };
+  rows.forEach((r, i) => {
+    const y = headH + colH + i * rowH; let cx = 0;
+    g.fillStyle = i % 2 ? '#fff' : '#F1F5F9'; g.fillRect(0, y, W, rowH);
+    const vals = [i + 1, r.dsr, r.name, r.market, r.due.toLocaleString(), `${r.dueAge} দিন`];
+    vals.forEach((v, j) => {
+      const cl = cols[j]; fit(String(v), cl.w, 26);
+      g.fillStyle = j === 4 ? '#BE123C' : j === 5 ? (r.dueAge > 30 ? '#BE123C' : r.dueAge > 15 ? '#C2410C' : r.dueAge > 7 ? '#B45309' : '#047857') : '#0F172A';
+      if (j === 4 || j === 5) g.font = g.font.replace('600', 'bold');
+      g.textAlign = j === 2 || j === 3 ? 'left' : 'center';
+      g.fillText(String(v), j === 2 || j === 3 ? cx + 10 : cx + cl.w / 2, y + rowH / 2); cx += cl.w;
+    });
+    g.strokeStyle = '#E2E8F0'; g.beginPath(); g.moveTo(0, y + rowH); g.lineTo(W, y + rowH); g.stroke();
+  });
+  const fy = headH + colH + rowH * rows.length;
+  g.fillStyle = '#7F1D1D'; g.fillRect(0, fy, W, footH);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = F(36);
+  g.fillText(`মোট বাকি: ৳${rows.reduce((s, x) => s + x.due, 0).toLocaleString()} • ${rows.length} দোকান`, W / 2, fy + footH / 2);
+  return c;
+}
+async function shareDueListImage() {
+  if (!dueGroups().rows.length) return alert('এই তালিকায় কোনো বাকি নেই।');
+  await shareCanvasImage(drawDueListImage(), `Due-List-${todayBD()}.png`, 'Retailer Due List');
+}
+
 
 // ---------- Payment methods ----------
 const PAY_ICON = { Cash: '💵', bKash: '📱', Nagad: '📱', Bank: '🏦' };
@@ -3304,8 +3543,11 @@ function closingImgName() { return `Target-vs-Achievement-${document.getElementB
 
 async function shareClosingImage() {
   if (!closingImgCanvas) renderClosingImage();
-  const name = closingImgName();
-  const dataUrl = closingImgCanvas.toDataURL('image/png');
+  await shareCanvasImage(closingImgCanvas, closingImgName(), 'Target vs Achievement');
+}
+// Shares a picture: Android app → share sheet, phone browser → Web Share, computer → download
+async function shareCanvasImage(canvas, name, title) {
+  const dataUrl = canvas.toDataURL('image/png');
   const cap = window.Capacitor;
   // Inside the Android app: save to the app cache, then open Android's share sheet (pick WhatsApp → group)
   if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
@@ -3313,19 +3555,20 @@ async function shareClosingImage() {
     if (!fs || !sh) return alert('ছবি শেয়ার করতে অ্যাপের নতুন সংস্করণ (APK) ইনস্টল করুন। ততক্ষণ ব্রাউজার থেকে সাইট খুলে শেয়ার করুন।');
     try {
       const w = await fs.writeFile({ path: name, data: dataUrl.split(',')[1], directory: 'CACHE' });
-      await sh.share({ title: 'Target vs Achievement', files: [w.uri], dialogTitle: 'WhatsApp গ্রুপে পাঠান' });
+      await sh.share({ title, files: [w.uri], dialogTitle: 'WhatsApp গ্রুপে পাঠান' });
     } catch (e) { if (!/cancel/i.test(String(e && e.message))) alert('শেয়ার হয়নি: ' + (e && e.message || e)); }
     return;
   }
   // Phone browsers: share the image file straight to WhatsApp
-  const blob = await new Promise(r => closingImgCanvas.toBlob(r, 'image/png'));
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
   const file = new File([blob], name, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Target vs Achievement' }); } catch (e) { if (e.name !== 'AbortError') alert('শেয়ার হয়নি: ' + e.message); }
+    try { await navigator.share({ files: [file], title }); } catch (e) { if (e.name !== 'AbortError') alert('শেয়ার হয়নি: ' + e.message); }
     return;
   }
   // Computers: download the image, then attach it in WhatsApp (Web/Desktop)
-  downloadClosingImage();
+  const a = document.createElement('a'); a.href = dataUrl; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
   alert('ছবিটি ডাউনলোড হয়েছে। WhatsApp-এ গ্রুপ খুলে 📎 দিয়ে ছবিটি পাঠান।');
 }
 function downloadClosingImage() {
