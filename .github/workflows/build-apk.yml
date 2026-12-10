@@ -12,6 +12,7 @@ on:
       - package-lock.json
       - www/**
       - android-signing/**
+      - android-res/**
       - .github/workflows/build-apk.yml
 
 permissions:
@@ -37,6 +38,10 @@ jobs:
 
       - name: Create the Android project
         run: npx cap add android
+
+      # Mohammadia Digital logo as the app icon and splash screen
+      - name: App icon and splash
+        run: cp -r android-res/. android/app/src/main/res/
 
       # Keep the page below the status bar and camera: the WebView gets margins for the
       # system bars (adjustMarginsForEdgeToEdge in capacitor.config.json), and the bars

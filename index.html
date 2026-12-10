@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Mohammadia Digital — SR Target, Sales & Bijoy Dhamaka Offer Portal</title>
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#132633" />
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -31,8 +34,8 @@
 <div id="loginGate" class="hidden fixed inset-0 bg-gradient-to-br from-[#132633] via-[#1F3A4D] to-[#2C526B] z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
     <div class="text-center border-b pb-3">
-      <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
-      <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">মোহাম্মাদীয়া ডিজিটাল</h2>
+      <img src="/logo.png" alt="Mohammadia Digital" class="h-28 mx-auto object-contain" />
+      <span class="inline-block mt-2 bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
       <p class="text-xs text-slate-500">আপনার নির্ধারিত User ID ও PIN দিয়ে লগইন করুন</p>
     </div>
 
@@ -63,15 +66,15 @@
   <div id="sideNavBackdrop" onclick="toggleSideNav(false)" class="hidden lg:hidden fixed inset-0 bg-black/50 z-40"></div>
   <aside id="sideNav" class="fixed top-0 left-0 h-full w-64 z-50 bg-gradient-to-b from-[#102432] via-[#1B3B4E] to-[#134E4A] text-white shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
     <div class="flex items-center justify-between px-4 py-4 border-b border-white/10">
-      <div>
-        <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-[10px] px-2 py-0.5 rounded">SYMPHONY</span>
-        <div class="font-extrabold text-base mt-1">Mohammadia Digital</div>
-        <div id="sideNavUser" class="text-[11px] text-slate-300"></div>
+      <div class="min-w-0 flex-1">
+        <div class="bg-white rounded-xl px-3 py-2"><img src="/logo.png" alt="Mohammadia Digital" class="h-14 mx-auto object-contain" /></div>
+        <div id="sideNavUser" class="text-[11px] text-slate-300 mt-1.5 text-center"></div>
       </div>
-      <button type="button" onclick="toggleSideNav(false)" class="lg:hidden text-2xl leading-none text-slate-300 px-1" aria-label="Close menu">&times;</button>
+      <button type="button" onclick="toggleSideNav(false)" class="lg:hidden text-2xl leading-none text-slate-300 px-1 ml-2 self-start" aria-label="Close menu">&times;</button>
     </div>
     <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-      <button onclick="switchTab('entry')" id="tab-entry" class="side-item active"><span class="ico">⚡</span>Daily Entry</button>
+      <button onclick="switchTab('home')" id="tab-home" class="side-item active"><span class="ico">🏠</span>Dashboard</button>
+      <button onclick="switchTab('entry')" id="tab-entry" class="side-item"><span class="ico">⚡</span>Daily Entry</button>
       <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
       <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>বিজয় ধামাকা ও তেল স্টক</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
@@ -89,7 +92,7 @@
         <button type="button" onclick="toggleSideNav(true)" class="lg:hidden mt-0.5 shrink-0 bg-white/10 hover:bg-white/20 rounded-lg w-10 h-10 flex items-center justify-center text-xl font-bold" aria-label="Menu">☰</button>
         <div>
         <div class="flex items-center gap-2">
-          <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">SYMPHONY</span>
+          <img src="/logo-mark.png" alt="" class="h-9 w-9 bg-white rounded-lg p-1 object-contain shrink-0" />
           <h1 id="headerTitle" class="text-lg sm:text-xl font-bold tracking-tight">মোহাম্মাদীয়া ডিজিটাল</h1>
         </div>
         <p id="headerSub" class="text-xs text-slate-300 mt-0.5">বিজয় ধামাকা অফার-২০২৬ • ৩০ ডিসেম্বর ২০২৬ শেষ সময়</p>
@@ -112,8 +115,11 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
 
-    <!-- KPI CARDS -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+
+    <!-- DASHBOARD (HOME): totals, this month's SR target progress, today's summary, shortcuts -->
+    <div id="view-home" class="space-y-4">
+      <!-- KPI CARDS -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
       <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500 font-semibold">Total Target</div>
         <div id="kpiTarget" class="text-xl font-extrabold text-[#1F3A4D] mt-1">0 Pcs</div>
@@ -150,9 +156,25 @@
         <div id="kpiIncSub" class="text-[11px] text-slate-200 mt-0.5">-</div>
       </div>
     </section>
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div class="flex items-center gap-3"><img src="/logo-mark.png" alt="" class="h-10 w-10 object-contain" />
+            <div><h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">ড্যাশবোর্ড</h2><p id="homeDateLine" class="text-xs text-slate-500"></p></div></div>
+          <button onclick="openClosingModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow">📋 Closing ও ছবি</button>
+        </div>
+        <div id="homeQuick" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="srMyTargetBox" class="hidden border-2 border-emerald-300 bg-emerald-50/50 rounded-xl p-4 space-y-2"></div>
+
+        <div>
+          <h3 class="text-sm font-bold text-slate-700 mb-2">📈 এই মাসের FeaturePhone টার্গেট বনাম অর্জন</h3>
+          <div id="homeFpTable" class="overflow-x-auto"></div>
+        </div>
+        <div id="todaySummaryBox" class="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 space-y-2"></div>
+      </section>
+    </div>
 
     <!-- TAB 1: DAILY ENTRY -->
-    <section id="view-entry" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <section id="view-entry" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">দৈনিক সেল ও ক্যাশ জমা এন্ট্রি</h2>
@@ -165,8 +187,6 @@
       </div>
 
       <div id="entryModeBanner" class="rounded-lg px-3 py-2 text-xs font-bold border"></div>
-
-      <div id="srMyTargetBox" class="hidden border-2 border-emerald-300 bg-emerald-50/50 rounded-xl p-4 space-y-2"></div>
 
       <div id="entryAlertBox" class="hidden rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-3.5 py-2.5 text-xs font-bold space-y-1"></div>
 
@@ -253,8 +273,6 @@
       </form>
 
       <div id="lastEntryWA" class="hidden"></div>
-
-      <div id="todaySummaryBox" class="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 space-y-2"></div>
 
       <div class="pt-4 border-t">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -1040,7 +1058,7 @@
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
     <div id="printArea" class="border border-slate-300 rounded-xl p-4 space-y-2 text-xs">
       <div class="text-center border-b pb-2">
-        <div class="font-extrabold text-base text-[#1F3A4D]">মোহাম্মাদীয়া ডিজিটাল</div>
+        <img src="/logo.png" alt="Mohammadia Digital" class="h-14 mx-auto object-contain" />
         <div class="text-[11px] text-slate-500">পরিবেশক: সিম্ফনি মোবাইল • বিজয় ধামাকা অফার-২০২৬</div>
       </div>
       <div id="memoContent" class="space-y-1.5 pt-1"></div>
@@ -1085,7 +1103,7 @@ const cfGet = (path) => cfRequest('GET', path);
 let sessionInfo = JSON.parse(localStorage.getItem('md_session_info') || 'null');
 let users = {};
 let currentUser = (sessionInfo && getAuthToken()) ? sessionInfo.id : null;
-let tabHistory = ['entry'];
+let tabHistory = ['home'];
 let retailers = [];
 let entries = [];
 // No approval step: admins enter sales directly, so a Pending entry counts as Approved.
@@ -1254,6 +1272,7 @@ async function handleGateLogin(ev) {
   localStorage.setItem('md_session_user', currentUser);
   document.getElementById('loginGate').classList.add('hidden');
   document.getElementById('mainPortal').classList.remove('hidden');
+  tabHistory = ['home']; renderTabOnly('home');
   applyUserPermissions();
   loadPortalState();
 }
@@ -1287,26 +1306,26 @@ function closeAnyOpenModal() {
 
 function setupBackNavigationGuard() {
   try {
-    history.replaceState({ appGuard: true, tab: 'entry' }, '', location.href);
-    history.pushState({ appGuard: true, tab: 'entry' }, '', location.href);
+    history.replaceState({ appGuard: true, tab: 'home' }, '', location.href);
+    history.pushState({ appGuard: true, tab: 'home' }, '', location.href);
   } catch (e) {}
   window.addEventListener('popstate', function() {
     if (closeAnyOpenModal()) { try { history.pushState({ appGuard: true }, '', location.href); } catch (e) {} return; }
     if (tabHistory.length > 1) {
       tabHistory.pop();
-      const prevTab = tabHistory[tabHistory.length - 1] || 'entry';
+      const prevTab = tabHistory[tabHistory.length - 1] || 'home';
       renderTabOnly(prevTab);
       try { history.pushState({ appGuard: true, tab: prevTab }, '', location.href); } catch (e) {}
       return;
     }
     if (!confirm('আপনি কি অ্যাপ/ওয়েবসাইট থেকে বের হতে চান?')) {
-      try { history.pushState({ appGuard: true, tab: 'entry' }, '', location.href); } catch (e) {}
+      try { history.pushState({ appGuard: true, tab: 'home' }, '', location.href); } catch (e) {}
     }
   });
 }
 
 function renderTabOnly(tabName) {
-  ['entry', 'lottery', 'offer', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
+  ['home', 'entry', 'lottery', 'offer', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
     if (btn) btn.classList.toggle('active', t === tabName);
@@ -1454,7 +1473,7 @@ function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
   [populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
-   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages].forEach(fn => {
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages, renderHome].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
 }
@@ -2790,13 +2809,13 @@ function printLedger() {
   w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Ledger - ${esc(st.name)}</title>
     <style>body{font-family:'Hind Siliguri',Arial,sans-serif;font-size:12px;color:#0f172a;margin:24px}h1{font-size:18px;margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}
     th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left}th{background:#1F3A4D;color:#fff}.r{text-align:right}.tot td{font-weight:bold;background:#f1f5f9}.sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}</style></head><body>
-    <h1>মোহাম্মাদীয়া ডিজিটাল — রিটেইলার লেজার</h1>
+    <img src="${location.origin}/logo.png" alt="Mohammadia Digital" style="height:56px"><h1>মোহাম্মাদীয়া ডিজিটাল — রিটেইলার লেজার</h1>
     <div>পরিবেশক: সিম্ফনি মোবাইল • প্রিন্টের তারিখ: ${todayBD()}</div>
     <div class="sum"><span>দোকান: <b>${esc(st.name)}</b></span><span>বাজার: ${esc(st.market || '-')}</span><span>মালিক: ${esc(st.owner || '-')}</span><span>SR: ${esc(st.dsr || '-')}</span><span>মোবাইল: ${esc(st.bkash || '-')}</span></div>
     <table><thead><tr><th>তারিখ</th><th>মেমো</th><th class="r">পিস</th><th class="r">বিল</th><th class="r">জমা</th><th class="r">বাকি</th><th>নোট</th></tr></thead><tbody>${tr ||
       '<tr><td colspan="7">কোনো লেনদেন নেই</td></tr>'}
     <tr class="tot"><td colspan="2">মোট</td><td class="r">${st.soldQty}</td><td class="r">৳${st.saleAmt.toLocaleString()}</td><td class="r">৳${st.cashPaid.toLocaleString()}</td><td class="r">${balText(st.due)}</td><td></td></tr></tbody></table>
-    <script>window.onload=function(){window.print();}<\/script></body></html>`);
+    <script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
   w.document.close();
 }
 function shareLedgerWA() {
@@ -3143,6 +3162,43 @@ function renderClosingText() {
   renderClosingImage();
 }
 
+// ---------- Dashboard (home) ----------
+function renderHome() {
+  const admin = isAdminUser();
+  const today = todayBD();
+  const line = document.getElementById('homeDateLine');
+  if (line) line.textContent = `আজ ${new Date(today + 'T00:00:00').toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • Login: ${currentUser || ''}`;
+  // Shortcuts to the other pages
+  const quick = [
+    admin && ['entry', '⚡', 'নতুন এন্ট্রি', 'bg-emerald-600 text-white'],
+    ['ledger', '📒', 'রিটেইলার ও বাকি', 'bg-white'],
+    ['lottery', '🎰', 'লটারি', 'bg-white'],
+    ['cash', '💵', 'SR ক্যাশ', 'bg-white'],
+    admin && ['msgs', '📨', 'আজকের মেসেজ', 'bg-white'],
+    ['offer', '🎁', 'বিজয় ধামাকা', 'bg-white'],
+    ['incentive', '💰', 'ইনসেনটিভ', 'bg-white'],
+    ['summary', '📊', 'সামারি', 'bg-white']
+  ].filter(Boolean);
+  const qb = document.getElementById('homeQuick');
+  if (qb) qb.innerHTML = quick.map(([t, ico, label, cls]) => `<button type="button" onclick="switchTab('${t}')" class="${cls} border border-slate-200 rounded-xl px-3 py-3 text-xs font-bold text-left shadow-sm hover:shadow flex items-center gap-2"><span class="text-lg">${ico}</span>${label}</button>`).join('');
+  // This month's SR target progress
+  const box = document.getElementById('homeFpTable');
+  if (!box) return;
+  const u = getUserObj();
+  const D = fpMonthData(today);
+  const rows = admin ? D.rows : D.rows.filter(r => r.sr === u.dsr);
+  const bar = p => `<div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1"><div class="h-full ${p >= 100 ? 'bg-emerald-500' : p >= 60 ? 'bg-amber-500' : 'bg-rose-500'}" style="width:${Math.min(p, 100)}%"></div></div>`;
+  const tr = (r, tot) => `<tr class="${tot ? 'bg-[#1F3A4D] text-white font-extrabold' : 'border-b'}">
+    <td class="px-1.5 py-2 font-bold">${tot ? 'Total' : r.sr}</td><td class="px-1.5 py-2 text-right">${r.target.toLocaleString()}</td>
+    <td class="px-1.5 py-2 text-right ${!tot && r.today ? 'text-emerald-700 font-bold' : ''}">${r.today.toLocaleString()}</td>
+    <td class="px-1.5 py-2 text-right font-bold">${r.ach.toLocaleString()}</td><td class="px-1.5 py-2 text-right">${r.rem.toLocaleString()}</td>
+    <td class="px-1.5 py-2 text-right w-20">${r.pct.toFixed(1)}%${tot ? '' : bar(r.pct)}</td></tr>`;
+  box.innerHTML = `<table class="w-full text-[11px] sm:text-xs"><thead><tr class="bg-slate-100 text-slate-600">
+      <th class="px-1.5 py-2 text-left">SR</th><th class="px-1.5 py-2 text-right">Target</th><th class="px-1.5 py-2 text-right">আজ</th><th class="px-1.5 py-2 text-right">অর্জন</th><th class="px-1.5 py-2 text-right">বাকি</th><th class="px-1.5 py-2 text-right">%</th></tr></thead>
+    <tbody>${rows.map(r => tr(r)).join('')}${admin ? tr(D.total, true) : ''}</tbody></table>
+    <div class="text-[11px] text-slate-500 mt-1.5">${D.label} • মাস শেষ হতে ${D.daysLeft} দিন${D.daysLeft > 0 ? ` • প্রতিদিন দরকার ${Math.ceil((admin ? D.total.rem : rows.reduce((s, r) => s + r.rem, 0)) / D.daysLeft).toLocaleString()} পিস` : ''}</div>`;
+}
+
 // ---------- Target vs Achievement image (for the SR WhatsApp group) ----------
 const FP_SRS = ['HABIB', 'MILON', 'RANA', 'RUHUL'];
 // Monthly FeaturePhone targets per SR, by month ('2026-12': { HABIB: 1395, ... }); admin sets them
@@ -3198,9 +3254,15 @@ function drawClosingImage(selDate) {
   // Title
   g.fillStyle = '#FF0000'; g.fillRect(0, 0, W, headH);
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = F(64); g.fillText('FeaturePhone Target vs Achievement', W / 2, 70);
-  g.font = F(58); g.fillText(D.label, W / 2, 145);
-  g.font = F(26, '600'); g.fillText(`As of ${selDate}`, W / 2, 190);
+  g.font = F(60); g.fillText('FeaturePhone Target vs Achievement', W / 2 + 90, 70);
+  g.font = F(56); g.fillText(D.label, W / 2 + 90, 145);
+  g.font = F(26, '600'); g.fillText(`As of ${selDate}`, W / 2 + 90, 190);
+  if (brandMark.complete && brandMark.naturalWidth) {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(105, headH / 2, 80, 0, Math.PI * 2); g.fill();
+    const sc = Math.min(120 / brandMark.naturalWidth, 120 / brandMark.naturalHeight);
+    const bw = brandMark.naturalWidth * sc, bh = brandMark.naturalHeight * sc;
+    g.drawImage(brandMark, 105 - bw / 2, headH / 2 - bh / 2, bw, bh);
+  }
   // Column heads
   let x = 0;
   cols.forEach(cl => { cell(x, headH, cl.w, colH, cl.bg, cl.t, F(42), '#fff'); x += cl.w; });
@@ -3229,6 +3291,9 @@ function drawClosingImage(selDate) {
 }
 
 let closingImgCanvas = null;
+const brandMark = new Image();
+brandMark.onload = () => { if (!document.getElementById('closingModal').classList.contains('hidden')) renderClosingImage(); };
+brandMark.src = '/logo-mark.png';
 function renderClosingImage() {
   const selDate = document.getElementById('closingDate').value || todayBD();
   closingImgCanvas = drawClosingImage(selDate);
