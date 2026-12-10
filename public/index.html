@@ -885,7 +885,7 @@
 
 <!-- DAILY CLOSING SUMMARY MODAL -->
 <div id="closingModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-2">
       <h3 class="font-bold text-base text-[#1F3A4D]">📋 ডেইলি ক্লোজিং সামারি</h3>
       <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
@@ -904,6 +904,17 @@
       <button onclick="copyClosingText()" class="flex-1 bg-[#1F3A4D] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
       <button onclick="shareClosingWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
       <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
+    </div>
+    <div class="border-t pt-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-xs font-extrabold text-[#1F3A4D]">🖼️ টার্গেট বনাম অর্জন — ছবি (WhatsApp গ্রুপের জন্য)</h4>
+        <button id="btnFpTargets" onclick="editFpTargets()" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">🎯 মাসের টার্গেট সেট</button>
+      </div>
+      <img id="closingImgPreview" alt="Closing image" class="w-full rounded-lg border border-slate-300 bg-slate-100" />
+      <div class="flex flex-wrap gap-2">
+        <button onclick="shareClosingImage()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 ছবি WhatsApp গ্রুপে পাঠান</button>
+        <button onclick="downloadClosingImage()" class="px-3 py-2 bg-slate-700 text-white rounded-lg text-xs font-bold">⬇️ ছবি ডাউনলোড</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1135,6 +1146,7 @@ async function loadPortalState() {
     const st = res.settings || {};
     if (st.oil_stock_total != null) oilStockTotal = Number(st.oil_stock_total) || 0;
     if (st.offer_slab_photos) offerSlabPhotos = st.offer_slab_photos;
+    if (st.fp_targets) fpTargets = st.fp_targets;
     handovers = res.handovers || [];
     localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
     localStorage.setItem('md_cache_entries', JSON.stringify(entries));
@@ -3128,6 +3140,149 @@ function renderClosingText() {
     lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)}`);
   }
   document.getElementById('closingTextArea').value = lines.join('\n');
+  renderClosingImage();
+}
+
+// ---------- Target vs Achievement image (for the SR WhatsApp group) ----------
+const FP_SRS = ['HABIB', 'MILON', 'RANA', 'RUHUL'];
+// Monthly FeaturePhone targets per SR, by month ('2026-12': { HABIB: 1395, ... }); admin sets them
+let fpTargets = { '2026-12': { HABIB: 1395, MILON: 1710, RANA: 3140, RUHUL: 1200 } };
+
+function fpMonthData(selDate) {
+  const month = selDate.slice(0, 7);
+  const tg = fpTargets[month] || {};
+  const rows = FP_SRS.map(sr => {
+    const list = entries.filter(e => e.dsr === sr && e.status === 'Approved' && e.date.slice(0, 7) === month && e.date <= selDate);
+    const ach = list.reduce((s, e) => s + e.qty, 0);
+    const today = list.filter(e => e.date === selDate).reduce((s, e) => s + e.qty, 0);
+    const target = Number(tg[sr]) || 0;
+    return { sr, target, today, ach, rem: Math.max(target - ach, 0), pct: target ? ach / target * 100 : 0 };
+  });
+  const sum = k => rows.reduce((s, r) => s + r[k], 0);
+  const total = { sr: 'Total', target: sum('target'), today: sum('today'), ach: sum('ach'), rem: sum('rem') };
+  total.pct = total.target ? total.ach / total.target * 100 : 0;
+  const [y, m, d] = selDate.split('-').map(Number);
+  const daysLeft = new Date(y, m, 0).getDate() - d; // days after the selected date
+  return { month, rows, total, daysLeft, label: new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long' }) + "'" + String(y).slice(2) };
+}
+
+function drawClosingImage(selDate) {
+  const D = fpMonthData(selDate);
+  const W = 1420, headH = 210, colH = 120, rowH = 62, totH = 76, footH = 120;
+  const H = headH + colH + rowH * D.rows.length + totH + footH;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const F = (size, w = 'bold') => `${w} ${size}px "Segoe UI", Roboto, "Noto Sans Bengali", "Noto Sans", Arial, sans-serif`;
+  const cols = [
+    { k: 'sr', t: ['DSR', 'NAME'], w: 240, bg: '#232B38' },
+    { k: 'target', t: ['TARGET', 'QTY'], w: 230, bg: '#1F4E79' },
+    { k: 'today', t: ['TODAY', 'SALE'], w: 190, bg: '#232B38' },
+    { k: 'ach', t: ['ACHIEVEMENT'], w: 280, bg: '#1F4E79' },
+    { k: 'rem', t: ['REMAINING', 'TARGET'], w: 260, bg: '#232B38' },
+    { k: 'pct', t: ['ACH %'], w: 220, bg: '#1F4E79' }
+  ];
+  const cell = (x, y, w, h, bg, text, font, color = '#000') => {
+    g.fillStyle = bg; g.fillRect(x, y, w, h);
+    g.strokeStyle = '#555'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+    const lines = Array.isArray(text) ? text : [String(text)];
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    // Shrink the font until the widest line fits inside the cell
+    let size = parseInt(font.match(/(\d+)px/)[1]);
+    const fontAt = sz => font.replace(/\d+px/, sz + 'px');
+    g.font = fontAt(size);
+    while (size > 14 && Math.max(...lines.map(l => g.measureText(l).width)) > w - 20) g.font = fontAt(--size);
+    const lh = size * 1.15;
+    lines.forEach((ln, i) => g.fillText(ln, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * lh));
+  };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  // Title
+  g.fillStyle = '#FF0000'; g.fillRect(0, 0, W, headH);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = F(64); g.fillText('FeaturePhone Target vs Achievement', W / 2, 70);
+  g.font = F(58); g.fillText(D.label, W / 2, 145);
+  g.font = F(26, '600'); g.fillText(`As of ${selDate}`, W / 2, 190);
+  // Column heads
+  let x = 0;
+  cols.forEach(cl => { cell(x, headH, cl.w, colH, cl.bg, cl.t, F(42), '#fff'); x += cl.w; });
+  // SR rows
+  const fmt = (r, k) => k === 'sr' ? r.sr.charAt(0) + r.sr.slice(1).toLowerCase() : k === 'pct' ? r.pct.toFixed(1) + '%' : r[k].toLocaleString();
+  D.rows.forEach((r, i) => {
+    let cx = 0; const y = headH + colH + i * rowH;
+    cols.forEach(cl => {
+      const color = cl.k === 'pct' ? (r.pct >= 100 ? '#047857' : r.pct >= 60 ? '#B45309' : '#BE123C') : cl.k === 'today' && r.today ? '#047857' : '#000';
+      cell(cx, y, cl.w, rowH, i % 2 ? '#fff' : '#E7E7E7', fmt(r, cl.k), F(40), color); cx += cl.w;
+    });
+  });
+  // Total row
+  const totBg = { sr: '#0B1F5C', target: '#0B1F5C', today: '#047857', ach: '#0070C0', rem: '#7030A0', pct: '#C2410C' };
+  let tx = 0; const ty = headH + colH + rowH * D.rows.length;
+  cols.forEach(cl => { cell(tx, ty, cl.w, totH, totBg[cl.k], fmt(D.total, cl.k), F(cl.k === 'sr' ? 54 : 48), '#fff'); tx += cl.w; });
+  // Footer: how much is needed per day to finish the month
+  const fy = ty + totH;
+  g.fillStyle = '#F1F5F9'; g.fillRect(0, fy, W, footH);
+  g.fillStyle = '#1F3A4D'; g.textAlign = 'center'; g.font = F(34);
+  const perDay = D.daysLeft > 0 ? Math.ceil(D.total.rem / D.daysLeft) : D.total.rem;
+  g.fillText(D.daysLeft > 0 ? `Days left: ${D.daysLeft}  •  Need per day: ${perDay.toLocaleString()} pcs` : `Month end  •  Remaining: ${D.total.rem.toLocaleString()} pcs`, W / 2, fy + 42);
+  g.font = F(26, '600'); g.fillStyle = '#475569';
+  g.fillText('Mohammadia Digital — Symphony Distributor', W / 2, fy + 88);
+  return c;
+}
+
+let closingImgCanvas = null;
+function renderClosingImage() {
+  const selDate = document.getElementById('closingDate').value || todayBD();
+  closingImgCanvas = drawClosingImage(selDate);
+  document.getElementById('closingImgPreview').src = closingImgCanvas.toDataURL('image/png');
+  document.getElementById('btnFpTargets').classList.toggle('hidden', !isAdminUser());
+}
+function closingImgName() { return `Target-vs-Achievement-${document.getElementById('closingDate').value || todayBD()}.png`; }
+
+async function shareClosingImage() {
+  if (!closingImgCanvas) renderClosingImage();
+  const name = closingImgName();
+  const dataUrl = closingImgCanvas.toDataURL('image/png');
+  const cap = window.Capacitor;
+  // Inside the Android app: save to the app cache, then open Android's share sheet (pick WhatsApp → group)
+  if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+    const fs = cap.Plugins && cap.Plugins.Filesystem, sh = cap.Plugins && cap.Plugins.Share;
+    if (!fs || !sh) return alert('ছবি শেয়ার করতে অ্যাপের নতুন সংস্করণ (APK) ইনস্টল করুন। ততক্ষণ ব্রাউজার থেকে সাইট খুলে শেয়ার করুন।');
+    try {
+      const w = await fs.writeFile({ path: name, data: dataUrl.split(',')[1], directory: 'CACHE' });
+      await sh.share({ title: 'Target vs Achievement', files: [w.uri], dialogTitle: 'WhatsApp গ্রুপে পাঠান' });
+    } catch (e) { if (!/cancel/i.test(String(e && e.message))) alert('শেয়ার হয়নি: ' + (e && e.message || e)); }
+    return;
+  }
+  // Phone browsers: share the image file straight to WhatsApp
+  const blob = await new Promise(r => closingImgCanvas.toBlob(r, 'image/png'));
+  const file = new File([blob], name, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Target vs Achievement' }); } catch (e) { if (e.name !== 'AbortError') alert('শেয়ার হয়নি: ' + e.message); }
+    return;
+  }
+  // Computers: download the image, then attach it in WhatsApp (Web/Desktop)
+  downloadClosingImage();
+  alert('ছবিটি ডাউনলোড হয়েছে। WhatsApp-এ গ্রুপ খুলে 📎 দিয়ে ছবিটি পাঠান।');
+}
+function downloadClosingImage() {
+  if (!closingImgCanvas) renderClosingImage();
+  const a = document.createElement('a');
+  a.href = closingImgCanvas.toDataURL('image/png'); a.download = closingImgName();
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function editFpTargets() {
+  if (!isAdminUser()) return;
+  const month = (document.getElementById('closingDate').value || todayBD()).slice(0, 7);
+  const cur = fpTargets[month] || fpTargets[Object.keys(fpTargets).sort().pop()] || {};
+  const next = {};
+  for (const sr of FP_SRS) {
+    const v = prompt(`${month} মাসে ${sr}-এর FeaturePhone টার্গেট (Pcs):`, cur[sr] ?? '');
+    if (v === null) return;
+    if (!/^\d+$/.test(v.trim())) return alert('শুধু সংখ্যা লিখুন।');
+    next[sr] = Number(v.trim());
+  }
+  const all = { ...fpTargets, [month]: next };
+  if (await saveSharedSetting('fp_targets', all)) { fpTargets = all; renderClosingImage(); }
 }
 
 function copyClosingText() {
