@@ -59,6 +59,15 @@ async function verifyPin(pin, stored) {
 
 const sha256Hex = async (s) => toHex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 
+// The first PINs are written in this (public) code, so they are not secret: a PIN equal to any of them,
+// all one digit (1111) or a plain run (1234, 4321) is refused, and a login with one must set a new PIN first.
+const SEED_PINS = new Set(SEED_USERS.map(u => u.pin));
+function isWeakPin(pin) {
+  const p = String(pin || '');
+  if (SEED_PINS.has(p) || /^(\d)\1+$/.test(p)) return true;
+  return '0123456789'.includes(p) || '9876543210'.includes(p);
+}
+
 // ---------- auth tables ----------
 let authReady = false;
 async function ensureAuthTables(db) {
@@ -85,6 +94,8 @@ async function ensureAuthTables(db) {
   await migrateOldHandoverTotals(db);
   // Payment method (Cash / bKash / Nagad / Bank) for each entry; added once to databases made before it existed
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
+  // PIN status per user: '' = not known yet, 'default' = still a first/weak PIN, 'custom' = changed (shown in 🔑 PINs)
+  try { await db.prepare("ALTER TABLE users ADD COLUMN pin_status TEXT DEFAULT ''").run(); } catch (_) {}
   // Admins enter every sale themselves, so there is no approval step: older entries left Pending are approved once.
   try { await db.prepare("UPDATE daily_sales SET status = 'Approved' WHERE status IS NULL OR status = '' OR status = 'Pending'").run(); } catch (_) {}
   authReady = true;
@@ -240,7 +251,7 @@ export default {
       }
 
       // ===== Public: login =====
-      if (path === '/api/auth/login' && isPost) {
+      if ((path === '/api/auth/login' || path === '/api/auth/change-pin') && isPost) {
         const b = await request.json().catch(() => ({}));
         const uid = String(b.userId || '').trim().toUpperCase();
         const pin = String(b.pin || '').trim();
@@ -259,10 +270,26 @@ export default {
           }
           return json({ error: 'Wrong User ID or PIN' }, 401);
         }
+        const stmts = [];
+        if (path === '/api/auth/change-pin') {
+          // The user proves the current PIN and picks their own new one; only then is a session made
+          const newPin = String(b.newPin || '').trim();
+          if (!/^\d{4,8}$/.test(newPin)) return json({ error: 'PIN must be 4 to 8 digits.' }, 400);
+          if (newPin === pin || isWeakPin(newPin)) return json({ error: 'WEAK_PIN' }, 400);
+          stmts.push(db.prepare("UPDATE users SET pin_hash = ?, pin_status = 'custom' WHERE user_id = ?").bind(await hashPin(newPin), uid));
+          stmts.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid));
+          await audit(uid, 'PIN_CHANGE', uid, 'PIN changed by user');
+        } else if (isWeakPin(pin)) {
+          await db.prepare("UPDATE users SET failed_count = 0, locked_until = '', pin_status = 'default' WHERE user_id = ?").bind(uid).run();
+          return json({ mustChangePin: true, user: { id: u.user_id, label: u.label } });
+        } else if (u.pin_status !== 'custom') {
+          stmts.push(db.prepare("UPDATE users SET pin_status = 'custom' WHERE user_id = ?").bind(uid));
+        }
         const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
         const token = toHex(tokenBytes);
         const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
         await db.batch([
+          ...stmts,
           db.prepare("UPDATE users SET failed_count = 0, locked_until = '' WHERE user_id = ?").bind(uid),
           db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)').bind(await sha256Hex(token), uid, nowIso, expires),
           db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(nowIso)
@@ -311,8 +338,8 @@ export default {
       // ----- Users & PINs (admin) -----
       if (path === '/api/users' && request.method === 'GET') {
         const deny = adminOnly(); if (deny) return deny;
-        const r = await db.prepare('SELECT user_id, role, dsr, label, locked_until FROM users WHERE active = 1 ORDER BY role, user_id').all();
-        return json({ users: (r.results || []).map(u => ({ id: u.user_id, role: u.role, dsr: u.dsr, label: u.label, locked: !!(u.locked_until && u.locked_until > new Date().toISOString()) })) });
+        const r = await db.prepare('SELECT user_id, role, dsr, label, locked_until, pin_status FROM users WHERE active = 1 ORDER BY role, user_id').all();
+        return json({ users: (r.results || []).map(u => ({ id: u.user_id, role: u.role, dsr: u.dsr, label: u.label, pinStatus: u.pin_status || '', locked: !!(u.locked_until && u.locked_until > new Date().toISOString()) })) });
       }
 
       if (path === '/api/users/pin' && isPost) {
@@ -321,10 +348,11 @@ export default {
         const uid = String(b.userId || '').trim().toUpperCase();
         const newPin = String(b.newPin || '').trim();
         if (!/^\d{4,8}$/.test(newPin)) return json({ error: 'PIN must be 4 to 8 digits.' }, 400);
+        if (isWeakPin(newPin)) return json({ error: 'WEAK_PIN' }, 400);
         const target = await db.prepare('SELECT user_id FROM users WHERE user_id = ?').bind(uid).first();
         if (!target) return json({ error: 'User not found' }, 404);
         await db.batch([
-          db.prepare("UPDATE users SET pin_hash = ?, failed_count = 0, locked_until = '' WHERE user_id = ?").bind(await hashPin(newPin), uid),
+          db.prepare("UPDATE users SET pin_hash = ?, failed_count = 0, locked_until = '', pin_status = 'custom' WHERE user_id = ?").bind(await hashPin(newPin), uid),
           // Sign that user out everywhere (keeps the admin's own current session if they changed their own PIN)
           db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(uid, await sha256Hex((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')))
         ]);

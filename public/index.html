@@ -68,6 +68,25 @@
         🔐 Login to Dashboard
       </button>
     </form>
+
+    <form id="newPinForm" onsubmit="handleNewPin(event)" class="hidden space-y-3 pt-3 border-t">
+      <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs leading-relaxed">
+        🔒 <strong id="newPinWho"></strong> — আপনার PIN টি পুরনো/সহজ PIN। নিরাপত্তার জন্য নিজের একটি নতুন PIN সেট করুন, তারপর লগইন হবে।
+        <div class="mt-1 text-amber-800">৪–৮ সংখ্যা। 1111, 1234 বা আগের দেওয়া PIN চলবে না। নতুন PIN কাউকে বলবেন না।</div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">নতুন PIN</label>
+        <input type="password" inputmode="numeric" autocomplete="new-password" id="newPin1" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">নতুন PIN আবার লিখুন</label>
+        <input type="password" inputmode="numeric" autocomplete="new-password" id="newPin2" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="cancelNewPin()" class="flex-1 border border-slate-300 text-slate-700 font-bold py-3 rounded-xl text-sm">বাতিল</button>
+        <button type="submit" class="flex-[2] bg-[#12A150] hover:bg-[#0E8A44] text-white font-bold py-3 rounded-xl text-sm shadow">✅ PIN সেভ করে লগইন</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1382,10 +1401,55 @@ async function handleGateLogin(ev) {
   } catch (e) { data = { error: 'নেটওয়ার্ক সমস্যা: ' + e.message }; }
   if (btn) btn.disabled = false;
   document.getElementById('gatePin').value = '';
+  if (data.mustChangePin) { showNewPinForm(uid, pin, data.user); return; }
   if (!data.token) {
     alert(data.error === 'Wrong User ID or PIN' ? 'ভুল User ID অথবা PIN দিয়েছেন!' : (data.error || 'লগইন হয়নি'));
     return;
   }
+  finishLogin(data);
+}
+
+// A login with an old/simple PIN gets no session: the user sets their own PIN here first
+let pendingPinLogin = null;
+function showNewPinForm(uid, pin, user) {
+  pendingPinLogin = { uid, pin };
+  document.getElementById('newPinWho').textContent = (user && user.label) || uid;
+  document.querySelector('#loginGate form[onsubmit^="handleGateLogin"]').classList.add('hidden');
+  document.getElementById('newPinForm').classList.remove('hidden');
+  document.getElementById('newPin1').value = ''; document.getElementById('newPin2').value = '';
+  document.getElementById('newPin1').focus();
+}
+function cancelNewPin() {
+  pendingPinLogin = null;
+  document.getElementById('newPinForm').classList.add('hidden');
+  document.querySelector('#loginGate form[onsubmit^="handleGateLogin"]').classList.remove('hidden');
+}
+async function handleNewPin(ev) {
+  ev.preventDefault();
+  if (!pendingPinLogin) return cancelNewPin();
+  const a = document.getElementById('newPin1').value.trim(), b2 = document.getElementById('newPin2').value.trim();
+  if (!/^\d{4,8}$/.test(a)) return alert('PIN অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে।');
+  if (a !== b2) return alert('দুইবার লেখা PIN মেলেনি। আবার লিখুন।');
+  const btn = ev.target.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
+  let data = {};
+  try {
+    const r = await fetch(CF_API + '/api/auth/change-pin', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: pendingPinLogin.uid, pin: pendingPinLogin.pin, newPin: a }) });
+    data = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+  } catch (e) { data = { error: 'নেটওয়ার্ক সমস্যা: ' + e.message }; }
+  if (btn) btn.disabled = false;
+  if (!data.token) {
+    if (data.error === 'WEAK_PIN') return alert('এই PIN টি খুব সহজ বা আগের PIN। অন্য একটি PIN দিন।');
+    alert(data.error || 'PIN সেভ হয়নি'); return cancelNewPin();
+  }
+  pendingPinLogin = null;
+  document.getElementById('newPin1').value = ''; document.getElementById('newPin2').value = '';
+  cancelNewPin();
+  alert('✅ নতুন PIN সেভ হয়েছে। এরপর থেকে এই PIN দিয়ে লগইন করবেন।');
+  finishLogin(data);
+}
+
+function finishLogin(data) {
   sessionInfo = data.user;
   currentUser = data.user.id;
   localStorage.setItem('md_session_token', data.token);
@@ -3927,7 +3991,8 @@ async function openPinModal() {
   box.innerHTML = '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
     res.users.map(u => `
     <div class="flex items-center justify-between border p-2 rounded-lg">
-      <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}</div>
+      <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}
+        <div class="text-[10px] font-bold ${u.pinStatus === 'custom' ? 'text-emerald-700' : u.pinStatus === 'default' ? 'text-rose-600' : 'text-slate-500'}">${u.pinStatus === 'custom' ? '✅ নতুন PIN সেট করা' : u.pinStatus === 'default' ? '⚠️ পুরনো PIN — পরের লগইনে বদলাতে হবে' : '❔ এখনো যাচাই হয়নি (লগইন করলে জানা যাবে)'}</div></div>
       <div class="flex items-center gap-1.5">
         <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
         <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1E6FD9] text-white px-2.5 py-1 rounded font-bold">Save</button>
@@ -3941,8 +4006,10 @@ async function saveUserPin(uid) {
   const newPin = inp.value.trim();
   if (!/^\d{4,8}$/.test(newPin)) return alert('PIN অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে।');
   const res = await cfPost('/api/users/pin', { userId: uid, newPin });
+  if (res && res.error === 'WEAK_PIN') return alert('এই PIN টি খুব সহজ বা পুরনো ডিফল্ট PIN (যেমন 1111, 1234)। অন্য একটি দিন।');
   if (!res || res.error) return alert('PIN সেভ হয়নি: ' + ((res && res.error) || 'Error'));
   inp.value = '';
+  openPinModal();
   alert(`${uid}-এর নতুন PIN সেভ হয়েছে!`);
 }
 </script>
