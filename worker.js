@@ -31,6 +31,28 @@ const DEC31_DEFAULTS = () => ({
 
 const normSr = (v) => String(v || '').trim().toUpperCase();
 
+// Shops and entries may carry the SR's name written differently ('Md. Milon', 'milon ', blank).
+// srCanon turns any of those into the SR's login name (MILON): first the admin's own matches (settings.sr_alias),
+// then an exact match, then the SR's name as a whole word inside a longer name.
+async function srCanon(db) {
+  const [u, a] = await Promise.all([
+    db.prepare("SELECT dsr FROM users WHERE role != 'ADMIN' AND active = 1").all(),
+    db.prepare("SELECT value FROM settings WHERE key = 'sr_alias'").first().catch(() => null)
+  ]);
+  const names = [...new Set((u.results || []).map(x => normSr(x.dsr)).filter(Boolean))];
+  let alias = {}; try { alias = JSON.parse((a && a.value) || '{}') || {}; } catch (_) {}
+  const am = {}; Object.entries(alias).forEach(([k, v]) => { if (v) am[normSr(k)] = normSr(v); });
+  const canon = (v) => {
+    const n = normSr(v); if (!n) return '';
+    if (am[n]) return am[n];
+    if (names.includes(n)) return n;
+    const words = n.split(/[^A-Z0-9ঀ-৿]+/);
+    return names.find(x => words.includes(x)) || n;
+  };
+  return { canon, names, alias: am };
+}
+const keySr = (key) => { const m = String(key || '').match(/\[\s*([^\]\-]+?)\s*-/); return m ? m[1] : ''; };
+
 // ---------- crypto helpers ----------
 const enc = new TextEncoder();
 const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -134,14 +156,14 @@ async function getSessionUser(request, db) {
 
 // ---------- state ----------
 async function buildState(db, user) {
-  // SR names are compared ignoring case and spaces ('Milon ' = 'MILON'), so an SR never loses shops to a typing difference
-  const sr = user.isAdmin ? null : normSr(user.dsr);
+  const { canon, names } = await srCanon(db);
+  const sr = user.isAdmin ? null : canon(user.dsr);
   const q = (sqlAll, sqlSr, ...binds) => (sr ? db.prepare(sqlSr).bind(sr, ...binds) : db.prepare(sqlAll)).all();
   const [retR, entR, giftR, winR, giftPoolR, payR, audR, setR, hoR] = await Promise.all([
-    q('SELECT * FROM retailers', 'SELECT * FROM retailers WHERE UPPER(TRIM(dsr)) = ?'),
-    q('SELECT * FROM daily_sales ORDER BY sale_date DESC, entry_id DESC', 'SELECT * FROM daily_sales WHERE UPPER(TRIM(dsr)) = ?1 OR retailer_key IN (SELECT lookup_key FROM retailers WHERE UPPER(TRIM(dsr)) = ?1) ORDER BY sale_date DESC, entry_id DESC'),
-    q('SELECT * FROM offer_gift_status', "SELECT g.* FROM offer_gift_status g JOIN retailers r ON (g.retailer_key = r.lookup_key OR g.retailer_key LIKE '%|' || r.lookup_key) WHERE UPPER(TRIM(r.dsr)) = ?"),
-    q('SELECT * FROM lottery_winners ORDER BY draw_date ASC', 'SELECT * FROM lottery_winners WHERE UPPER(TRIM(dsr)) = ? ORDER BY draw_date ASC'),
+    db.prepare('SELECT * FROM retailers').all(),
+    db.prepare('SELECT * FROM daily_sales ORDER BY sale_date DESC, entry_id DESC').all(),
+    db.prepare('SELECT * FROM offer_gift_status').all(),
+    db.prepare('SELECT * FROM lottery_winners ORDER BY draw_date ASC').all(),
     db.prepare('SELECT * FROM lottery_gifts').all(),
     q('SELECT * FROM incentive_payouts ORDER BY payout_date ASC', 'SELECT * FROM incentive_payouts WHERE UPPER(TRIM(recipient)) = ? ORDER BY payout_date ASC'),
     sr ? Promise.resolve({ results: [] }) : db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 60').all(),
@@ -149,16 +171,24 @@ async function buildState(db, user) {
     q('SELECT * FROM cash_handovers ORDER BY handover_date DESC, created_at DESC', 'SELECT * FROM cash_handovers WHERE UPPER(TRIM(sr)) = ? ORDER BY handover_date DESC, created_at DESC')
   ]);
 
+  // Every shop gets its SR's login name; an SR then sees only their own shops and those shops' sales
+  const allRetailers = (retR.results || []).map(r => ({ ...r, dsr: canon(r.dsr || keySr(r.lookup_key)) }));
+  const srByKey = {}; allRetailers.forEach(r => { srByKey[r.lookup_key || `${r.name} [${r.dsr} - ${r.retailer_id || 'NO-ID'}]`] = r.dsr; });
+  const entrySr = (e) => { const d = canon(e.dsr || keySr(e.retailer_key)); return names.includes(d) ? d : (srByKey[e.retailer_key] || d); };
+  retR.results = sr ? allRetailers.filter(r => r.dsr === sr) : allRetailers;
+  entR.results = (entR.results || []).map(e => ({ ...e, dsr: entrySr(e) })).filter(e => !sr || e.dsr === sr || srByKey[e.retailer_key] === sr);
+  winR.results = (winR.results || []).map(w => ({ ...w, dsr: canon(w.dsr) })).filter(w => !sr || w.dsr === sr);
+  if (sr) giftR.results = (giftR.results || []).filter(g => { const k = String(g.retailer_key || ''); return srByKey[k.includes('|') ? k.slice(k.indexOf('|') + 1) : k] === sr; });
+
   const retailers = (retR.results || []).map((r, i) => ({
-    rowIndex: 5 + i, sl: i + 1, id: r.retailer_id || '', dsr: normSr(r.dsr), name: r.name || '',
+    rowIndex: 5 + i, sl: i + 1, id: r.retailer_id || '', dsr: r.dsr || '', name: r.name || '',
     market: r.market || '', owner: r.owner || '', bkash: r.bkash || '', target: Number(r.target) || 0,
     photoUrl: r.photo_url || '', lookupKey: r.lookup_key || `${r.name} [${r.dsr} - ${r.retailer_id || 'NO-ID'}]`
   }));
 
-  const srByKey = {}; retailers.forEach(r => { srByKey[r.lookupKey] = r.dsr; });
   const entries = (entR.results || []).map(e => ({
     id: e.entry_id, date: e.sale_date, lookupKey: e.retailer_key, retailerId: e.retailer_id || '',
-    dsr: normSr(e.dsr) || (srByKey[e.retailer_key] || ''), retailerName: e.retailer_name || '', market: e.market || '',
+    dsr: e.dsr || '', retailerName: e.retailer_name || '', market: e.market || '',
     qty: Number(e.sale_pcs) || 0, saleAmount: Number(e.sale_amount) || 0, cashPaid: Number(e.cash_paid) || 0,
     invoiceNo: e.invoice_no || '', status: e.status || 'Approved', enteredBy: e.entered_by || '',
     approvedBy: e.approved_by || '', note: e.note || '', payMethod: e.pay_method || 'Cash'
@@ -343,7 +373,11 @@ export default {
       if (path === '/api/users' && request.method === 'GET') {
         const deny = adminOnly(); if (deny) return deny;
         const r = await db.prepare('SELECT user_id, role, dsr, label, locked_until, pin_status FROM users WHERE active = 1 ORDER BY role, user_id').all();
-        return json({ users: (r.results || []).map(u => ({ id: u.user_id, role: u.role, dsr: u.dsr, label: u.label, pinStatus: u.pin_status || '', locked: !!(u.locked_until && u.locked_until > new Date().toISOString()) })) });
+        const { canon, alias } = await srCanon(db);
+        const sn = await db.prepare("SELECT dsr, lookup_key FROM retailers").all();
+        const cnt = {}; (sn.results || []).forEach(x => { const raw = String(x.dsr || '').trim() || keySr(x.lookup_key) || '(খালি)'; cnt[raw] = (cnt[raw] || 0) + 1; });
+        const shopSrNames = Object.entries(cnt).map(([raw, count]) => ({ raw, count, mapped: raw === '(খালি)' ? '' : canon(raw), manual: alias[normSr(raw)] || '' }));
+        return json({ shopSrNames, users: (r.results || []).map(u => ({ id: u.user_id, role: u.role, dsr: u.dsr, label: u.label, pinStatus: u.pin_status || '', locked: !!(u.locked_until && u.locked_until > new Date().toISOString()) })) });
       }
 
       if (path === '/api/users/pin' && isPost) {
@@ -368,7 +402,7 @@ export default {
       if (path === '/api/settings/save' && isPost) {
         const deny = adminOnly(); if (deny) return deny;
         const b = await request.json();
-        if (!['oil_stock_total', 'offer_slab_photos', 'cash_handovers', 'fp_targets', 'campaign'].includes(b.key)) return json({ error: 'Unknown setting' }, 400);
+        if (!['oil_stock_total', 'offer_slab_photos', 'cash_handovers', 'fp_targets', 'campaign', 'sr_alias'].includes(b.key)) return json({ error: 'Unknown setting' }, 400);
         await db.prepare(`
           INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?, ?, ?, ?)
           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at
@@ -566,7 +600,7 @@ export default {
 
         if (!user.isAdmin) {
           const existing = await db.prepare('SELECT * FROM lottery_winners WHERE id = ?').bind(id).first();
-          if (!existing || normSr(existing.dsr) !== user.dsr) return json({ error: 'You can only update delivery for your own winners.' }, 403);
+          if (!existing || (await srCanon(db)).canon(existing.dsr) !== (await srCanon(db)).canon(user.dsr)) return json({ error: 'You can only update delivery for your own winners.' }, 403);
           await db.prepare("UPDATE lottery_winners SET status = 'Delivered', delivery_photo = ?, updated_by = ? WHERE id = ?")
             .bind(w.deliveryPhoto || existing.delivery_photo || '', actor, id).run();
           await audit(actor, 'LOTTERY_DELIVERED', `${d} - ${existing.retailer_name}`, existing.prize);

@@ -3990,7 +3990,20 @@ async function openPinModal() {
   document.getElementById('pinModal').classList.remove('hidden');
   const res = await cfGet('/api/users');
   if (!res || res.error) { box.innerHTML = `<div class="text-xs text-rose-600 p-2">${(res && res.error) || 'Error'}</div>`; return; }
-  box.innerHTML = '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
+  const srIds = res.users.filter(u => u.role !== 'ADMIN').map(u => String(u.dsr || '').trim().toUpperCase());
+  const opts = (sel) => '<option value="">— কোনো SR না —</option>' + srIds.map(x => `<option value="${x}" ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
+  const names = res.shopSrNames || [];
+  const srBox = names.length ? `
+    <div class="border-2 border-[#1E6FD9]/30 bg-[#EAF1FB] rounded-xl p-3 mb-3">
+      <div class="font-bold text-[#0E2A47] text-sm">🏪 দোকানের SR নাম মিলানো</div>
+      <div class="text-[11px] text-slate-600 mb-2">দোকানে SR-এর নাম যেভাবে লেখা আছে আর সেটা কোন SR আইডিতে দেখাবে। কোনোটা ভুল বা "— কোনো SR না —" হলে ঠিক SR বেছে "SR মিলানো সেভ" চাপুন।</div>
+      ${names.map((n, i) => `<div class="flex items-center justify-between gap-2 py-1 border-t border-white">
+        <div class="text-xs"><strong>${esc(n.raw)}</strong> <span class="text-slate-500">(${n.count} দোকান)</span></div>
+        <select data-raw="${esc(n.raw)}" class="sr-alias-sel border rounded px-1.5 py-1 text-xs font-bold ${srIds.includes(n.mapped) ? 'text-emerald-700' : 'text-rose-600'}">${opts(srIds.includes(n.mapped) ? n.mapped : '')}</select>
+      </div>`).join('')}
+      <button onclick="saveSrAlias()" class="mt-2 w-full bg-[#1E6FD9] text-white font-bold py-1.5 rounded-lg text-xs">SR মিলানো সেভ</button>
+    </div>` : '';
+  box.innerHTML = srBox + '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
     res.users.map(u => `
     <div class="flex items-center justify-between border p-2 rounded-lg">
       <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}
@@ -4001,6 +4014,15 @@ async function openPinModal() {
       </div>
     </div>
   `).join('');
+}
+
+async function saveSrAlias() {
+  const map = {};
+  document.querySelectorAll('.sr-alias-sel').forEach(sel => { if (sel.dataset.raw !== '(খালি)' && sel.value) map[sel.dataset.raw] = sel.value; });
+  const res = await cfPost('/api/settings/save', { key: 'sr_alias', value: map });
+  if (!res || res.error) return alert('সেভ হয়নি: ' + ((res && res.error) || 'Error'));
+  alert('✅ SR মিলানো সেভ হয়েছে। SR-রা অ্যাপ রিফ্রেশ করলেই নিজের দোকান দেখবে।');
+  openPinModal(); loadPortalState();
 }
 
 async function saveUserPin(uid) {
