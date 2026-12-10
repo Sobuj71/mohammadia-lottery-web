@@ -76,6 +76,7 @@
       <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>বিজয় ধামাকা ও তেল স্টক</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
       <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico">💵</span>SR Cash Handover</button>
+      <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico">📨</span>আজকের মেসেজ</button>
       <button onclick="switchTab('incentive')" id="tab-incentive" class="side-item"><span class="ico">💰</span>Incentive &amp; Payout</button>
       <button onclick="switchTab('summary')" id="tab-summary" class="side-item"><span class="ico">📊</span>Summary &amp; Audit</button>
     </nav>
@@ -245,8 +246,13 @@
           <button type="submit" onclick="window._printAfterSave=true" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
             🖨️ Save &amp; Print Memo
           </button>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="chkAutoWA" onchange="localStorage.setItem('md_auto_wa', this.checked ? '1' : '0')" /> 📲 সেভের পর দোকানে WhatsApp মেমো
+          </label>
         </div>
       </form>
+
+      <div id="lastEntryWA" class="hidden"></div>
 
       <div id="todaySummaryBox" class="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 space-y-2"></div>
 
@@ -520,6 +526,22 @@
           <tbody id="handoverBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- TODAY'S MESSAGES: every WhatsApp message due today, one tap each (admin) -->
+    <section id="view-msgs" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📨 আজকের মেসেজ</h2>
+          <p class="text-xs text-slate-500">প্রতিটা বাটনে চাপ দিলে বার্তাসহ WhatsApp খুলবে, শুধু Send চাপুন। পাঠানো হলে ✅ চিহ্ন বসবে (এই ফোন / কম্পিউটারে মনে থাকে)।</p>
+        </div>
+        <label class="text-xs font-bold text-slate-700">বাকির রিমাইন্ডার:
+          <select id="msgDueDays" onchange="renderMessages()" class="ml-1 border border-slate-300 rounded-lg px-2 py-1">
+            <option value="3">৩ দিনের বেশি বাকি</option><option value="7" selected>৭ দিনের বেশি বাকি</option><option value="15">১৫ দিনের বেশি বাকি</option><option value="30">৩০ দিনের বেশি বাকি</option>
+          </select>
+        </label>
+      </div>
+      <div id="msgLists" class="space-y-5"></div>
     </section>
 
     <!-- TAB 6: INCENTIVE, PAYOUT HISTORY & MONTH ARCHIVE -->
@@ -1272,7 +1294,7 @@ function setupBackNavigationGuard() {
 }
 
 function renderTabOnly(tabName) {
-  ['entry', 'lottery', 'offer', 'ledger', 'cash', 'incentive', 'summary'].forEach(t => {
+  ['entry', 'lottery', 'offer', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
     if (btn) btn.classList.toggle('active', t === tabName);
@@ -1365,6 +1387,8 @@ function applyUserPermissions() {
 
   document.getElementById('btnManagePins').classList.toggle('hidden', !admin);
   document.getElementById('btnBackup').classList.toggle('hidden', !admin);
+  document.getElementById('tab-msgs').classList.toggle('hidden', !admin);
+  const autoWA = document.getElementById('chkAutoWA'); if (autoWA) autoWA.checked = localStorage.getItem('md_auto_wa') !== '0';
   document.getElementById('btnAddRetailer').classList.toggle('hidden', !admin);
   document.getElementById('btnArchiveMonth').classList.toggle('hidden', !admin);
   document.getElementById('btnSetOilStock').classList.toggle('hidden', !admin);
@@ -1418,7 +1442,7 @@ function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
   [populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
-   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers].forEach(fn => {
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
 }
@@ -1574,6 +1598,110 @@ function renderAdminLottery() {
       </tr>
     `;
   }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো লটারি বিজয়ী রেকর্ড পাওয়া যায়নি</td></tr>';
+}
+
+// ---------- WhatsApp: one tap to open a ready message ----------
+// A Bangladeshi mobile number in international form (8801XXXXXXXXX), or '' if there is none
+function waNumber(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  if (/^01\d{9}$/.test(d)) return '88' + d;
+  if (/^8801\d{9}$/.test(d)) return d;
+  if (/^1\d{9}$/.test(d)) return '880' + d;
+  return d.length >= 11 ? d : '';
+}
+// With no number, WhatsApp opens with the message and lets you pick the contact
+function openWhatsApp(phone, text) {
+  return window.open(`https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// Which messages were already sent (kept on this device)
+let waSent = JSON.parse(localStorage.getItem('md_wa_sent') || '{}');
+function markWaSent(key) {
+  waSent[key] = Date.now();
+  const cutoff = Date.now() - 60 * 86400000; // forget marks older than 60 days
+  Object.keys(waSent).forEach(k => { if (waSent[k] < cutoff) delete waSent[k]; });
+  localStorage.setItem('md_wa_sent', JSON.stringify(waSent));
+}
+
+// After saving an entry: open the memo in WhatsApp, and keep a button to send it again
+function showLastEntryWA(entryId, autoOpen) {
+  const box = document.getElementById('lastEntryWA');
+  const e = entries.find(x => x.id === entryId);
+  if (!box || !e) return;
+  const r = retailers.find(x => x.lookupKey === e.lookupKey) || {};
+  const has = !!waNumber(r.bkash);
+  box.className = 'flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-xs';
+  box.innerHTML = `<span>✅ সেভ হয়েছে: <strong>${esc(e.invoiceNo)}</strong> • ${esc(e.retailerName)}${has ? '' : ' <span class="text-rose-600 font-bold">(দোকানের মোবাইল নম্বর নেই — WhatsApp-এ কন্টাক্ট বেছে নিন)</span>'}</span>
+    <span class="flex gap-2"><button type="button" onclick="sendEntryMemoWA('${jq(e.id)}')" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg">📲 মেমো WhatsApp-এ পাঠান</button>
+    <button type="button" onclick="document.getElementById('lastEntryWA').className='hidden'" class="px-2 text-slate-500 font-bold">&times;</button></span>`;
+  if (autoOpen) sendEntryMemoWA(e.id);
+}
+function sendEntryMemoWA(entryId) {
+  const e = entries.find(x => x.id === entryId);
+  if (!e) return;
+  const r = retailers.find(x => x.lookupKey === e.lookupKey) || {};
+  openWhatsApp(r.bkash, memoText(e));
+  markWaSent('memo:' + e.id);
+  if (!document.getElementById('view-msgs').classList.contains('hidden')) renderMessages();
+}
+
+function handoverReceiptText(h) {
+  const p = srCashPosition(h.sr);
+  return `*মোহাম্মাদীয়া ডিজিটাল — ক্যাশ জমার রসিদ*\nSR: ${h.sr}\nতারিখ: ${h.date}\nজমা: ৳${h.amount.toLocaleString()}${h.note ? `\nনোট: ${h.note}` : ''}\nগ্রহণ করেছেন: ${h.receivedBy}\n\nমোট নগদ আদায়: ৳${p.collected.toLocaleString()}\nমোট অফিসে জমা: ৳${p.handed.toLocaleString()}\n*এখন হাতে আছে: ৳${p.inHand.toLocaleString()}*`;
+}
+
+// ---------- Today's messages page ----------
+let msgQueue = {};
+function renderMessages() {
+  const box = document.getElementById('msgLists');
+  if (!box || !isAdminUser()) return;
+  const today = todayBD();
+  const minDays = Number(document.getElementById('msgDueDays').value) || 7;
+  const phoneOf = (key) => (retailers.find(r => r.lookupKey === key) || {}).bkash || '';
+  const srPhones = JSON.parse(localStorage.getItem('md_sr_phones') || '{}');
+  msgQueue = {};
+  const groups = [
+    { title: '🎉 আজকের লটারি বিজয়ী — অভিনন্দন', items: lotteryWinners.filter(w => w.date === today).map(w => ({
+        key: `win:${w.date}:${w.lookupKey}`, who: w.retailerName, sub: `${w.market || ''} • SR ${w.dsr} • ${w.prize || ''}`, phone: phoneOf(w.lookupKey), text: congratsMessage(w) })) },
+    { title: '🧾 আজকের মেমো', items: entries.filter(e => e.date === today && e.status === 'Approved').map(e => ({
+        key: 'memo:' + e.id, who: e.retailerName, sub: `${e.invoiceNo} • বিল ৳${e.saleAmount.toLocaleString()} • জমা ৳${e.cashPaid.toLocaleString()}`, phone: phoneOf(e.lookupKey), text: memoText(e) })) },
+    { title: `⏰ বাকির রিমাইন্ডার (${minDays} দিনের বেশি)`, items: retailers.map(r => getRetailerStats(r.lookupKey)).filter(st => st.due > 0 && st.dueAge > minDays)
+        .sort((a, b) => b.due - a.due).map(st => ({
+        key: `due:${st.lookupKey}:${today}`, who: st.name, sub: `বাকি ৳${st.due.toLocaleString()} • ${st.dueAge} দিন • SR ${st.dsr}`, phone: st.bkash, text: dueReminderText(st) })) },
+    { title: '💵 আজকের SR ক্যাশ জমার রসিদ', items: handovers.filter(h => h.date === today).map(h => ({
+        key: 'ho:' + h.id, who: h.sr, sub: `জমা ৳${h.amount.toLocaleString()}`, phone: srPhones[h.sr] || '', text: handoverReceiptText(h), sr: h.sr })) }
+  ];
+  box.innerHTML = groups.map((g, gi) => {
+    const sent = g.items.filter(it => waSent[it.key]).length;
+    return `
+    <div>
+      <div class="flex items-center justify-between mb-1.5"><h3 class="text-sm font-bold text-slate-700">${g.title}</h3>
+        <span class="text-[11px] font-bold ${g.items.length && sent === g.items.length ? 'text-emerald-700' : 'text-slate-500'}">${sent}/${g.items.length} পাঠানো</span></div>
+      <div class="space-y-1.5">${g.items.map((it, i) => { const id = `m${gi}_${i}`; msgQueue[id] = it; const done = !!waSent[it.key]; const num = waNumber(it.phone); return `
+        <div class="flex flex-wrap items-center justify-between gap-2 border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200'} rounded-lg px-3 py-2 text-xs">
+          <div class="min-w-0"><div class="font-bold text-[#1F3A4D]">${done ? '✅ ' : ''}${esc(it.who)}</div>
+            <div class="text-slate-500">${esc(it.sub)} • ${num ? esc(it.phone) : `<span class="text-rose-600 font-semibold">নম্বর নেই</span>`}${it.sr ? ` <button type="button" onclick="setSrPhone('${jq(it.sr)}')" class="underline text-blue-700">${num ? 'নম্বর বদলান' : 'নম্বর দিন'}</button>` : ''}</div></div>
+          <button type="button" onclick="sendQueued('${id}')" class="${done ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">${done ? '↻ আবার পাঠান' : '📲 WhatsApp'}</button>
+        </div>`; }).join('') || '<div class="text-xs text-slate-400 border border-dashed rounded-lg p-3 text-center">আজ এই ধরনের কোনো মেসেজ নেই</div>'}</div>
+    </div>`;
+  }).join('');
+}
+function sendQueued(id) {
+  const it = msgQueue[id];
+  if (!it) return;
+  openWhatsApp(it.phone, it.text);
+  markWaSent(it.key);
+  renderMessages();
+}
+// SR numbers are not in the database, so they are kept on this device
+function setSrPhone(sr) {
+  const phones = JSON.parse(localStorage.getItem('md_sr_phones') || '{}');
+  const val = prompt(`${sr}-এর WhatsApp নম্বর লিখুন (01XXXXXXXXX):`, phones[sr] || '');
+  if (val === null) return;
+  if (val.trim() && !waNumber(val)) return alert('সঠিক মোবাইল নম্বর লিখুন।');
+  phones[sr] = val.trim();
+  localStorage.setItem('md_sr_phones', JSON.stringify(phones));
+  renderMessages();
 }
 
 // ---------- SR cash handover ----------
@@ -2369,6 +2497,7 @@ function handleSaveEntry(ev) {
   document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; document.getElementById('inpCashPaid').value = 0; document.getElementById('inpNote').value = '';
   refreshAllUI();
   if (window._printAfterSave) showMemo(payload.id);
+  showLastEntryWA(payload.id, document.getElementById('chkAutoWA')?.checked);
 }
 
 function renderKPIs() {
@@ -2730,12 +2859,12 @@ function renderLedgerModal() {
       : '<tr><td colspan="8" class="p-4 text-center text-slate-400">এই রিটেইলারের কোনো লেনদেন নেই</td></tr>');
 }
 
+function dueReminderText(st) {
+  return `*মোহাম্মাদীয়া ডিজিটাল — বকেয়া ও অফার রিমাইন্ডার*\nদোকান: ${st.name} (${st.market})\nSR: ${st.dsr}\nমোট লিফটিং: ${st.soldQty} Pcs\nমোট বিল: ৳${st.saleAmt.toLocaleString()}\nমোট জমা: ৳${st.cashPaid.toLocaleString()}\n*বর্তমান বকেয়া: ৳${st.due.toLocaleString()}*${st.due > 0 && st.dueAge ? `\n(${st.dueAge} দিন ধরে বাকি)` : ''}\n\nঅনুগ্রহ করে দ্রুত বকেয়া পরিশোধ করুন। ধন্যবাদ।`;
+}
 function sendRetailerWA(lookupKey) {
   const st = getRetailerStats(lookupKey);
-  const msg = `*মোহাম্মাদীয়া ডিজিটাল — বকেয়া ও অফার রিমাইন্ডার*\nদোকান: ${st.name} (${st.market})\nSR: ${st.dsr}\nমোট লিফটিং: ${st.soldQty} Pcs\nমোট বিল: ৳${st.saleAmt.toLocaleString()}\nমোট জমা: ৳${st.cashPaid.toLocaleString()}\n*বর্তমান বকেয়া: ৳${st.due.toLocaleString()}*`;
-  const cleanPhone = (st.bkash || '').replace(/\D/g, '');
-  const waNum = cleanPhone.startsWith('01') ? '88' + cleanPhone : cleanPhone;
-  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+  openWhatsApp(st.bkash, dueReminderText(st));
 }
 
 function openRetailerModal(lookupKey) {
@@ -3026,12 +3155,15 @@ function showMemo(entryId) {
   document.getElementById('memoModal').classList.remove('hidden');
 }
 
+function memoText(e) {
+  const st = getRetailerStats(e.lookupKey);
+  return `*মোহাম্মাদীয়া ডিজিটাল — মেমো*\nMemo: ${e.invoiceNo}\nদোকান: ${e.retailerName}\nপরিমাণ: ${e.qty} Pcs | বিল: ৳${e.saleAmount} | জমা: ৳${e.cashPaid}${e.cashPaid ? ` (${e.payMethod || 'Cash'})` : ''} | বাকি: ৳${st.due}`;
+}
 function shareMemoWhatsApp() {
   if (!activeMemoEntry) return;
   const e = activeMemoEntry;
-  const st = getRetailerStats(e.lookupKey);
-  const msg = `*মোহাম্মাদীয়া ডিজিটাল — মেমো*\nMemo: ${e.invoiceNo}\nদোকান: ${e.retailerName}\nপরিমাণ: ${e.qty} Pcs | বিল: ৳${e.saleAmount} | জমা: ৳${e.cashPaid}${e.cashPaid ? ` (${e.payMethod || 'Cash'})` : ''} | বাকি: ৳${st.due}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  const r = retailers.find(x => x.lookupKey === e.lookupKey) || {};
+  openWhatsApp(r.bkash, memoText(e));
 }
 
 async function openPinModal() {
