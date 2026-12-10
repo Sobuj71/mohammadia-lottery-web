@@ -29,6 +29,8 @@ const DEC31_DEFAULTS = () => ({
   '25':  { slab: '25',  label: '১ম স্ল্যাব (২৫ পিস)',  name: '২৫ পিস এক্সক্লুসিভ গিফট',  photo: '' }
 });
 
+const normSr = (v) => String(v || '').trim().toUpperCase();
+
 // ---------- crypto helpers ----------
 const enc = new TextEncoder();
 const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -127,34 +129,36 @@ async function getSessionUser(request, db) {
     SELECT u.user_id, u.role, u.dsr, u.label, s.expires_at FROM sessions s
     JOIN users u ON u.user_id = s.user_id WHERE s.token_hash = ? AND u.active = 1`).bind(await sha256Hex(m[1])).first();
   if (!row || row.expires_at < new Date().toISOString()) return null;
-  return { id: row.user_id, role: row.role, dsr: row.dsr, label: row.label, isAdmin: row.role === ADMIN_ROLE };
+  return { id: row.user_id, role: row.role, dsr: normSr(row.dsr), label: row.label, isAdmin: row.role === ADMIN_ROLE };
 }
 
 // ---------- state ----------
 async function buildState(db, user) {
-  const sr = user.isAdmin ? null : user.dsr;
+  // SR names are compared ignoring case and spaces ('Milon ' = 'MILON'), so an SR never loses shops to a typing difference
+  const sr = user.isAdmin ? null : normSr(user.dsr);
   const q = (sqlAll, sqlSr, ...binds) => (sr ? db.prepare(sqlSr).bind(sr, ...binds) : db.prepare(sqlAll)).all();
   const [retR, entR, giftR, winR, giftPoolR, payR, audR, setR, hoR] = await Promise.all([
-    q('SELECT * FROM retailers', 'SELECT * FROM retailers WHERE dsr = ?'),
-    q('SELECT * FROM daily_sales ORDER BY sale_date DESC, entry_id DESC', 'SELECT * FROM daily_sales WHERE dsr = ? ORDER BY sale_date DESC, entry_id DESC'),
-    q('SELECT * FROM offer_gift_status', "SELECT g.* FROM offer_gift_status g JOIN retailers r ON (g.retailer_key = r.lookup_key OR g.retailer_key LIKE '%|' || r.lookup_key) WHERE r.dsr = ?"),
-    q('SELECT * FROM lottery_winners ORDER BY draw_date ASC', 'SELECT * FROM lottery_winners WHERE dsr = ? ORDER BY draw_date ASC'),
+    q('SELECT * FROM retailers', 'SELECT * FROM retailers WHERE UPPER(TRIM(dsr)) = ?'),
+    q('SELECT * FROM daily_sales ORDER BY sale_date DESC, entry_id DESC', 'SELECT * FROM daily_sales WHERE UPPER(TRIM(dsr)) = ?1 OR retailer_key IN (SELECT lookup_key FROM retailers WHERE UPPER(TRIM(dsr)) = ?1) ORDER BY sale_date DESC, entry_id DESC'),
+    q('SELECT * FROM offer_gift_status', "SELECT g.* FROM offer_gift_status g JOIN retailers r ON (g.retailer_key = r.lookup_key OR g.retailer_key LIKE '%|' || r.lookup_key) WHERE UPPER(TRIM(r.dsr)) = ?"),
+    q('SELECT * FROM lottery_winners ORDER BY draw_date ASC', 'SELECT * FROM lottery_winners WHERE UPPER(TRIM(dsr)) = ? ORDER BY draw_date ASC'),
     db.prepare('SELECT * FROM lottery_gifts').all(),
-    q('SELECT * FROM incentive_payouts ORDER BY payout_date ASC', 'SELECT * FROM incentive_payouts WHERE recipient = ? ORDER BY payout_date ASC'),
+    q('SELECT * FROM incentive_payouts ORDER BY payout_date ASC', 'SELECT * FROM incentive_payouts WHERE UPPER(TRIM(recipient)) = ? ORDER BY payout_date ASC'),
     sr ? Promise.resolve({ results: [] }) : db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 60').all(),
     db.prepare('SELECT key, value FROM settings').all().catch(() => ({ results: [] })),
-    q('SELECT * FROM cash_handovers ORDER BY handover_date DESC, created_at DESC', 'SELECT * FROM cash_handovers WHERE sr = ? ORDER BY handover_date DESC, created_at DESC')
+    q('SELECT * FROM cash_handovers ORDER BY handover_date DESC, created_at DESC', 'SELECT * FROM cash_handovers WHERE UPPER(TRIM(sr)) = ? ORDER BY handover_date DESC, created_at DESC')
   ]);
 
   const retailers = (retR.results || []).map((r, i) => ({
-    rowIndex: 5 + i, sl: i + 1, id: r.retailer_id || '', dsr: r.dsr || '', name: r.name || '',
+    rowIndex: 5 + i, sl: i + 1, id: r.retailer_id || '', dsr: normSr(r.dsr), name: r.name || '',
     market: r.market || '', owner: r.owner || '', bkash: r.bkash || '', target: Number(r.target) || 0,
     photoUrl: r.photo_url || '', lookupKey: r.lookup_key || `${r.name} [${r.dsr} - ${r.retailer_id || 'NO-ID'}]`
   }));
 
+  const srByKey = {}; retailers.forEach(r => { srByKey[r.lookupKey] = r.dsr; });
   const entries = (entR.results || []).map(e => ({
     id: e.entry_id, date: e.sale_date, lookupKey: e.retailer_key, retailerId: e.retailer_id || '',
-    dsr: e.dsr || '', retailerName: e.retailer_name || '', market: e.market || '',
+    dsr: normSr(e.dsr) || (srByKey[e.retailer_key] || ''), retailerName: e.retailer_name || '', market: e.market || '',
     qty: Number(e.sale_pcs) || 0, saleAmount: Number(e.sale_amount) || 0, cashPaid: Number(e.cash_paid) || 0,
     invoiceNo: e.invoice_no || '', status: e.status || 'Approved', enteredBy: e.entered_by || '',
     approvedBy: e.approved_by || '', note: e.note || '', payMethod: e.pay_method || 'Cash'
@@ -198,7 +202,7 @@ function splitGifts(rows) {
 function mapWinner(w) {
   return {
     date: w.draw_date, month: w.month_str || String(w.draw_date || '').slice(0, 7), tier: w.tier_label || '',
-    lookupKey: w.lookup_key, dsr: w.dsr, retailerName: w.retailer_name, market: w.market || '',
+    lookupKey: w.lookup_key, dsr: normSr(w.dsr), retailerName: w.retailer_name, market: w.market || '',
     qualifiedQty: Number(w.qualified_qty) || 0, prize: w.prize || '', retailerPhoto: w.retailer_photo || '',
     giftPhoto: w.gift_photo || '', status: w.status || 'Selected', updatedBy: w.updated_by || '', deliveryPhoto: w.delivery_photo || ''
   };
@@ -295,7 +299,7 @@ export default {
           db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(nowIso)
         ]);
         await audit(uid, 'LOGIN', uid, '');
-        return json({ token, user: { id: u.user_id, role: u.role, dsr: u.dsr, label: u.label } });
+        return json({ token, user: { id: u.user_id, role: u.role, dsr: normSr(u.dsr), label: u.label } });
       }
 
       // ===== Public: retailer lottery page (winners + gift names only) =====
@@ -562,7 +566,7 @@ export default {
 
         if (!user.isAdmin) {
           const existing = await db.prepare('SELECT * FROM lottery_winners WHERE id = ?').bind(id).first();
-          if (!existing || existing.dsr !== user.dsr) return json({ error: 'You can only update delivery for your own winners.' }, 403);
+          if (!existing || normSr(existing.dsr) !== user.dsr) return json({ error: 'You can only update delivery for your own winners.' }, 403);
           await db.prepare("UPDATE lottery_winners SET status = 'Delivered', delivery_photo = ?, updated_by = ? WHERE id = ?")
             .bind(w.deliveryPhoto || existing.delivery_photo || '', actor, id).run();
           await audit(actor, 'LOTTERY_DELIVERED', `${d} - ${existing.retailer_name}`, existing.prize);

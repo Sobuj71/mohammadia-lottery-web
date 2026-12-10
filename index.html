@@ -1283,11 +1283,11 @@ async function loadPortalState() {
   const res = await cfGet('/api/portal/state');
   if (res && !res.error) {
     retailers = (res.retailers || []).map((x, i) => ({
-      ...x,
+      ...x, dsr: normSr(x.dsr),
       rowIndex: x.rowIndex || (5 + i),
       lookupKey: x.lookupKey || `${x.name} [${x.dsr} - ${x.id || 'NO-ID'}]`
     }));
-    entries = approveAll(res.entries || []);
+    entries = approveAll(res.entries || []).map(e => ({ ...e, dsr: normSr(e.dsr) }));
     gifts = res.gifts || {};
     if (res.winners) lotteryWinners = res.winners;
     if (res.giftItems) lotteryGiftItems = res.giftItems;
@@ -1311,6 +1311,7 @@ async function loadPortalState() {
   retailers = JSON.parse(localStorage.getItem('md_cache_retailers') || '[]');
   entries = approveAll(JSON.parse(localStorage.getItem('md_cache_entries') || '[]'));
   setSyncStatus('● Offline Cache', 'bg-rose-600');
+  if (res && res.error && !window._stateErrShown) { window._stateErrShown = true; alert('⚠️ সার্ভার থেকে ডেটা আসেনি, ফোনে আগের সেভ করা ডেটা দেখানো হচ্ছে।\n' + res.error); }
   refreshAllUI();
 }
 
@@ -1588,7 +1589,8 @@ function setSyncStatus(text, cls) {
   el.className = `text-[11px] ${cls} text-white px-2 py-1 rounded-full font-semibold whitespace-nowrap hidden sm:inline-block`;
 }
 
-function getUserObj() { return (sessionInfo && sessionInfo.id === currentUser) ? sessionInfo : { role: 'SR', dsr: '__NONE__', label: 'SR' }; }
+const normSr = (v) => String(v || '').trim().toUpperCase();
+function getUserObj() { return (sessionInfo && sessionInfo.id === currentUser) ? { ...sessionInfo, dsr: normSr(sessionInfo.dsr) } : { role: 'SR', dsr: '__NONE__', label: 'SR' }; }
 function isAdminUser() { return getUserObj().role === 'ADMIN'; }
 function getScopedRetailers() { const u = getUserObj(); return u.role === 'ADMIN' ? retailers : retailers.filter(r => r.dsr === u.dsr); }
 function getScopedEntries() { const u = getUserObj(); return u.role === 'ADMIN' ? entries : entries.filter(e => e.dsr === u.dsr); }
