@@ -6,19 +6,25 @@
 <title>Mohammadia Digital — SR Target, Sales & Bijoy Dhamaka Offer Portal</title>
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#132633" />
+<meta name="theme-color" content="#0E2A47" />
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #EEF2F6; color: #0F172A; }
-  .tab-active { background: linear-gradient(135deg, #132A3A 0%, #1F4E5F 100%); color: #FFFFFF; border-color: #132A3A; box-shadow: 0 4px 12px rgba(19,42,58,0.22); }
+  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F3F6FA; color: #102033; }
+  h1, h2, h3, .font-display { font-family: 'Baloo Da 2', 'Hind Siliguri', 'Inter', sans-serif; letter-spacing: 0; }
+  .tnum, table, [id^="kpi"] { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid #1E6FD9; outline-offset: 2px; }
+  .hm-item { display: block; width: 100%; text-align: left; padding: .55rem .7rem; border-radius: .55rem; font-weight: 600; }
+  .hm-item:hover { background: #F3F6FA; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  .tab-active { background: linear-gradient(135deg, #0E2A47 0%, #1E6FD9 100%); color: #FFFFFF; border-color: #0E2A47; box-shadow: 0 4px 12px rgba(19,42,58,0.22); }
   .tab-inactive { background: #FFFFFF; color: #334155; border-color: #CBD5E1; }
   .tab-inactive:hover { background: #F8FAFC; }
   /* Sidebar menu */
   .side-item { display: flex; align-items: center; gap: .65rem; width: 100%; text-align: left; padding: .7rem .85rem; border-radius: .65rem;
                font-weight: 700; font-size: .9rem; color: #CBD5E1; transition: background .15s, color .15s; }
   .side-item:hover { background: rgba(255,255,255,.08); color: #FFFFFF; }
-  .side-item.active { background: #FBBF24; color: #1F3A4D; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .side-item.active { background: #F26B1D; color: #FFFFFF; box-shadow: inset 4px 0 0 #FFD7BF; }
   .side-item .ico { width: 1.6rem; text-align: center; font-size: 1.05rem; }
   @media print {
     body * { visibility: hidden !important; }
@@ -31,11 +37,13 @@
 <body class="min-h-screen pb-14">
 
 <!-- LOGIN GATE -->
-<div id="loginGate" class="hidden fixed inset-0 bg-gradient-to-br from-[#132633] via-[#1F3A4D] to-[#2C526B] z-50 flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+<div id="loginGate" class="hidden fixed inset-0 bg-[#0E2A47] z-50 flex items-center justify-center p-4 overflow-hidden">
+  <svg viewBox="0 0 400 400" class="absolute -right-24 -top-24 w-[28rem] h-[28rem] opacity-30 pointer-events-none" aria-hidden="true"><g fill="none" stroke="#F26B1D" stroke-width="34" stroke-linecap="round"><path d="M 60 260 A 140 140 0 0 1 200 400"/><path d="M 60 170 A 230 230 0 0 1 290 400"/><path d="M 60 80 A 320 320 0 0 1 380 400"/></g></svg>
+  <svg viewBox="0 0 400 400" class="absolute -left-28 -bottom-28 w-80 h-80 opacity-20 pointer-events-none rotate-180" aria-hidden="true"><g fill="none" stroke="#1E6FD9" stroke-width="34" stroke-linecap="round"><path d="M 60 260 A 140 140 0 0 1 200 400"/><path d="M 60 170 A 230 230 0 0 1 290 400"/></g></svg>
+  <div class="relative bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
     <div class="text-center border-b pb-3">
       <img src="/logo.png" alt="Mohammadia Digital" class="h-28 mx-auto object-contain" />
-      <span class="inline-block mt-2 bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
+      <span class="inline-block mt-2 bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
       <p class="text-xs text-slate-500">আপনার নির্ধারিত User ID ও PIN দিয়ে লগইন করুন</p>
     </div>
 
@@ -47,13 +55,13 @@
     <form onsubmit="handleGateLogin(event)" class="space-y-3 pt-2 border-t">
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">User ID</label>
-        <input type="text" id="gateUserId" value="ADMIN" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-extrabold uppercase text-[#1F3A4D]" />
+        <input type="text" id="gateUserId" value="ADMIN" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-extrabold uppercase text-[#0E2A47]" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code</label>
         <input type="password" id="gatePin" placeholder="PIN লিখুন" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
       </div>
-      <button type="submit" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2.5 rounded-lg text-sm shadow">
+      <button type="submit" class="w-full bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-3 rounded-xl text-sm shadow">
         🔐 Login to Dashboard
       </button>
     </form>
@@ -64,7 +72,7 @@
 <div id="mainPortal" class="hidden">
   <!-- SIDEBAR MENU: always open on wide screens, slides in from the left on phones -->
   <div id="sideNavBackdrop" onclick="toggleSideNav(false)" class="hidden lg:hidden fixed inset-0 bg-black/50 z-40"></div>
-  <aside id="sideNav" class="fixed top-0 left-0 h-full w-64 z-50 bg-gradient-to-b from-[#102432] via-[#1B3B4E] to-[#134E4A] text-white shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+  <aside id="sideNav" class="fixed top-0 left-0 h-full w-64 z-50 bg-[#0E2A47] text-white shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
     <div class="flex items-center justify-between px-4 py-4 border-b border-white/10">
       <div class="min-w-0 flex-1">
         <div class="bg-white rounded-xl px-3 py-2"><img src="/logo.png" alt="Mohammadia Digital" class="h-14 mx-auto object-contain" /></div>
@@ -86,29 +94,31 @@
   </aside>
 
   <div class="lg:pl-64">
-  <header class="bg-gradient-to-r from-[#102432] via-[#1B3B4E] to-[#134E4A] text-white shadow-lg sticky top-0 z-30 border-b border-amber-400/30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <button type="button" onclick="toggleSideNav(true)" class="lg:hidden mt-0.5 shrink-0 bg-white/10 hover:bg-white/20 rounded-lg w-10 h-10 flex items-center justify-center text-xl font-bold" aria-label="Menu">☰</button>
-        <div>
-        <div class="flex items-center gap-2">
-          <img src="/logo-mark.png" alt="" class="h-9 w-9 bg-white rounded-lg p-1 object-contain shrink-0" />
-          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold tracking-tight">মোহাম্মাদীয়া ডিজিটাল</h1>
-        </div>
-        <p id="headerSub" class="text-xs text-slate-300 mt-0.5">বিজয় ধামাকা অফার-২০২৬ • ৩০ ডিসেম্বর ২০২৬ শেষ সময়</p>
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2.5">
+      <button type="button" onclick="toggleSideNav(true)" class="lg:hidden shrink-0 bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] rounded-xl w-10 h-10 flex items-center justify-center text-xl font-bold" aria-label="মেনু">☰</button>
+      <img src="/logo-mark.png" alt="Mohammadia Digital" class="lg:hidden h-9 w-9 object-contain shrink-0" />
+      <div class="min-w-0 flex-1">
+        <h1 id="headerTitle" class="font-display text-base sm:text-xl font-bold text-[#0E2A47] leading-tight truncate">মোহাম্মাদীয়া ডিজিটাল</h1>
+        <div class="flex items-center gap-2 text-[11px] leading-tight mt-0.5 min-w-0">
+          <span id="deadlineBadge" class="font-bold text-[#C2410C] whitespace-nowrap">⏰ ৩০ Dec বাকি: -- দিন</span>
+          <span id="headerSub" class="hidden sm:inline text-slate-500 truncate">বিজয় ধামাকা অফার-২০২৬ • ৩০ ডিসেম্বর ২০২৬ শেষ সময়</span>
         </div>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="deadlineBadge" class="text-xs bg-rose-600/90 text-white px-2.5 py-1 rounded-full font-bold">⏰ ৩০ Dec বাকি: -- দিন</span>
-        <button onclick="openClosingModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow">📋 Closing</button>
-        <button onclick="exportCSVReport()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">⬇ CSV</button>
-        <span id="syncBadge" class="text-xs bg-emerald-600/90 px-2.5 py-1 rounded-full font-semibold">● Ready</span>
-        <button onclick="downloadBackup()" id="btnBackup" class="hidden text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">💾 Backup</button>
-        <button onclick="openPinModal()" id="btnManagePins" class="hidden text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">🔑 PINs</button>
-        <button onclick="logoutToGate()" class="text-xs bg-amber-400 hover:bg-amber-300 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold shadow">
-          🚪 <span id="currentUserBadge">USER</span>
+      <span id="syncBadge" class="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded-full font-semibold">● Ready</span>
+      <button onclick="openClosingModal()" class="shrink-0 text-xs bg-[#1E6FD9] hover:bg-[#185CB5] text-white px-3 py-2 rounded-xl font-bold">📋 <span class="hidden sm:inline">Closing</span></button>
+      <div class="relative shrink-0">
+        <button type="button" id="btnHeaderMenu" onclick="toggleHeaderMenu(event)" class="h-9 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0E2A47] text-xs font-bold flex items-center gap-1.5" aria-haspopup="true" aria-expanded="false">
+          <span class="w-6 h-6 rounded-full bg-[#F26B1D] text-white flex items-center justify-center text-[11px] font-extrabold" id="headerAvatar">A</span>
+          <span id="currentUserBadge" class="hidden sm:inline">USER</span> ▾
         </button>
+        <div id="headerMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 text-sm z-40">
+          <button onclick="exportCSVReport()" class="hm-item">⬇️ CSV রিপোর্ট ডাউনলোড</button>
+          <button onclick="downloadBackup()" id="btnBackup" class="hm-item hidden">💾 পুরো ব্যাকআপ</button>
+          <button onclick="openPinModal()" id="btnManagePins" class="hm-item hidden">🔑 PIN বদলান</button>
+          <div class="border-t my-1"></div>
+          <button onclick="logoutToGate()" class="hm-item text-rose-700">🚪 লগআউট</button>
+        </div>
       </div>
     </div>
   </header>
@@ -116,68 +126,77 @@
   <main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
 
 
-    <!-- DASHBOARD (HOME): totals, this month's SR target progress, today's summary, shortcuts -->
+    <!-- DASHBOARD (HOME) -->
     <div id="view-home" class="space-y-4">
-      <!-- KPI CARDS -->
-      <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p id="homeDateLine" class="text-xs text-slate-500"></p>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#0E2A47] leading-tight">আজকের অবস্থা</h2>
+          </div>
+          <button onclick="openClosingModal()" class="text-xs bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] px-3 py-2 rounded-xl font-bold">🖼️ ক্লোজিং ছবি পাঠান</button>
+        </div>
+        <div id="homeToday" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-1 mb-2">
+            <h3 class="font-display text-base font-bold text-[#0E2A47]">এই মাসের টার্গেট সিগন্যাল</h3>
+            <span id="homeFpNote" class="text-[11px] text-slate-500"></span>
+          </div>
+          <div id="homeFpTable" class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- THIS MONTH'S TOTALS -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px bg-slate-200 rounded-2xl overflow-hidden border border-slate-200">
+      <div class="bg-white p-3.5">
         <div class="text-xs text-slate-500 font-semibold">Total Target</div>
-        <div id="kpiTarget" class="text-xl font-extrabold text-[#1F3A4D] mt-1">0 Pcs</div>
+        <div id="kpiTarget" class="font-display text-xl font-bold text-[#0E2A47] mt-1">0 Pcs</div>
         <div id="kpiShops" class="text-[11px] text-slate-400 mt-0.5">0 Retailers</div>
       </div>
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-3.5">
         <div class="text-xs text-slate-500 font-semibold">Approved Sold</div>
-        <div id="kpiSold" class="text-xl font-extrabold text-emerald-700 mt-1">0 Pcs</div>
+        <div id="kpiSold" class="font-display text-xl font-bold text-emerald-700 mt-1">0 Pcs</div>
         <div id="kpiPendingQty" class="text-[11px] text-slate-500 font-semibold mt-0.5">0 Entries</div>
       </div>
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-3.5">
         <div class="text-xs text-slate-500 font-semibold">Remaining Target</div>
-        <div id="kpiRem" class="text-xl font-extrabold text-slate-800 mt-1">0 Pcs</div>
+        <div id="kpiRem" class="font-display text-xl font-bold text-slate-800 mt-1">0 Pcs</div>
         <div id="kpiAchPct" class="text-[11px] text-slate-500 mt-0.5">0.0% Achieved</div>
       </div>
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-3.5">
         <div class="text-xs text-slate-500 font-semibold">Total Sale (৳)</div>
-        <div id="kpiSaleAmt" class="text-xl font-extrabold text-blue-700 mt-1">৳0</div>
+        <div id="kpiSaleAmt" class="font-display text-xl font-bold text-blue-700 mt-1">৳0</div>
         <div id="kpiCashAmt" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Cash: ৳0</div>
       </div>
-      <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm">
+      <div class="bg-white p-3.5">
         <div class="text-xs text-slate-500 font-semibold">Total Cash Collection (জমা)</div>
-        <div id="kpiCollectAmt" class="text-xl font-extrabold text-emerald-700 mt-1">৳0</div>
+        <div id="kpiCollectAmt" class="font-display text-xl font-bold text-emerald-700 mt-1">৳0</div>
         <div id="kpiCollectPct" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Sale − Due • 0.0%</div>
       </div>
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-3.5">
         <div class="text-xs text-slate-500 font-semibold">Retailer Due (বাকি)</div>
-        <div id="kpiDueAmt" class="text-xl font-extrabold text-rose-600 mt-1">৳0</div>
+        <div id="kpiDueAmt" class="font-display text-xl font-bold text-rose-600 mt-1">৳0</div>
         <div id="kpiMaxAge" class="text-[11px] text-rose-500 font-semibold mt-0.5">Max Age: 0d</div>
       </div>
-      <div class="bg-gradient-to-br from-[#1F3A4D] to-[#2C526B] text-white p-3.5 rounded-xl shadow-sm">
+      <div class="bg-[#0E2A47] text-white p-3.5 col-span-2 sm:col-span-1">
         <div id="kpiIncLabel" class="text-xs text-amber-300 font-semibold">Incentive</div>
-        <div id="kpiIncAmt" class="text-xl font-extrabold mt-1">৳0</div>
+        <div id="kpiIncAmt" class="font-display text-xl font-bold mt-1">৳0</div>
         <div id="kpiIncSub" class="text-[11px] text-slate-200 mt-0.5">-</div>
       </div>
     </section>
-      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <div class="flex items-center gap-3"><img src="/logo-mark.png" alt="" class="h-10 w-10 object-contain" />
-            <div><h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">ড্যাশবোর্ড</h2><p id="homeDateLine" class="text-xs text-slate-500"></p></div></div>
-          <button onclick="openClosingModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow">📋 Closing ও ছবি</button>
-        </div>
-        <div id="homeQuick" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        <div id="srMyTargetBox" class="hidden border-2 border-emerald-300 bg-emerald-50/50 rounded-xl p-4 space-y-2"></div>
 
-        <div>
-          <h3 class="text-sm font-bold text-slate-700 mb-2">📈 এই মাসের FeaturePhone টার্গেট বনাম অর্জন</h3>
-          <div id="homeFpTable" class="overflow-x-auto"></div>
-        </div>
-        <div id="todaySummaryBox" class="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 space-y-2"></div>
-      </section>
+      <div id="homeQuick" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <div id="srMyTargetBox" class="hidden border-2 border-emerald-300 bg-emerald-50/50 rounded-xl p-4 space-y-2"></div>
+
+      <div id="todaySummaryBox" class="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 space-y-2"></div>
     </div>
 
     <!-- TAB 1: DAILY ENTRY -->
     <section id="view-entry" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">দৈনিক সেল ও ক্যাশ জমা এন্ট্রি</h2>
+          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">দৈনিক সেল ও ক্যাশ জমা এন্ট্রি</h2>
           <p class="text-xs text-slate-500">ডুপ্লিকেট ইনভয়েস ও বকেয়ার অতিরিক্ত ক্যাশ জমার অটোমেটিক সতর্কতা চালু আছে</p>
         </div>
         <div class="flex gap-2">
@@ -210,7 +229,7 @@
         <div class="sm:col-span-2">
           <label class="block text-xs font-bold text-slate-700 mb-1">রিটেইলার নির্বাচন করুন (নাম / বাজার লিখে খুঁজুন) *</label>
           <input type="text" id="inpSearchShop" oninput="populateRetailerDropdown()" placeholder="দোকানের নাম বা বাজার লিখুন..." class="w-full border border-slate-300 rounded-t-lg px-3 py-1.5 text-xs bg-amber-50/60" />
-          <select id="inpRetailer" onchange="onSelectRetailer()" required class="w-full border border-t-0 border-slate-300 rounded-b-lg px-3 py-2 text-sm font-bold text-[#1F3A4D]"></select>
+          <select id="inpRetailer" onchange="onSelectRetailer()" required class="w-full border border-t-0 border-slate-300 rounded-b-lg px-3 py-2 text-sm font-bold text-[#0E2A47]"></select>
         </div>
 
         <div id="retailerInfoBox" class="sm:col-span-2 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
@@ -256,11 +275,11 @@
 
         <div class="sm:col-span-2 flex flex-wrap items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs">
           <div>এই এন্ট্রির বাকি: <strong id="calcEntryDue" class="text-rose-600 text-sm">৳0</strong></div>
-          <div>নতুন মোট বাকি: <strong id="calcNewTotalDue" class="text-[#1F3A4D] text-sm">৳0</strong></div>
+          <div>নতুন মোট বাকি: <strong id="calcNewTotalDue" class="text-[#0E2A47] text-sm">৳0</strong></div>
         </div>
 
         <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
-          <button type="submit" onclick="window._printAfterSave=false" class="bg-[#1F3A4D] hover:bg-[#162b3a] text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
+          <button type="submit" onclick="window._printAfterSave=false" class="bg-[#0E2A47] hover:bg-[#162b3a] text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
             ✅ Save Entry (সেভ করুন)
           </button>
           <button type="submit" onclick="window._printAfterSave=true" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
@@ -313,7 +332,7 @@
     <section id="view-lottery" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-[#1F3A4D]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#0E2A47]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
           <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs Approved (মাসে ১ বার) • রাত ১১:৩০-এ Admin না করলে ১১:৩১–১১:৫৯ অটো ড্র • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due=৳0 থাকা ৪ জন</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -378,7 +397,7 @@
             <input type="hidden" id="lotGiftPhotoInput" />
           </div>
           <div class="flex items-end">
-            <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">
+            <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#0E2A47] hover:bg-[#0A1F35] text-white font-bold py-2 rounded-lg shadow">
               🎲 Auto Draw (1)
             </button>
           </div>
@@ -398,7 +417,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
-            <tr class="bg-[#1F3A4D] text-white">
+            <tr class="bg-[#0E2A47] text-white">
               <th class="p-2 text-left">Date</th>
               <th class="p-2 text-left">Winner Retailer &amp; Photo</th>
               <th class="p-2 text-left">SR</th>
@@ -415,12 +434,12 @@
 
     <!-- TAB 4: BIJOY DHAMAKA OFFER 2026 + SOYBEAN OIL STOCK + GIFT SLAB PHOTOS -->
     <section id="view-offer" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-      <div class="bg-gradient-to-r from-emerald-900 via-teal-800 to-[#1F3A4D] text-white rounded-xl p-4">
+      <div class="bg-gradient-to-r from-emerald-900 via-teal-800 to-[#0E2A47] text-white rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base sm:text-lg font-extrabold text-amber-300">🎁 SYMPHONY বিজয় ধামাকা অফার-২০২৬ (সয়াবিন তেল গিফট ও স্টক)</h2>
           <div class="flex flex-wrap gap-2">
-            <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#1F3A4D] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg">🖼️ গিফট ছবি সেট করুন</button>
-            <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#1F3A4D] text-xs font-extrabold px-3 py-1 rounded-lg">🛢️ তেল স্টক সেট করুন</button>
+            <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#0E2A47] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg">🖼️ গিফট ছবি সেট করুন</button>
+            <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg">🛢️ তেল স্টক সেট করুন</button>
           </div>
         </div>
         <div id="offerSlabGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs"></div>
@@ -445,13 +464,13 @@
         </div>
         <div class="bg-amber-50 border border-amber-300 rounded-xl p-3">
           <div class="text-amber-950 font-bold">অবশিষ্ট তেল স্টক (Stock)</div>
-          <div id="oilStockLeft" class="text-lg font-extrabold text-[#1F3A4D] mt-0.5">0 L</div>
+          <div id="oilStockLeft" class="text-lg font-extrabold text-[#0E2A47] mt-0.5">0 L</div>
           <div id="oilStockNote" class="text-[11px] text-amber-800">Stock: 0 L • Ready Gift: 0 L</div>
         </div>
       </div>
 
       <div class="flex flex-wrap gap-2 items-center">
-        <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1F3A4D] text-white">সব দোকান</button>
+        <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0E2A47] text-white">সব দোকান</button>
         <button onclick="setOfferFilter('GIFT_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">🎁 Gift Pending (Ready)</button>
         <button onclick="setOfferFilter('DUE_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900">⚠️ Due Pending (৩০ Dec Priority)</button>
         <button onclick="setOfferFilter('DELIVERED')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-900">✅ Delivered</button>
@@ -461,7 +480,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
-            <tr class="bg-[#1F3A4D] text-white">
+            <tr class="bg-[#0E2A47] text-white">
               <th class="p-2 text-left">SR</th>
               <th class="p-2 text-left">Retailer &amp; Market</th>
               <th class="p-2 text-right">Approved Sold</th>
@@ -481,7 +500,7 @@
     <section id="view-ledger" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
+          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
           <p class="text-xs text-slate-500">দোকানের নাম বা 📒 চাপলে পুরো লেজার খুলবে। ছবিতে চাপলে বড় করে দেখাবে।</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -525,7 +544,7 @@
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
-            <tr class="bg-[#1F3A4D] text-white">
+            <tr class="bg-[#0E2A47] text-white">
               <th class="p-2 text-left">SR</th>
               <th class="p-2 text-left">Retailer</th>
               <th class="p-2 text-left">Market • মোবাইল</th>
@@ -549,7 +568,7 @@
     <section id="view-cash" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">💵 SR ক্যাশ হ্যান্ডওভার</h2>
+          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">💵 SR ক্যাশ হ্যান্ডওভার</h2>
           <p class="text-xs text-slate-500">SR দোকান থেকে যে নগদ (Cash) আদায় করেছেন, তার কত অফিসে জমা দিয়েছেন আর কত এখনো হাতে আছে। bKash / Nagad / Bank-এর টাকা SR-এর হাতে থাকে না, তাই এখানে ধরা হয় না।</p>
         </div>
         <button onclick="openHandoverModal()" id="btnAddHandover" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ ক্যাশ গ্রহণ</button>
@@ -565,7 +584,7 @@
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
-          <thead><tr class="bg-[#1F3A4D] text-white">
+          <thead><tr class="bg-[#0E2A47] text-white">
             <th class="p-2 text-left">Date</th><th class="p-2 text-left">SR</th><th class="p-2 text-right">Amount (৳)</th>
             <th class="p-2 text-left">Received By</th><th class="p-2 text-left">Note</th><th class="p-2 text-center">Action</th>
           </tr></thead>
@@ -578,7 +597,7 @@
     <section id="view-msgs" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📨 আজকের মেসেজ</h2>
+          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">📨 আজকের মেসেজ</h2>
           <p class="text-xs text-slate-500">প্রতিটা বাটনে চাপ দিলে বার্তাসহ WhatsApp খুলবে, শুধু Send চাপুন। পাঠানো হলে ✅ চিহ্ন বসবে (এই ফোন / কম্পিউটারে মনে থাকে)।</p>
         </div>
         <label class="text-xs font-bold text-slate-700">বাকির রিমাইন্ডার:
@@ -594,7 +613,7 @@
     <section id="view-incentive" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 id="incTitle" class="text-base sm:text-lg font-bold text-[#1F3A4D]">💰 ইনসেনটিভ ও পেমেন্ট লেজার</h2>
+          <h2 id="incTitle" class="text-base sm:text-lg font-bold text-[#0E2A47]">💰 ইনসেনটিভ ও পেমেন্ট লেজার</h2>
           <p class="text-xs text-slate-500">অর্জিত ইনসেনটিভ, পরিশোধিত টাকা (Paid) ও নিট পাওনা (Net Payable) হিসাব</p>
         </div>
         <button onclick="handleMonthArchive()" id="btnArchiveMonth" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
@@ -612,7 +631,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
             <thead>
-              <tr class="bg-[#1F3A4D] text-white">
+              <tr class="bg-[#0E2A47] text-white">
                 <th class="p-2 text-left">Name</th>
                 <th class="p-2 text-right">Approved Sold</th>
                 <th class="p-2 text-right">Earned (৳)</th>
@@ -648,8 +667,8 @@
     <!-- TAB 7: SR SUMMARY, LEADERBOARD, DUE RECOVERY & AUDIT LOG -->
     <section id="view-summary" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-        <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📊 পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
-        <button onclick="openClosingModal()" class="bg-[#1F3A4D] hover:bg-[#152836] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+        <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">📊 পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
+        <button onclick="openClosingModal()" class="bg-[#0E2A47] hover:bg-[#0A1F35] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
           📋 Daily Closing Copy / WhatsApp
         </button>
       </div>
@@ -657,7 +676,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-2.5">
-          <h3 class="text-sm font-extrabold text-[#1F3A4D]">🏅 SR পারফরম্যান্স লিডারবোর্ড (Target % &amp; Collection)</h3>
+          <h3 class="text-sm font-extrabold text-[#0E2A47]">🏅 SR পারফরম্যান্স লিডারবোর্ড (Target % &amp; Collection)</h3>
           <div id="srLeaderboardBox" class="space-y-2 text-xs"></div>
         </div>
         <div class="border border-rose-200 rounded-xl p-4 bg-rose-50/50 space-y-2.5">
@@ -691,8 +710,8 @@
 
 <!-- LIVE LOTTERY SPINNER MODAL -->
 <div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
-  <div class="bg-gradient-to-br from-[#1F3A4D] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
-    <div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
+  <div class="bg-gradient-to-br from-[#0E2A47] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+    <div class="inline-block bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
     <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
     <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
       <div id="spinnerShopName" class="text-2xl font-extrabold text-white tracking-wide">---</div>
@@ -706,12 +725,12 @@
 <div id="srDeliveryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
       <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
     <form onsubmit="handleConfirmGiftDelivery(event)" class="space-y-3 text-xs">
       <input type="hidden" id="delivLotIdx" />
-      <div id="delivWinnerSummary" class="bg-slate-50 border rounded-xl p-3 font-bold text-[#1F3A4D]"></div>
+      <div id="delivWinnerSummary" class="bg-slate-50 border rounded-xl p-3 font-bold text-[#0E2A47]"></div>
       <div>
         <label class="block font-bold mb-1">রিটেইলারের সাথে গিফট ডেলিভারির ছবি (Upload / URL) *</label>
         <input type="file" id="delivPhotoFile" accept="image/*" capture="environment" onchange="handleImageUpload(this, 'delivPhotoUrl', 'delivPhotoPrev')" class="w-full text-[11px] mb-1" />
@@ -730,34 +749,34 @@
 <div id="dec31GiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ লটারি গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ লটারি গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
       <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
     <p class="text-[11px] text-rose-700 font-bold">এই গিফট ও ছবিগুলো রিটেইলার লটারি ড্যাশবোর্ডের একদম উপরে শো করবে (শর্ত: Due = ৳0)।</p>
     <form onsubmit="handleSaveDec31Gifts(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
       <div class="border rounded-xl p-2.5 bg-amber-50/50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">৪র্থ স্ল্যাব (১৮০ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#0E2A47] block">৪র্থ স্ল্যাব (১৮০ পিস) — ১ জন বিজয়ী</label>
         <input type="text" id="dec31Name180" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo180', 'dec31Prev180')" class="w-full text-[11px]" />
         <input type="text" id="dec31Photo180" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev180" class="hidden w-16 h-16 rounded-lg object-cover border" alt="180 Pcs Gift" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">৩য় স্ল্যাব (৯০ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#0E2A47] block">৩য় স্ল্যাব (৯০ পিস) — ১ জন বিজয়ী</label>
         <input type="text" id="dec31Name90" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo90', 'dec31Prev90')" class="w-full text-[11px]" />
         <input type="text" id="dec31Photo90" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev90" class="hidden w-16 h-16 rounded-lg object-cover border" alt="90 Pcs Gift" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">২য় স্ল্যাব (৪৫ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#0E2A47] block">২য় স্ল্যাব (৪৫ পিস) — ১ জন বিজয়ী</label>
         <input type="text" id="dec31Name45" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo45', 'dec31Prev45')" class="w-full text-[11px]" />
         <input type="text" id="dec31Photo45" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev45" class="hidden w-16 h-16 rounded-lg object-cover border" alt="45 Pcs Gift" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">১ম স্ল্যাব (২৫ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#0E2A47] block">১ম স্ল্যাব (২৫ পিস) — ১ জন বিজয়ী</label>
         <input type="text" id="dec31Name25" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo25', 'dec31Prev25')" class="w-full text-[11px]" />
         <input type="text" id="dec31Photo25" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
@@ -765,7 +784,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
       </div>
     </form>
   </div>
@@ -775,7 +794,7 @@
 <div id="lotteryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">🎰 লটারি বিজয়ী ও ছবি সেট/এডিট করুন</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">🎰 লটারি বিজয়ী ও ছবি সেট/এডিট করুন</h3>
       <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
     <form onsubmit="handleSaveLotteryEdit(event)" class="space-y-2.5 text-xs max-h-[80vh] overflow-y-auto pr-1">
@@ -787,7 +806,7 @@
       </div>
       <div>
         <label class="block font-bold mb-1">বিজয়ী রিটেইলার নির্বাচন করুন *</label>
-        <select id="editLotRetailer" onchange="onPickEditLotRetailer()" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-[#1F3A4D]"></select>
+        <select id="editLotRetailer" onchange="onPickEditLotRetailer()" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-[#0E2A47]"></select>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -820,7 +839,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Winner</button>
+        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save Winner</button>
       </div>
     </form>
   </div>
@@ -830,37 +849,37 @@
 <div id="offerPhotoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">🖼️ বিজয় ধামাকা অফার — স্ল্যাব গিফট ছবি আপলোড</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">🖼️ বিজয় ধামাকা অফার — স্ল্যাব গিফট ছবি আপলোড</h3>
       <button onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
     <form onsubmit="saveOfferSlabPhotos(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-bold text-[#1F3A4D] block">১ম স্ল্যাব (২৫ পিস) — ৫ লিটার সয়াবিন তেল</label>
+        <label class="font-bold text-[#0E2A47] block">১ম স্ল্যাব (২৫ পিস) — ৫ লিটার সয়াবিন তেল</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto5', 'slabPrev5')" class="w-full text-[11px]" />
         <input type="text" id="slabPhoto5" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="slabPrev5" class="hidden w-14 h-14 rounded-lg object-cover border" alt="5L Preview" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-bold text-[#1F3A4D] block">২য় স্ল্যাব (৪৫ পিস) — ১০ লিটার সয়াবিন তেল</label>
+        <label class="font-bold text-[#0E2A47] block">২য় স্ল্যাব (৪৫ পিস) — ১০ লিটার সয়াবিন তেল</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto10', 'slabPrev10')" class="w-full text-[11px]" />
         <input type="text" id="slabPhoto10" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="slabPrev10" class="hidden w-14 h-14 rounded-lg object-cover border" alt="10L Preview" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-bold text-[#1F3A4D] block">৩য় স্ল্যাব (৯০ পিস) — ২০ লিটার সয়াবিন তেল</label>
+        <label class="font-bold text-[#0E2A47] block">৩য় স্ল্যাব (৯০ পিস) — ২০ লিটার সয়াবিন তেল</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto20', 'slabPrev20')" class="w-full text-[11px]" />
         <input type="text" id="slabPhoto20" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="slabPrev20" class="hidden w-14 h-14 rounded-lg object-cover border" alt="20L Preview" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-bold text-[#1F3A4D] block">৪র্থ স্ল্যাব (১৮০ পিস) — ৪০ লিটার সয়াবিন তেল</label>
+        <label class="font-bold text-[#0E2A47] block">৪র্থ স্ল্যাব (১৮০ পিস) — ৪০ লিটার সয়াবিন তেল</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto40', 'slabPrev40')" class="w-full text-[11px]" />
         <input type="text" id="slabPhoto40" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="slabPrev40" class="hidden w-14 h-14 rounded-lg object-cover border" alt="40L Preview" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Gift Photos</button>
+        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save Gift Photos</button>
       </div>
     </form>
   </div>
@@ -870,7 +889,7 @@
 <div id="retailerModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 id="retailerModalTitle" class="font-bold text-base text-[#1F3A4D]">রিটেইলার ও টার্গেট এডিট</h3>
+      <h3 id="retailerModalTitle" class="font-bold text-base text-[#0E2A47]">রিটেইলার ও টার্গেট এডিট</h3>
       <button onclick="closeRetailerModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
     </div>
     <form onsubmit="handleSaveRetailer(event)" class="space-y-2.5 text-xs max-h-[80vh] overflow-y-auto pr-1">
@@ -902,7 +921,7 @@
         </div>
         <div>
           <label class="block font-bold mb-1">Target (Pcs) *</label>
-          <input type="number" id="retTarget" min="0" required class="w-full border rounded-lg px-2.5 py-2 font-extrabold text-right text-[#1F3A4D]" />
+          <input type="number" id="retTarget" min="0" required class="w-full border rounded-lg px-2.5 py-2 font-extrabold text-right text-[#0E2A47]" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -923,7 +942,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeRetailerModal()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Retailer</button>
+        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save Retailer</button>
       </div>
     </form>
   </div>
@@ -933,7 +952,7 @@
 <div id="closingModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">📋 ডেইলি ক্লোজিং সামারি</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">📋 ডেইলি ক্লোজিং সামারি</h3>
       <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border">
@@ -947,13 +966,13 @@
     </div>
     <textarea id="closingTextArea" rows="11" readonly class="w-full border border-slate-300 rounded-xl p-3 text-xs font-mono bg-slate-50 text-slate-800"></textarea>
     <div class="flex flex-wrap gap-2">
-      <button onclick="copyClosingText()" class="flex-1 bg-[#1F3A4D] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
+      <button onclick="copyClosingText()" class="flex-1 bg-[#0E2A47] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
       <button onclick="shareClosingWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
       <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
     </div>
     <div class="border-t pt-3 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h4 class="text-xs font-extrabold text-[#1F3A4D]">🖼️ টার্গেট বনাম অর্জন — ছবি (WhatsApp গ্রুপের জন্য)</h4>
+        <h4 class="text-xs font-extrabold text-[#0E2A47]">🖼️ টার্গেট বনাম অর্জন — ছবি (WhatsApp গ্রুপের জন্য)</h4>
         <button id="btnFpTargets" onclick="editFpTargets()" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">🎯 মাসের টার্গেট সেট</button>
       </div>
       <img id="closingImgPreview" alt="Closing image" class="w-full rounded-lg border border-slate-300 bg-slate-100" />
@@ -969,7 +988,7 @@
 <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">🔑 Admin ও SR লগইন ID / PIN ম্যানেজার</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">🔑 Admin ও SR লগইন ID / PIN ম্যানেজার</h3>
       <button onclick="document.getElementById('pinModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
     <div id="pinListContainer" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
@@ -981,7 +1000,7 @@
   <div class="bg-white rounded-xl shadow-xl w-full max-w-5xl max-h-[94vh] flex flex-col">
     <div class="flex justify-between items-start gap-2 border-b p-4">
       <div>
-        <h3 id="ledgerModalTitle" class="text-base font-bold text-[#1F3A4D]">📒 রিটেইলার লেজার</h3>
+        <h3 id="ledgerModalTitle" class="text-base font-bold text-[#0E2A47]">📒 রিটেইলার লেজার</h3>
         <div id="ledgerModalSub" class="text-xs text-slate-500"></div>
       </div>
       <button type="button" onclick="closeLedgerModal()" class="text-slate-500 text-2xl font-bold leading-none">&times;</button>
@@ -990,7 +1009,7 @@
     <div class="overflow-auto px-4 flex-1">
       <table class="w-full text-xs border-collapse">
         <thead class="sticky top-0">
-          <tr class="bg-[#1F3A4D] text-white">
+          <tr class="bg-[#0E2A47] text-white">
             <th class="p-2 text-left">Date</th><th class="p-2 text-left">Memo No</th><th class="p-2 text-right">Qty</th>
             <th class="p-2 text-right">Bill (৳)</th><th class="p-2 text-right">Paid (৳)</th><th class="p-2 text-right">Balance / বাকি (৳)</th>
             <th class="p-2 text-left">Note</th><th class="p-2 text-center">Action</th>
@@ -1000,8 +1019,8 @@
       </table>
     </div>
     <div class="flex flex-wrap justify-end gap-2 border-t p-3">
-      <button type="button" id="ledgerAddBtn" onclick="ledgerAddEntry()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-[#1F3A4D]">+ নতুন এন্ট্রি</button>
-      <button type="button" onclick="printLedger()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1F3A4D] text-white">🖨️ Print / PDF</button>
+      <button type="button" id="ledgerAddBtn" onclick="ledgerAddEntry()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-[#0E2A47]">+ নতুন এন্ট্রি</button>
+      <button type="button" onclick="printLedger()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0E2A47] text-white">🖨️ Print / PDF</button>
       <button type="button" onclick="shareLedgerWA()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">📲 WA স্টেটমেন্ট</button>
       <button type="button" onclick="closeLedgerModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200">Close</button>
     </div>
@@ -1012,7 +1031,7 @@
 <div id="handoverModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="saveHandover(event)" class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-3">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 id="handoverModalTitle" class="text-base font-bold text-[#1F3A4D]">💵 SR থেকে ক্যাশ গ্রহণ</h3>
+      <h3 id="handoverModalTitle" class="text-base font-bold text-[#0E2A47]">💵 SR থেকে ক্যাশ গ্রহণ</h3>
       <button type="button" onclick="closeHandoverModal()" class="text-slate-500 text-xl font-bold">&times;</button>
     </div>
     <input type="hidden" id="hoId" />
@@ -1034,7 +1053,7 @@
 <div id="congratsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="text-base font-bold text-[#1F3A4D]">🎉 বিজয়ীকে অভিনন্দন বার্তা</h3>
+      <h3 class="text-base font-bold text-[#0E2A47]">🎉 বিজয়ীকে অভিনন্দন বার্তা</h3>
       <button type="button" onclick="closeCongratsModal()" class="text-slate-500 text-xl font-bold">&times;</button>
     </div>
     <div id="congratsWho" class="text-xs text-slate-600"></div>
@@ -1064,11 +1083,11 @@
 <div id="entryEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="handleSaveEntryEdit(event)" class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="text-base font-bold text-[#1F3A4D]">✏️ এন্ট্রি এডিট করুন</h3>
+      <h3 class="text-base font-bold text-[#0E2A47]">✏️ এন্ট্রি এডিট করুন</h3>
       <button type="button" onclick="closeEntryEditModal()" class="text-slate-500 text-xl font-bold">&times;</button>
     </div>
     <input type="hidden" id="editEntryId" />
-    <div class="text-xs text-slate-600">দোকান: <strong id="editEntryShop" class="text-[#1F3A4D]">-</strong></div>
+    <div class="text-xs text-slate-600">দোকান: <strong id="editEntryShop" class="text-[#0E2A47]">-</strong></div>
     <label class="block text-xs font-bold text-slate-700">রিটেইলার (ভুল দোকানে এন্ট্রি হলে এখান থেকে বদলান)
       <input type="text" id="editEntryShopSearch" oninput="fillEditRetailerOptions()" placeholder="দোকান / বাজার খুঁজুন..." class="mt-1 w-full border border-slate-300 rounded-t-lg px-2 py-1 text-xs bg-amber-50/60" />
       <select id="editEntryRetailer" class="w-full border border-t-0 border-slate-300 rounded-b-lg px-2 py-1.5 text-sm"></select>
@@ -1084,7 +1103,7 @@
     </div>
     <div class="flex justify-end gap-2 pt-2">
       <button type="button" onclick="closeEntryEditModal()" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">Cancel</button>
-      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#1F3A4D] text-white">✅ Save</button>
+      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#0E2A47] text-white">✅ Save</button>
     </div>
   </form>
 </div>
@@ -1099,7 +1118,7 @@
       <div id="memoContent" class="space-y-1.5 pt-1"></div>
     </div>
     <div class="flex gap-2 no-print">
-      <button onclick="window.print()" class="flex-1 bg-[#1F3A4D] text-white font-bold py-2 rounded-lg text-xs">🖨️ Print Memo</button>
+      <button onclick="window.print()" class="flex-1 bg-[#0E2A47] text-white font-bold py-2 rounded-lg text-xs">🖨️ Print Memo</button>
       <button onclick="shareMemoWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
       <button onclick="document.getElementById('memoModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
     </div>
@@ -1269,8 +1288,8 @@ async function renderLoginGate() {
   const activeId = document.getElementById('gateUserId').value || 'ADMIN';
   document.getElementById('gateUserId').value = activeId;
   document.getElementById('gateUserGrid').innerHTML = Object.keys(users).map(uid => `
-    <button type="button" onclick="pickGateUser('${jq(uid)}')" class="border rounded-lg p-2 text-left text-xs hover:bg-blue-50 ${activeId === uid ? 'border-[#1F3A4D] bg-blue-50 font-bold' : 'border-slate-200'}">
-      <div class="font-extrabold text-[#1F3A4D]">${uid}</div>
+    <button type="button" onclick="pickGateUser('${jq(uid)}')" class="border rounded-lg p-2 text-left text-xs hover:bg-blue-50 ${activeId === uid ? 'border-[#0E2A47] bg-blue-50 font-bold' : 'border-slate-200'}">
+      <div class="font-extrabold text-[#0E2A47]">${uid}</div>
       <div class="text-[10px] text-slate-500">${users[uid].label || ''}</div>
     </button>
   `).join('');
@@ -1435,7 +1454,7 @@ function loadFromLocalCache() {
 function setSyncStatus(text, cls) {
   const el = document.getElementById('syncBadge');
   el.textContent = text;
-  el.className = `text-xs ${cls} px-2.5 py-1 rounded-full font-semibold`;
+  el.className = `text-[11px] ${cls} text-white px-2 py-1 rounded-full font-semibold whitespace-nowrap hidden sm:inline-block`;
 }
 
 function getUserObj() { return (sessionInfo && sessionInfo.id === currentUser) ? sessionInfo : { role: 'SR', dsr: '__NONE__', label: 'SR' }; }
@@ -1448,8 +1467,9 @@ function applyUserPermissions() {
   const admin = isAdminUser();
   document.getElementById('currentUserBadge').textContent = currentUser;
   document.getElementById('headerTitle').textContent = admin
-    ? `মোহাম্মাদীয়া ডিজিটাল — Admin Portal (${currentUser})`
-    : `মোহাম্মাদীয়া ডিজিটাল — SR Dashboard (${u.dsr})`;
+    ? `Admin Portal`
+    : `SR ড্যাশবোর্ড — ${u.dsr}`;
+  document.getElementById('headerAvatar').textContent = (currentUser || '?').replace(/^SR-/, '').charAt(0);
 
   document.getElementById('btnManagePins').classList.toggle('hidden', !admin);
   document.getElementById('btnBackup').classList.toggle('hidden', !admin);
@@ -1477,7 +1497,7 @@ function applyUserPermissions() {
     lockBanner = document.createElement('div');
     lockBanner.id = 'srReadOnlyBanner';
     lockBanner.className = 'hidden rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-950 px-4 py-3 text-xs font-extrabold flex items-center justify-between gap-2';
-    lockBanner.innerHTML = '<span>🔒 SR ভিউ-অনলি মোড: Sale Qty, Sale Amount এবং Cash Paid লক করা আছে। শুধুমাত্র Admin (ADMIN, MAMUN, CHANDAN) এন্ট্রি দিতে পারবেন।</span><span class="bg-amber-400 text-[#1F3A4D] px-2 py-0.5 rounded text-[10px]">LOCKED</span>';
+    lockBanner.innerHTML = '<span>🔒 SR ভিউ-অনলি মোড: Sale Qty, Sale Amount এবং Cash Paid লক করা আছে। শুধুমাত্র Admin (ADMIN, MAMUN, CHANDAN) এন্ট্রি দিতে পারবেন।</span><span class="bg-amber-400 text-[#0E2A47] px-2 py-0.5 rounded text-[10px]">LOCKED</span>';
     saleFormEl.parentNode.insertBefore(lockBanner, saleFormEl);
   }
   if (lockBanner) lockBanner.classList.add('hidden');
@@ -1644,7 +1664,7 @@ function renderAdminLottery() {
 
   document.getElementById('adminLotteryBody').innerHTML = visibleWinners.map(({ w, realIdx }) => {
     const init = (w.retailerName || 'M').charAt(0).toUpperCase();
-    const retThumb = w.retailerPhoto ? `<img src="${w.retailerPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-[#1F3A4D] text-amber-300 font-bold flex items-center justify-center">${init}</div>`;
+    const retThumb = w.retailerPhoto ? `<img src="${w.retailerPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-[#0E2A47] text-amber-300 font-bold flex items-center justify-center">${init}</div>`;
     const giftThumb = w.giftPhoto ? `<img src="${w.giftPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">🎁</div>`;
     const delivThumb = w.deliveryPhoto ? `<img src="${w.deliveryPhoto}" class="w-8 h-8 rounded object-cover border border-emerald-300 ml-1" onerror="this.style.display='none'" />` : '';
 
@@ -1657,7 +1677,7 @@ function renderAdminLottery() {
         <td class="p-2"><div class="flex items-center gap-2">${giftThumb}<span class="font-bold text-blue-900">${w.prize}</span>${delivThumb}</div></td>
         <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
         <td class="p-2 text-center space-x-1 whitespace-nowrap">
-          ${admin ? `<button onclick="openCongratsModal(${realIdx})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">🎉 অভিনন্দন</button>` : ''}
+          ${admin ? `<button onclick="openCongratsModal(${realIdx})" class="bg-amber-500 text-[#0E2A47] px-2 py-0.5 rounded font-bold">🎉 অভিনন্দন</button>` : ''}
           ${admin ? `<button onclick="openLotteryEditModal(${realIdx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
           ${canManageLotteryRow(w) ? `<button onclick="openSrDeliveryModal(${realIdx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
         </td>
@@ -1745,7 +1765,7 @@ function renderMessages() {
         <span class="text-[11px] font-bold ${g.items.length && sent === g.items.length ? 'text-emerald-700' : 'text-slate-500'}">${sent}/${g.items.length} পাঠানো</span></div>
       <div class="space-y-1.5">${g.items.map((it, i) => { const id = `m${gi}_${i}`; msgQueue[id] = it; const done = !!waSent[it.key]; const num = waNumber(it.phone); return `
         <div class="flex flex-wrap items-center justify-between gap-2 border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200'} rounded-lg px-3 py-2 text-xs">
-          <div class="min-w-0"><div class="font-bold text-[#1F3A4D]">${done ? '✅ ' : ''}${esc(it.who)}</div>
+          <div class="min-w-0"><div class="font-bold text-[#0E2A47]">${done ? '✅ ' : ''}${esc(it.who)}</div>
             <div class="text-slate-500">${esc(it.sub)} • ${num ? esc(it.phone) : `<span class="text-rose-600 font-semibold">নম্বর নেই</span>`}${it.sr ? ` <button type="button" onclick="setSrPhone('${jq(it.sr)}')" class="underline text-blue-700">${num ? 'নম্বর বদলান' : 'নম্বর দিন'}</button>` : ''}</div></div>
           <button type="button" onclick="sendQueued('${id}')" class="${done ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">${done ? '↻ আবার পাঠান' : '📲 WhatsApp'}</button>
         </div>`; }).join('') || '<div class="text-xs text-slate-400 border border-dashed rounded-lg p-3 text-center">আজ এই ধরনের কোনো মেসেজ নেই</div>'}</div>
@@ -1802,7 +1822,7 @@ function renderHandovers() {
     const p = srCashPosition(sr);
     return `
       <div class="border ${p.inHand > 0 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} rounded-xl p-3 space-y-1.5">
-        <div class="flex justify-between items-center"><span class="font-extrabold text-sm text-[#1F3A4D]">${esc(sr)}</span>
+        <div class="flex justify-between items-center"><span class="font-extrabold text-sm text-[#0E2A47]">${esc(sr)}</span>
           <span class="text-[11px] font-bold ${p.inHand > 0 ? 'text-rose-600' : 'text-emerald-700'}">হাতে আছে: ৳${p.inHand.toLocaleString()}</span></div>
         <div class="text-xs text-slate-600">নগদ আদায়: <strong>৳${p.collected.toLocaleString()}</strong></div>
         <div class="text-xs text-slate-600">অফিসে জমা: <strong class="text-emerald-700">৳${p.handed.toLocaleString()}</strong>${p.lastDate ? ` <span class="text-[10px] text-slate-400">(শেষ: ${p.lastDate})</span>` : ''}</div>
@@ -1920,7 +1940,7 @@ function openCongratsModal(idx) {
   if (!w) return;
   congratsWinner = w;
   const r = retailers.find(x => x.lookupKey === w.lookupKey) || {};
-  document.getElementById('congratsWho').innerHTML = `বিজয়ী: <strong class="text-[#1F3A4D]">${esc(w.retailerName)}</strong> • ${esc(w.market || '')} • SR: ${esc(w.dsr)} • ${esc(w.date)}`;
+  document.getElementById('congratsWho').innerHTML = `বিজয়ী: <strong class="text-[#0E2A47]">${esc(w.retailerName)}</strong> • ${esc(w.market || '')} • SR: ${esc(w.dsr)} • ${esc(w.date)}`;
   document.getElementById('congratsPhone').value = r.bkash || '';
   document.getElementById('congratsText').value = congratsMessage(w);
   document.getElementById('congratsModal').classList.remove('hidden');
@@ -2341,7 +2361,7 @@ function renderOfferTable() {
       <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🛢️ ${x.oil}L সয়াবিন তেল` : `আর ${x.remToNext} Pcs বাকি`}</td>
       <td class="p-2 text-center">${x.statusCode}</td>
       <td class="p-2 text-center space-x-1">
-        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
+        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#0E2A47] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
       </td>
     </tr>
   `).join('');
@@ -2404,11 +2424,11 @@ document.addEventListener('DOMContentLoaded', () => { try { setEntryMode('sale',
 function setEntryMode(mode, opts) {
   entryMode = mode === 'due' ? 'due' : 'sale';
   const due = entryMode === 'due';
-  const on = 'bg-[#1F3A4D] text-white border-[#1F3A4D] ring-2 ring-offset-1 ring-[#1F3A4D]';
-  const offSale = 'bg-white text-[#1F3A4D] border-slate-300';
+  const on = 'bg-[#0E2A47] text-white border-[#0E2A47] ring-2 ring-offset-1 ring-[#0E2A47]';
+  const offSale = 'bg-white text-[#0E2A47] border-slate-300';
   const offDue = 'bg-amber-100 text-amber-900 border-amber-300';
   const base = 'px-3 py-1.5 rounded-lg text-xs font-bold border ';
-  const onDue = 'bg-amber-500 text-[#1F3A4D] border-amber-600 ring-2 ring-offset-1 ring-amber-500';
+  const onDue = 'bg-amber-500 text-[#0E2A47] border-amber-600 ring-2 ring-offset-1 ring-amber-500';
   document.getElementById('btnModeSale').className = base + (due ? offSale : on);
   document.getElementById('btnModeDue').className = base + (due ? onDue : offDue);
   // A due collection has no new sale: qty and bill are 0 and hidden
@@ -2417,7 +2437,7 @@ function setEntryMode(mode, opts) {
   if (due) { document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; }
   document.getElementById('lblCashPaid').textContent = due ? 'ডিউ কালেকশন — জমার টাকা (৳) *' : 'Cash / bKash Paid (নগদ জমা ৳) *';
   const banner = document.getElementById('entryModeBanner');
-  banner.className = 'rounded-lg px-3 py-2 text-xs font-bold border ' + (due ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-[#1F3A4D]');
+  banner.className = 'rounded-lg px-3 py-2 text-xs font-bold border ' + (due ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-[#0E2A47]');
   banner.textContent = due
     ? '💰 Due Collection মোড: নতুন সেল ছাড়া শুধু আগের বাকির টাকা জমা নিন। রিটেইলার বেছে জমার টাকা লিখে Save করুন।'
     : '🧾 Sale + Cash মোড: নতুন সেলের পিস, মোট বিল আর নগদ জমা লিখে Save করুন।';
@@ -2736,7 +2756,7 @@ function renderSrMyTarget() {
   box.classList.remove('hidden');
   box.innerHTML = `
     <div class="flex justify-between items-center">
-      <span class="font-extrabold text-base text-[#1F3A4D]">🎯 আমার টার্গেট — ${u.dsr}</span>
+      <span class="font-extrabold text-base text-[#0E2A47]">🎯 আমার টার্গেট — ${u.dsr}</span>
       <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded">${pct.toFixed(1)}% Done</span>
     </div>
     <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
@@ -2765,7 +2785,7 @@ const AGE_BUCKETS = [
 ];
 let ledgerAge = 'all';
 let ledgerLimit = 60;
-const ageColor = d => d > 30 ? 'bg-rose-600 text-white' : d > 15 ? 'bg-orange-500 text-white' : d > 7 ? 'bg-amber-400 text-[#1F3A4D]' : 'bg-emerald-100 text-emerald-800';
+const ageColor = d => d > 30 ? 'bg-rose-600 text-white' : d > 15 ? 'bg-orange-500 text-white' : d > 7 ? 'bg-amber-400 text-[#0E2A47]' : 'bg-emerald-100 text-emerald-800';
 const pctOf = x => x.target ? x.soldQty / x.target * 100 : 0;
 const slabShort = x => x.oil ? x.slab.split(' (')[0] : '';
 
@@ -2816,7 +2836,7 @@ function renderLedger() {
   const withDue = base.filter(x => x.due > 0);
   const card = (label, val, sub, cls) => `<div class="bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm"><div class="text-[11px] text-slate-500 font-semibold">${label}</div><div class="text-base font-extrabold ${cls}">${val}</div><div class="text-[10px] text-slate-400">${sub}</div></div>`;
   document.getElementById('ledgerCards').innerHTML =
-    card('দোকান', base.length.toLocaleString(), 'ফিল্টার অনুযায়ী', 'text-[#1F3A4D]') +
+    card('দোকান', base.length.toLocaleString(), 'ফিল্টার অনুযায়ী', 'text-[#0E2A47]') +
     card('মোট বিক্রি', `${sum(base, 'soldQty').toLocaleString()} Pcs`, `টার্গেট ${sum(base, 'target').toLocaleString()} Pcs`, 'text-emerald-700') +
     card('মোট বাকি', `৳${sum(withDue, 'due').toLocaleString()}`, `${withDue.length} টি দোকানে`, 'text-rose-600') +
     card('সবচেয়ে পুরোনো বাকি', withDue.length ? `${Math.max(...withDue.map(x => x.dueAge))} দিন` : '-', withDue.length ? 'বাকির বয়স' : 'কোনো বাকি নেই', 'text-orange-600') +
@@ -2825,7 +2845,7 @@ function renderLedger() {
   const chipCls = { slate: 'border-slate-300', emerald: 'border-emerald-300', amber: 'border-amber-300', orange: 'border-orange-300', rose: 'border-rose-300' };
   document.getElementById('ledgerAgeChips').innerHTML = AGE_BUCKETS.map(b => {
     const l = base.filter(b.test); const on = ledgerAge === b.k;
-    return `<button type="button" onclick="setLedgerAge('${b.k}')" class="text-left border-2 ${on ? 'border-[#1F3A4D] bg-[#1F3A4D] text-white' : chipCls[b.cls] + ' bg-white'} rounded-xl px-2.5 py-1.5">
+    return `<button type="button" onclick="setLedgerAge('${b.k}')" class="text-left border-2 ${on ? 'border-[#0E2A47] bg-[#0E2A47] text-white' : chipCls[b.cls] + ' bg-white'} rounded-xl px-2.5 py-1.5">
       <div class="text-[11px] font-bold">${b.label}</div>
       <div class="text-sm font-extrabold">${l.length} <span class="text-[10px] font-semibold">দোকান</span></div>
       <div class="text-[10px] ${on ? 'text-slate-200' : 'text-rose-600'} font-semibold">${b.k === 'all' ? `বাকি ৳${sum(l.filter(x => x.due > 0), 'due').toLocaleString()}` : `৳${sum(l, 'due').toLocaleString()}`}</div></button>`;
@@ -2841,17 +2861,17 @@ function renderLedger() {
   const bar = x => { const p = pctOf(x); return `<div class="flex items-center gap-1.5"><div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${p >= 100 ? 'bg-emerald-500' : p >= 50 ? 'bg-amber-500' : 'bg-rose-400'}" style="width:${Math.min(p, 100)}%"></div></div><span class="font-bold text-[10px] w-9 text-right">${p.toFixed(0)}%</span></div>`; };
   const ageBadge = x => x.due > 0 ? `<span class="inline-block whitespace-nowrap px-1.5 py-0.5 rounded font-bold text-[10px] ${ageColor(x.dueAge)}">${x.dueAge} দিন</span>` : '-';
   const actions = x => `
-    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#1F3A4D] text-white px-2 py-1 rounded font-bold">📒 লেজার</button>
-    ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-1 rounded font-bold">+ Entry</button>` : ''}
+    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#0E2A47] text-white px-2 py-1 rounded font-bold">📒 লেজার</button>
+    ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#0E2A47] px-2 py-1 rounded font-bold">+ Entry</button>` : ''}
     <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-1 rounded font-bold">WA</button>
     ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-1 rounded font-bold">Edit</button>` : ''}`;
 
   document.getElementById('ledgerTableBody').innerHTML = shown.map(x => `
     <tr class="border-b hover:bg-slate-50">
       <td class="p-2 font-bold">${esc(x.dsr)}</td>
-      <td class="p-2"><div class="flex items-center gap-2">${photo(x, 'w-9 h-9')}<div><button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left font-bold text-[#1F3A4D] hover:underline">${esc(x.name)}</button><div class="text-[10px] text-slate-500">${esc(x.owner || '')}</div></div></div></td>
+      <td class="p-2"><div class="flex items-center gap-2">${photo(x, 'w-9 h-9')}<div><button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left font-bold text-[#0E2A47] hover:underline">${esc(x.name)}</button><div class="text-[10px] text-slate-500">${esc(x.owner || '')}</div></div></div></td>
       <td class="p-2 text-slate-600">${esc(x.market)} • ${esc(x.bkash || '-')}</td>
-      <td class="p-2 text-right font-bold text-[#1F3A4D]">${x.target}</td>
+      <td class="p-2 text-right font-bold text-[#0E2A47]">${x.target}</td>
       <td class="p-2 text-right font-bold ${x.soldQty === 0 ? 'text-amber-600' : 'text-emerald-700'}">${x.soldQty}</td>
       <td class="p-2">${bar(x)}${slabShort(x) ? `<div class="text-[10px] text-emerald-700 font-bold">🎁 ${slabShort(x)}</div>` : ''}</td>
       <td class="p-2 text-right font-extrabold ${x.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${x.due.toLocaleString()}</td>
@@ -2864,7 +2884,7 @@ function renderLedger() {
       <div class="flex gap-3">
         ${photo(x, 'w-14 h-14')}
         <div class="min-w-0 flex-1">
-          <button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left font-extrabold text-sm text-[#1F3A4D] leading-tight">${esc(x.name)}</button>
+          <button type="button" onclick="openLedgerModal('${jq(x.lookupKey)}')" class="text-left font-extrabold text-sm text-[#0E2A47] leading-tight">${esc(x.name)}</button>
           <div class="text-[11px] text-slate-500">${esc(x.market)} • SR ${esc(x.dsr)}${x.owner ? ' • ' + esc(x.owner) : ''}</div>
           <div class="text-[11px] text-slate-500">📞 ${esc(x.bkash || '-')}</div>
         </div>
@@ -2903,7 +2923,7 @@ function printLedgerList() {
   const tr = rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.dsr)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.market)}</td><td>${esc(x.bkash || '')}</td><td class="r">${x.target}</td><td class="r">${x.soldQty}</td><td class="r">${pctOf(x).toFixed(0)}%</td><td class="r"><b>${x.due ? '৳' + x.due.toLocaleString() : '-'}</b></td><td class="r">${x.due > 0 ? x.dueAge + ' দিন' : '-'}</td></tr>`).join('');
   w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Retailer list ${todayBD()}</title>
     <style>body{font-family:'Hind Siliguri',Arial,sans-serif;font-size:11px;color:#0f172a;margin:20px}h1{font-size:17px;margin:4px 0}table{width:100%;border-collapse:collapse;margin-top:10px}
-    th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:left}th{background:#1F3A4D;color:#fff}.r{text-align:right}.tot td{font-weight:bold;background:#f1f5f9}</style></head><body>
+    th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:left}th{background:#0E2A47;color:#fff}.r{text-align:right}.tot td{font-weight:bold;background:#f1f5f9}</style></head><body>
     <img src="${location.origin}/logo.png" alt="Mohammadia Digital" style="height:50px"><h1>রিটেইলার তালিকা — টার্গেট, বিক্রি ও বাকি</h1>
     <div>${esc(ledgerFilterLabel())} • প্রিন্টের তারিখ: ${todayBD()} • ${rows.length} টি দোকান</div>
     <table><thead><tr><th>#</th><th>SR</th><th>দোকান</th><th>বাজার</th><th>মোবাইল</th><th class="r">টার্গেট</th><th class="r">বিক্রি</th><th class="r">%</th><th class="r">বাকি</th><th class="r">বয়স</th></tr></thead>
@@ -2964,7 +2984,7 @@ function drawDueListImage() {
   g.font = F(52); g.fillText('Retailer Due List', W / 2 + 70, 62);
   g.font = F(28, '600'); g.fillText(`${todayBD()} • ${ledgerFilterLabel()}`, W / 2 + 70, 122);
   const cols = [{ t: '#', w: 70 }, { t: 'SR', w: 150 }, { t: 'Retailer', w: 420 }, { t: 'Market', w: 250 }, { t: 'Due (৳)', w: 200 }, { t: 'Age', w: 150 }];
-  let x = 0; cols.forEach(cl => { g.fillStyle = '#1F3A4D'; g.fillRect(x, headH, cl.w, colH); g.fillStyle = '#fff'; g.font = F(28); g.fillText(cl.t, x + cl.w / 2, headH + colH / 2); x += cl.w; });
+  let x = 0; cols.forEach(cl => { g.fillStyle = '#0E2A47'; g.fillRect(x, headH, cl.w, colH); g.fillStyle = '#fff'; g.font = F(28); g.fillText(cl.t, x + cl.w / 2, headH + colH / 2); x += cl.w; });
   const fit = (txt, w, size) => { let s = size; g.font = F(s, '600'); while (s > 14 && g.measureText(txt).width > w - 16) g.font = F(--s, '600'); return txt; };
   rows.forEach((r, i) => {
     const y = headH + colH + i * rowH; let cx = 0;
@@ -3047,7 +3067,7 @@ function printLedger() {
   if (!w) return alert('প্রিন্ট উইন্ডো খোলা যায়নি। ব্রাউজারে Pop-up চালু করুন।');
   w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Ledger - ${esc(st.name)}</title>
     <style>body{font-family:'Hind Siliguri',Arial,sans-serif;font-size:12px;color:#0f172a;margin:24px}h1{font-size:18px;margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}
-    th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left}th{background:#1F3A4D;color:#fff}.r{text-align:right}.tot td{font-weight:bold;background:#f1f5f9}.sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}</style></head><body>
+    th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left}th{background:#0E2A47;color:#fff}.r{text-align:right}.tot td{font-weight:bold;background:#f1f5f9}.sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}</style></head><body>
     <img src="${location.origin}/logo.png" alt="Mohammadia Digital" style="height:56px"><h1>মোহাম্মাদীয়া ডিজিটাল — রিটেইলার লেজার</h1>
     <div>পরিবেশক: সিম্ফনি মোবাইল • প্রিন্টের তারিখ: ${todayBD()}</div>
     <div class="sum"><span>দোকান: <b>${esc(st.name)}</b></span><span>বাজার: ${esc(st.market || '-')}</span><span>মালিক: ${esc(st.owner || '-')}</span><span>SR: ${esc(st.dsr || '-')}</span><span>মোবাইল: ${esc(st.bkash || '-')}</span></div>
@@ -3096,7 +3116,7 @@ function renderLedgerModal() {
   document.getElementById('ledgerModalSub').textContent = `SR: ${st.dsr || '-'} • বাজার: ${st.market || '-'} • মালিক: ${st.owner || '-'} • bKash: ${st.bkash || '-'}`;
   const card = (label, val, cls) => `<div class="bg-slate-50 border border-slate-200 rounded-lg p-2"><div class="text-slate-500 font-semibold">${label}</div><div class="text-sm font-extrabold ${cls}">${val}</div></div>`;
   document.getElementById('ledgerModalCards').innerHTML =
-    card('Target / Sold', `${st.target} / ${st.soldQty} Pcs`, 'text-[#1F3A4D]') +
+    card('Target / Sold', `${st.target} / ${st.soldQty} Pcs`, 'text-[#0E2A47]') +
     card('মোট বিল (Sale)', `৳${st.saleAmt.toLocaleString()}`, 'text-blue-700') +
     card('মোট জমা (Paid)', `৳${st.cashPaid.toLocaleString()}`, 'text-emerald-700') +
     card('বর্তমান বাকি (Due)', balText(st.due), st.due > 0 ? 'text-rose-600' : 'text-slate-600') +
@@ -3221,10 +3241,10 @@ function renderIncentives() {
         <div class="border border-amber-300 bg-amber-50/70 rounded-xl p-4 flex justify-between items-center">
           <div>
             <div class="text-xs font-bold text-amber-900">👑 ${name} (৳0.30/Pc)</div>
-            <div class="text-lg font-extrabold text-[#1F3A4D]">Earned: ৳${earned.toFixed(2)}</div>
+            <div class="text-lg font-extrabold text-[#0E2A47]">Earned: ৳${earned.toFixed(2)}</div>
             <div class="text-xs text-slate-700">Paid: ৳${paid.toFixed(2)} • Payable: ৳${payable.toFixed(2)}</div>
           </div>
-          <button onclick="recordPayout('${name}', ${payable.toFixed(2)})" class="bg-[#1F3A4D] text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Pay</button>
+          <button onclick="recordPayout('${name}', ${payable.toFixed(2)})" class="bg-[#0E2A47] text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Pay</button>
         </div>
       `;
     }).join('');
@@ -3238,12 +3258,12 @@ function renderIncentives() {
     const payable = Math.max(earned - paid, 0);
     return `
       <tr class="border-b">
-        <td class="p-2 font-extrabold text-[#1F3A4D]">${sr}</td>
+        <td class="p-2 font-extrabold text-[#0E2A47]">${sr}</td>
         <td class="p-2 text-right font-bold">${sold.toLocaleString()} Pcs</td>
         <td class="p-2 text-right font-bold text-blue-800">৳${earned.toLocaleString()}</td>
         <td class="p-2 text-right text-emerald-700 font-bold">৳${paid.toLocaleString()}</td>
         <td class="p-2 text-right font-extrabold text-rose-600">৳${payable.toLocaleString()}</td>
-        <td class="p-2 text-center">${admin ? `<button onclick="recordPayout('${sr}', ${payable})" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">+ Pay</button>` : '-'}</td>
+        <td class="p-2 text-center">${admin ? `<button onclick="recordPayout('${sr}', ${payable})" class="bg-[#0E2A47] text-white px-2 py-0.5 rounded font-bold">+ Pay</button>` : '-'}</td>
       </tr>
     `;
   }).join('');
@@ -3314,7 +3334,7 @@ function renderSRLeaderboardAndRecovery() {
   document.getElementById('srLeaderboardBox').innerHTML = ranked.map((item, idx) => `
     <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
       <div>
-        <div class="font-extrabold text-[#1F3A4D]">${medals[idx] || '•'} ${item.sr} — <span class="text-emerald-700">${item.achPct.toFixed(1)}% Target</span></div>
+        <div class="font-extrabold text-[#0E2A47]">${medals[idx] || '•'} ${item.sr} — <span class="text-emerald-700">${item.achPct.toFixed(1)}% Target</span></div>
         <div class="text-[11px] text-slate-600">Sold: <strong>${item.sold}</strong>/${item.tgt} • Collection: <strong>${item.colPct.toFixed(0)}%</strong> • Lottery Wins: <strong>${item.lotWins}</strong></div>
       </div>
       <div class="text-right text-[11px] font-bold text-rose-600">Due: ৳${item.due.toLocaleString()}</div>
@@ -3330,7 +3350,7 @@ function renderSRLeaderboardAndRecovery() {
     ? dueHolders.map(st => `
         <div class="bg-white border border-rose-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="font-bold text-[#1F3A4D] truncate">${st.name} <span class="text-slate-500">(${st.dsr})</span></div>
+            <div class="font-bold text-[#0E2A47] truncate">${st.name} <span class="text-slate-500">(${st.dsr})</span></div>
             <div class="text-[11px] text-blue-800 font-semibold">${st.slab} (${st.oil}L তেল) • বকেয়া: <span class="text-rose-600 font-extrabold">৳${st.due.toLocaleString()}</span></div>
           </div>
           <button onclick="sendRetailerWA('${jq(st.lookupKey)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold shrink-0">📲 Remind</button>
@@ -3352,7 +3372,7 @@ function renderSRSummary() {
     const pct = tgt ? Math.min((sold / tgt) * 100, 100) : 0;
     return `
       <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-        <div class="flex justify-between items-center"><span class="font-extrabold text-base text-[#1F3A4D]">${sr}</span><span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded">${pct.toFixed(1)}% Done</span></div>
+        <div class="flex justify-between items-center"><span class="font-extrabold text-base text-[#0E2A47]">${sr}</span><span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded">${pct.toFixed(1)}% Done</span></div>
         <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
         <div class="grid grid-cols-3 gap-2 text-xs pt-1">
           <div>Target: <strong>${tgt}</strong></div><div>Sold: <strong class="text-emerald-700">${sold}</strong></div><div>Rem: <strong>${Math.max(tgt - sold, 0)}</strong></div>
@@ -3402,41 +3422,80 @@ function renderClosingText() {
 }
 
 // ---------- Dashboard (home) ----------
+// Signal waves like the logo: three arcs, each one fills a third of the month's target
+function signalSvg(pct, large) {
+  const arcs = [32, 56, 80].map((r, i) => {
+    const fill = Math.max(0, Math.min(1, (pct - i * 100 / 3) / (100 / 3))) * 100;
+    const d = `M 18 ${100 - r} A ${r} ${r} 0 0 1 ${18 + r} 100`;
+    return `<path d="${d}" fill="none" stroke="#E2E8F0" stroke-width="13" stroke-linecap="round"/>` +
+      (fill > 0 ? `<path d="${d}" fill="none" stroke="url(#sigGrad)" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="${fill.toFixed(1)} 100"/>` : '');
+  }).join('');
+  return `<svg viewBox="0 0 108 112" class="${large ? 'w-20 h-20' : 'w-11 h-11 sm:w-20 sm:h-20'} shrink-0" aria-hidden="true"><defs><linearGradient id="sigGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#E5482D"/></linearGradient></defs>${arcs}<circle cx="18" cy="100" r="9" fill="#1E6FD9"/></svg>`;
+}
+
 function renderHome() {
   const admin = isAdminUser();
   const today = todayBD();
+  const u = getUserObj();
   const line = document.getElementById('homeDateLine');
-  if (line) line.textContent = `আজ ${new Date(today + 'T00:00:00').toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • Login: ${currentUser || ''}`;
+  if (line) line.textContent = new Date(today + 'T00:00:00').toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Today at a glance
+  const todayList = getScopedEntries().filter(e => e.date === today && e.status === 'Approved');
+  const tQty = todayList.reduce((s, e) => s + e.qty, 0);
+  const tCash = todayList.reduce((s, e) => s + e.cashPaid, 0);
+  const due = getScopedRetailers().reduce((s, r) => { const d = getRetailerStats(r.lookupKey).due; return s + (d > 0 ? d : 0); }, 0);
+  const big = (label, val, cls) => `<div class="rounded-xl bg-[#F3F6FA] px-2.5 sm:px-3 py-2.5 min-w-0"><div class="text-[11px] text-slate-500 font-semibold">${label}</div><div class="font-display text-[15px] sm:text-2xl font-bold tnum truncate ${cls}">${val}</div></div>`;
+  const tb = document.getElementById('homeToday');
+  if (tb) tb.innerHTML = big('আজ বিক্রি', `${tQty.toLocaleString()} পিস`, 'text-[#0E2A47]') + big('আজ জমা', `৳${tCash.toLocaleString()}`, 'text-[#12A150]') + big('মোট বাকি', `৳${due.toLocaleString()}`, 'text-[#D7263D]');
+
   // Shortcuts to the other pages
   const quick = [
-    admin && ['entry', '⚡', 'নতুন এন্ট্রি', 'bg-emerald-600 text-white'],
-    ['ledger', '📒', 'রিটেইলার ও বাকি', 'bg-white'],
-    ['lottery', '🎰', 'লটারি', 'bg-white'],
-    ['cash', '💵', 'SR ক্যাশ', 'bg-white'],
-    admin && ['msgs', '📨', 'আজকের মেসেজ', 'bg-white'],
-    ['offer', '🎁', 'বিজয় ধামাকা', 'bg-white'],
-    ['incentive', '💰', 'ইনসেনটিভ', 'bg-white'],
-    ['summary', '📊', 'সামারি', 'bg-white']
+    admin && ['entry', '⚡', 'নতুন এন্ট্রি', true],
+    ['ledger', '📒', 'রিটেইলার ও বাকি'],
+    ['lottery', '🎰', 'লটারি'],
+    ['cash', '💵', 'SR ক্যাশ'],
+    admin && ['msgs', '📨', 'আজকের মেসেজ'],
+    ['offer', '🎁', 'বিজয় ধামাকা'],
+    ['incentive', '💰', 'ইনসেনটিভ'],
+    ['summary', '📊', 'সামারি']
   ].filter(Boolean);
   const qb = document.getElementById('homeQuick');
-  if (qb) qb.innerHTML = quick.map(([t, ico, label, cls]) => `<button type="button" onclick="switchTab('${t}')" class="${cls} border border-slate-200 rounded-xl px-3 py-3 text-xs font-bold text-left shadow-sm hover:shadow flex items-center gap-2"><span class="text-lg">${ico}</span>${label}</button>`).join('');
-  // This month's SR target progress
+  if (qb) qb.innerHTML = quick.map(([t, ico, label, primary]) => `<button type="button" onclick="switchTab('${t}')" class="${primary ? 'bg-[#1E6FD9] text-white border-[#1E6FD9]' : 'bg-white text-[#0E2A47] border-slate-200 hover:border-[#1E6FD9]'} border rounded-xl px-3 py-3 text-sm font-bold text-left flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg ${primary ? 'bg-white/20' : 'bg-[#EAF1FB]'} flex items-center justify-center text-base shrink-0">${ico}</span>${label}</button>`).join('');
+
+  // This month's target, one signal card per SR
   const box = document.getElementById('homeFpTable');
   if (!box) return;
-  const u = getUserObj();
   const D = fpMonthData(today);
   const rows = admin ? D.rows : D.rows.filter(r => r.sr === u.dsr);
-  const bar = p => `<div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1"><div class="h-full ${p >= 100 ? 'bg-emerald-500' : p >= 60 ? 'bg-amber-500' : 'bg-rose-500'}" style="width:${Math.min(p, 100)}%"></div></div>`;
-  const tr = (r, tot) => `<tr class="${tot ? 'bg-[#1F3A4D] text-white font-extrabold' : 'border-b'}">
-    <td class="px-1.5 py-2 font-bold">${tot ? 'Total' : r.sr}</td><td class="px-1.5 py-2 text-right">${r.target.toLocaleString()}</td>
-    <td class="px-1.5 py-2 text-right ${!tot && r.today ? 'text-emerald-700 font-bold' : ''}">${r.today.toLocaleString()}</td>
-    <td class="px-1.5 py-2 text-right font-bold">${r.ach.toLocaleString()}</td><td class="px-1.5 py-2 text-right">${r.rem.toLocaleString()}</td>
-    <td class="px-1.5 py-2 text-right w-20">${r.pct.toFixed(1)}%${tot ? '' : bar(r.pct)}</td></tr>`;
-  box.innerHTML = `<table class="w-full text-[11px] sm:text-xs"><thead><tr class="bg-slate-100 text-slate-600">
-      <th class="px-1.5 py-2 text-left">SR</th><th class="px-1.5 py-2 text-right">Target</th><th class="px-1.5 py-2 text-right">আজ</th><th class="px-1.5 py-2 text-right">অর্জন</th><th class="px-1.5 py-2 text-right">বাকি</th><th class="px-1.5 py-2 text-right">%</th></tr></thead>
-    <tbody>${rows.map(r => tr(r)).join('')}${admin ? tr(D.total, true) : ''}</tbody></table>
-    <div class="text-[11px] text-slate-500 mt-1.5">${D.label} • মাস শেষ হতে ${D.daysLeft} দিন${D.daysLeft > 0 ? ` • প্রতিদিন দরকার ${Math.ceil((admin ? D.total.rem : rows.reduce((s, r) => s + r.rem, 0)) / D.daysLeft).toLocaleString()} পিস` : ''}</div>`;
+  box.innerHTML = rows.map(r => `
+    <div class="${rows.length === 1 ? 'col-span-2 ' : ''}border ${r.pct >= 100 ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} rounded-xl p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
+      ${signalSvg(r.pct, rows.length === 1)}
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-display font-bold text-[#0E2A47] text-sm sm:text-base">${r.sr.charAt(0) + r.sr.slice(1).toLowerCase()}</span>
+          <span class="font-display font-bold text-base sm:text-xl tnum ${r.pct >= 100 ? 'text-[#12A150]' : 'text-[#E5482D]'}">${r.pct.toFixed(0)}%</span>
+        </div>
+        <div class="text-[11px] sm:text-xs text-slate-600 tnum"><b class="text-[#0E2A47]">${r.ach.toLocaleString()}</b> / ${r.target.toLocaleString()} পিস</div>
+        <div class="text-[10px] sm:text-[11px] text-slate-500 tnum leading-snug">${r.pct >= 100 ? '✓ টার্গেট পূর্ণ' : `বাকি ${r.rem.toLocaleString()} পিস`}${r.today ? ` • আজ <b class="text-[#12A150]">+${r.today.toLocaleString()}</b>` : ''}</div>
+      </div>
+    </div>`).join('') || '<div class="text-xs text-slate-400">এই মাসের টার্গেট সেট করা নেই</div>';
+  const rem = admin ? D.total.rem : rows.reduce((s, r) => s + r.rem, 0);
+  const note = document.getElementById('homeFpNote');
+  if (note) note.innerHTML = `${D.label}${admin ? ` • মোট <b class="text-[#0E2A47] tnum">${D.total.ach.toLocaleString()} / ${D.total.target.toLocaleString()}</b> পিস (${D.total.pct.toFixed(1)}%)` : ''} • মাস শেষ হতে ${D.daysLeft} দিন${D.daysLeft > 0 && rem > 0 ? ` • প্রতিদিন দরকার ${Math.ceil(rem / D.daysLeft).toLocaleString()} পিস` : ''}`;
 }
+
+function toggleHeaderMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById('headerMenu');
+  const open = m.classList.contains('hidden');
+  m.classList.toggle('hidden', !open);
+  document.getElementById('btnHeaderMenu').setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', e => {
+  const m = document.getElementById('headerMenu');
+  if (m && !m.classList.contains('hidden') && !m.contains(e.target)) toggleHeaderMenu();
+});
 
 // ---------- Target vs Achievement image (for the SR WhatsApp group) ----------
 const FP_SRS = ['HABIB', 'MILON', 'RANA', 'RUHUL'];
@@ -3521,7 +3580,7 @@ function drawClosingImage(selDate) {
   // Footer: how much is needed per day to finish the month
   const fy = ty + totH;
   g.fillStyle = '#F1F5F9'; g.fillRect(0, fy, W, footH);
-  g.fillStyle = '#1F3A4D'; g.textAlign = 'center'; g.font = F(34);
+  g.fillStyle = '#0E2A47'; g.textAlign = 'center'; g.font = F(34);
   const perDay = D.daysLeft > 0 ? Math.ceil(D.total.rem / D.daysLeft) : D.total.rem;
   g.fillText(D.daysLeft > 0 ? `Days left: ${D.daysLeft}  •  Need per day: ${perDay.toLocaleString()} pcs` : `Month end  •  Remaining: ${D.total.rem.toLocaleString()} pcs`, W / 2, fy + 42);
   g.font = F(26, '600'); g.fillStyle = '#475569';
@@ -3642,7 +3701,7 @@ async function openPinModal() {
       <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}</div>
       <div class="flex items-center gap-1.5">
         <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
-        <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1F3A4D] text-white px-2.5 py-1 rounded font-bold">Save</button>
+        <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#0E2A47] text-white px-2.5 py-1 rounded font-bold">Save</button>
       </div>
     </div>
   `).join('');
