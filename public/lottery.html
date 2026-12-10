@@ -2,24 +2,27 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8" />
+<meta name="theme-color" content="#0E2A47" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <title>Mohammadia Digital — Daily Retailer Lottery (December 2026)</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #0F172A; color: #0F172A; }
+  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F3F6FA; color: #102033; }
+  h1, h2, h3 { font-family: 'Baloo Da 2', 'Hind Siliguri', 'Inter', sans-serif; }
+  :focus-visible { outline: 2px solid #1E6FD9; outline-offset: 2px; }
 </style>
 </head>
 <body class="min-h-screen pb-12">
 
-<header class="bg-gradient-to-r from-[#1F3A4D] via-teal-800 to-emerald-900 text-white shadow-lg">
+<header class="bg-[#0E2A47] text-white border-b-4 border-[#F26B1D]">
   <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-start gap-3">
     <img src="/logo-mark.png" alt="Mohammadia Digital" class="h-14 w-14 bg-white rounded-xl p-1.5 object-contain shrink-0" />
     <div>
-      <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">মোহাম্মাদীয়া ডিজিটাল • ডিসেম্বর ২০২৬ ক্যাম্পেইন</span>
+      <span class="bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded">মোহাম্মাদীয়া ডিজিটাল • ডিসেম্বর ২০২৬ ক্যাম্পেইন</span>
       <h1 class="text-xl sm:text-2xl font-extrabold mt-1">🎰 ডেইলি রিটেইলার লটারি ও ৩১ ডিসেম্বর মেগা ধামাকা</h1>
       <p class="text-xs text-emerald-100 mt-0.5">রেগুলার: ≥5 Pcs Approved (মাসে ১ বার) • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due = ৳0 থাকা ৪ জন (রেগুলার বিজয়ীরাও গণ্য)</p>
     </div>
@@ -34,11 +37,11 @@
 <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
   <!-- TOP SHOWCASE: 31 DEC EXCLUSIVE 4-TIER GIFTS -->
-  <section class="bg-gradient-to-br from-rose-950 via-[#1F3A4D] to-emerald-950 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-amber-400/40 space-y-3">
+  <section class="bg-[#0E2A47] text-white rounded-2xl p-4 sm:p-5 border-l-4 border-[#F26B1D] space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
       <div>
-        <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">👑 ৩১ ডিসেম্বর ২০২৬ মেগা এক্সক্লুসিভ লটারি</span>
-        <h2 class="text-base sm:text-lg font-extrabold text-white mt-1">🎁 স্ল্যাব অনুযায়ী ৪টি স্পেশাল গিফট (প্রতি স্ল্যাবে ১ জন বিজয়ী)</h2>
+        <span class="bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">👑 ৩১ ডিসেম্বর ২০২৬ মেগা এক্সক্লুসিভ লটারি</span>
+        <h2 class="text-lg sm:text-xl font-bold leading-tight text-white mt-1">🎁 স্ল্যাব অনুযায়ী ৪টি স্পেশাল গিফট (প্রতি স্ল্যাবে ১ জন বিজয়ী)</h2>
       </div>
       <div class="text-[11px] bg-rose-600/80 border border-rose-300/40 px-3 py-1.5 rounded-xl font-bold text-amber-100">
         শর্ত: ৩১ ডিসেম্বরের মধ্যে সম্পূর্ণ বকেয়া পরিশোধ (Due = ৳0) থাকতে হবে
@@ -51,7 +54,7 @@
   <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
     <div class="bg-white rounded-xl p-4 shadow">
       <div class="text-xs text-slate-500 font-bold">মোট ঘোষিত বিজয়ী</div>
-      <div id="totalWinnersCount" class="text-2xl font-extrabold text-[#1F3A4D] mt-1">0 জন</div>
+      <div id="totalWinnersCount" class="text-2xl font-extrabold text-[#0E2A47] mt-1">0 জন</div>
     </div>
     <div class="bg-white rounded-xl p-4 shadow">
       <div class="text-xs text-slate-500 font-bold">যোগ্য রিটেইলার (≥5 Pcs)</div>
@@ -66,7 +69,7 @@
   <!-- DAILY & 31 DEC WINNERS GALLERY -->
   <section class="bg-white rounded-2xl p-4 sm:p-5 shadow space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-      <h2 class="text-base sm:text-lg font-extrabold text-[#1F3A4D]">🏆 দৈনিক ও ৩১ ডিসেম্বর বিজয়ীদের গ্যালারি</h2>
+      <h2 class="text-lg sm:text-xl font-bold leading-tight text-[#0E2A47]">🏆 দৈনিক ও ৩১ ডিসেম্বর বিজয়ীদের গ্যালারি</h2>
       <input type="text" id="searchWinner" oninput="renderWinners()" placeholder="দোকান, বাজার, তারিখ বা SR খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
     </div>
     <div id="winnersCardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -108,8 +111,8 @@ window.onload = function() {
 function renderDec31Showcase(dataObj) {
   const data = dataObj || {};
   const slabs = [
-    { key: '180', badge: '১৮০ পিস স্ল্যাব', color: 'from-amber-400 to-amber-600 text-[#1F3A4D]' },
-    { key: '90',  badge: '৯০ পিস স্ল্যাব',  color: 'from-emerald-400 to-teal-500 text-[#1F3A4D]' },
+    { key: '180', badge: '১৮০ পিস স্ল্যাব', color: 'from-amber-400 to-amber-600 text-[#0E2A47]' },
+    { key: '90',  badge: '৯০ পিস স্ল্যাব',  color: 'from-emerald-400 to-teal-500 text-[#0E2A47]' },
     { key: '45',  badge: '৪৫ পিস স্ল্যাব',  color: 'from-sky-400 to-blue-500 text-white' },
     { key: '25',  badge: '২৫ পিস স্ল্যাব',  color: 'from-rose-400 to-pink-500 text-white' }
   ];
@@ -156,8 +159,8 @@ function renderWinners() {
   grid.innerHTML = list.map(w => {
     const initial = (w.retailerName || 'M').trim().charAt(0).toUpperCase();
     const retImgHtml = w.retailerPhoto
-      ? `<img src="${w.retailerPhoto}" alt="${w.retailerName}" class="w-16 h-16 rounded-xl object-cover border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-[#1F3A4D] text-amber-300 font-extrabold text-xl items-center justify-center">${initial}</div>`
-      : `<div class="w-16 h-16 rounded-xl bg-[#1F3A4D] text-amber-300 font-extrabold text-xl flex items-center justify-center">${initial}</div>`;
+      ? `<img src="${w.retailerPhoto}" alt="${w.retailerName}" class="w-16 h-16 rounded-xl object-cover border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-[#0E2A47] text-amber-300 font-extrabold text-xl items-center justify-center">${initial}</div>`
+      : `<div class="w-16 h-16 rounded-xl bg-[#0E2A47] text-amber-300 font-extrabold text-xl flex items-center justify-center">${initial}</div>`;
     const giftImgHtml = w.giftPhoto
       ? `<img src="${w.giftPhoto}" alt="${w.prize}" class="w-16 h-16 rounded-xl object-cover border border-emerald-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-2xl items-center justify-center">🎁</div>`
       : `<div class="w-16 h-16 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-2xl flex items-center justify-center">🎁</div>`;
@@ -179,7 +182,7 @@ function renderWinners() {
             ${retImgHtml}
             <div class="min-w-0">
               <div class="text-[10px] font-bold text-slate-400 uppercase">Retailer</div>
-              <div class="font-extrabold text-sm text-[#1F3A4D] truncate">${w.retailerName}</div>
+              <div class="font-extrabold text-sm text-[#0E2A47] truncate">${w.retailerName}</div>
               <div class="text-[11px] text-slate-500 truncate">${w.market}</div>
             </div>
           </div>

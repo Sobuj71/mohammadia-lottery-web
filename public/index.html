@@ -14,11 +14,14 @@
   h1, h2, h3, .font-display { font-family: 'Baloo Da 2', 'Hind Siliguri', 'Inter', sans-serif; letter-spacing: 0; }
   .tnum, table, [id^="kpi"] { font-variant-numeric: tabular-nums; }
   :focus-visible { outline: 2px solid #1E6FD9; outline-offset: 2px; }
+  input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: #1E6FD9 !important; box-shadow: 0 0 0 3px rgba(30,111,217,.18); }
+  input[type=checkbox], input[type=radio] { accent-color: #1E6FD9; }
+  tbody tr:hover { background: #F7FAFE; }
   .hm-item { display: block; width: 100%; text-align: left; padding: .55rem .7rem; border-radius: .55rem; font-weight: 600; }
   .hm-item:hover { background: #F3F6FA; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-  .tab-active { background: linear-gradient(135deg, #0E2A47 0%, #1E6FD9 100%); color: #FFFFFF; border-color: #0E2A47; box-shadow: 0 4px 12px rgba(19,42,58,0.22); }
-  .tab-inactive { background: #FFFFFF; color: #334155; border-color: #CBD5E1; }
+  .tab-active { background: #1E6FD9; color: #FFFFFF; border-color: #1E6FD9; }
+  .tab-inactive { background: #FFFFFF; color: #0E2A47; border-color: #CBD5E1; }
   .tab-inactive:hover { background: #F8FAFC; }
   /* Sidebar menu */
   .side-item { display: flex; align-items: center; gap: .65rem; width: 100%; text-align: left; padding: .7rem .85rem; border-radius: .65rem;
@@ -193,10 +196,10 @@
     </div>
 
     <!-- TAB 1: DAILY ENTRY -->
-    <section id="view-entry" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <section id="view-entry" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">দৈনিক সেল ও ক্যাশ জমা এন্ট্রি</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">দৈনিক সেল ও ক্যাশ জমা এন্ট্রি</h2>
           <p class="text-xs text-slate-500">ডুপ্লিকেট ইনভয়েস ও বকেয়ার অতিরিক্ত ক্যাশ জমার অটোমেটিক সতর্কতা চালু আছে</p>
         </div>
         <div class="flex gap-2">
@@ -279,7 +282,7 @@
         </div>
 
         <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
-          <button type="submit" onclick="window._printAfterSave=false" class="bg-[#0E2A47] hover:bg-[#162b3a] text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
+          <button type="submit" onclick="window._printAfterSave=false" class="bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
             ✅ Save Entry (সেভ করুন)
           </button>
           <button type="submit" onclick="window._printAfterSave=true" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
@@ -329,10 +332,10 @@
     </section>
 
     <!-- TAB 3: DAILY RETAILER LOTTERY + GIFT POOL + 31 DEC 4-TIER DRAW + SR DELIVERY -->
-    <section id="view-lottery" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <section id="view-lottery" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-[#0E2A47]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
+          <h2 class="text-lg sm:text-xl font-bold leading-tight text-[#0E2A47]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
           <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs Approved (মাসে ১ বার) • রাত ১১:৩০-এ Admin না করলে ১১:৩১–১১:৫৯ অটো ড্র • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due=৳0 থাকা ৪ জন</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -397,7 +400,7 @@
             <input type="hidden" id="lotGiftPhotoInput" />
           </div>
           <div class="flex items-end">
-            <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#0E2A47] hover:bg-[#0A1F35] text-white font-bold py-2 rounded-lg shadow">
+            <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg shadow">
               🎲 Auto Draw (1)
             </button>
           </div>
@@ -417,7 +420,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
-            <tr class="bg-[#0E2A47] text-white">
+            <tr class="bg-[#EAF1FB] text-[#0E2A47]">
               <th class="p-2 text-left">Date</th>
               <th class="p-2 text-left">Winner Retailer &amp; Photo</th>
               <th class="p-2 text-left">SR</th>
@@ -433,10 +436,10 @@
     </section>
 
     <!-- TAB 4: BIJOY DHAMAKA OFFER 2026 + SOYBEAN OIL STOCK + GIFT SLAB PHOTOS -->
-    <section id="view-offer" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-      <div class="bg-gradient-to-r from-emerald-900 via-teal-800 to-[#0E2A47] text-white rounded-xl p-4">
+    <section id="view-offer" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="bg-[#0E2A47] text-white rounded-2xl p-4 border-l-4 border-[#F26B1D]">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold text-amber-300">🎁 SYMPHONY বিজয় ধামাকা অফার-২০২৬ (সয়াবিন তেল গিফট ও স্টক)</h2>
+          <h2 class="text-lg sm:text-xl font-bold leading-tight text-amber-300">🎁 SYMPHONY বিজয় ধামাকা অফার-২০২৬ (সয়াবিন তেল গিফট ও স্টক)</h2>
           <div class="flex flex-wrap gap-2">
             <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#0E2A47] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg">🖼️ গিফট ছবি সেট করুন</button>
             <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg">🛢️ তেল স্টক সেট করুন</button>
@@ -470,7 +473,7 @@
       </div>
 
       <div class="flex flex-wrap gap-2 items-center">
-        <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0E2A47] text-white">সব দোকান</button>
+        <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1E6FD9] text-white">সব দোকান</button>
         <button onclick="setOfferFilter('GIFT_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">🎁 Gift Pending (Ready)</button>
         <button onclick="setOfferFilter('DUE_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900">⚠️ Due Pending (৩০ Dec Priority)</button>
         <button onclick="setOfferFilter('DELIVERED')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-900">✅ Delivered</button>
@@ -480,7 +483,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
-            <tr class="bg-[#0E2A47] text-white">
+            <tr class="bg-[#EAF1FB] text-[#0E2A47]">
               <th class="p-2 text-left">SR</th>
               <th class="p-2 text-left">Retailer &amp; Market</th>
               <th class="p-2 text-right">Approved Sold</th>
@@ -497,10 +500,10 @@
     </section>
 
     <!-- TAB 5: RETAILER LEDGER, DUE AGE, PHOTO URL & ZERO-SALE -->
-    <section id="view-ledger" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <section id="view-ledger" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
           <p class="text-xs text-slate-500">দোকানের নাম বা 📒 চাপলে পুরো লেজার খুলবে। ছবিতে চাপলে বড় করে দেখাবে।</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -544,7 +547,7 @@
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
-            <tr class="bg-[#0E2A47] text-white">
+            <tr class="bg-[#EAF1FB] text-[#0E2A47]">
               <th class="p-2 text-left">SR</th>
               <th class="p-2 text-left">Retailer</th>
               <th class="p-2 text-left">Market • মোবাইল</th>
@@ -565,10 +568,10 @@
     </section>
 
     <!-- SR CASH HANDOVER: what each SR collected in cash, what they handed to the office, what is still in hand -->
-    <section id="view-cash" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <section id="view-cash" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">💵 SR ক্যাশ হ্যান্ডওভার</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">💵 SR ক্যাশ হ্যান্ডওভার</h2>
           <p class="text-xs text-slate-500">SR দোকান থেকে যে নগদ (Cash) আদায় করেছেন, তার কত অফিসে জমা দিয়েছেন আর কত এখনো হাতে আছে। bKash / Nagad / Bank-এর টাকা SR-এর হাতে থাকে না, তাই এখানে ধরা হয় না।</p>
         </div>
         <button onclick="openHandoverModal()" id="btnAddHandover" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ ক্যাশ গ্রহণ</button>
@@ -584,7 +587,7 @@
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
-          <thead><tr class="bg-[#0E2A47] text-white">
+          <thead><tr class="bg-[#EAF1FB] text-[#0E2A47]">
             <th class="p-2 text-left">Date</th><th class="p-2 text-left">SR</th><th class="p-2 text-right">Amount (৳)</th>
             <th class="p-2 text-left">Received By</th><th class="p-2 text-left">Note</th><th class="p-2 text-center">Action</th>
           </tr></thead>
@@ -594,10 +597,10 @@
     </section>
 
     <!-- TODAY'S MESSAGES: every WhatsApp message due today, one tap each (admin) -->
-    <section id="view-msgs" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <section id="view-msgs" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">📨 আজকের মেসেজ</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📨 আজকের মেসেজ</h2>
           <p class="text-xs text-slate-500">প্রতিটা বাটনে চাপ দিলে বার্তাসহ WhatsApp খুলবে, শুধু Send চাপুন। পাঠানো হলে ✅ চিহ্ন বসবে (এই ফোন / কম্পিউটারে মনে থাকে)।</p>
         </div>
         <label class="text-xs font-bold text-slate-700">বাকির রিমাইন্ডার:
@@ -610,10 +613,10 @@
     </section>
 
     <!-- TAB 6: INCENTIVE, PAYOUT HISTORY & MONTH ARCHIVE -->
-    <section id="view-incentive" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+    <section id="view-incentive" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 id="incTitle" class="text-base sm:text-lg font-bold text-[#0E2A47]">💰 ইনসেনটিভ ও পেমেন্ট লেজার</h2>
+          <h2 id="incTitle" class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">💰 ইনসেনটিভ ও পেমেন্ট লেজার</h2>
           <p class="text-xs text-slate-500">অর্জিত ইনসেনটিভ, পরিশোধিত টাকা (Paid) ও নিট পাওনা (Net Payable) হিসাব</p>
         </div>
         <button onclick="handleMonthArchive()" id="btnArchiveMonth" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
@@ -631,7 +634,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
             <thead>
-              <tr class="bg-[#0E2A47] text-white">
+              <tr class="bg-[#EAF1FB] text-[#0E2A47]">
                 <th class="p-2 text-left">Name</th>
                 <th class="p-2 text-right">Approved Sold</th>
                 <th class="p-2 text-right">Earned (৳)</th>
@@ -665,10 +668,10 @@
     </section>
 
     <!-- TAB 7: SR SUMMARY, LEADERBOARD, DUE RECOVERY & AUDIT LOG -->
-    <section id="view-summary" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+    <section id="view-summary" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-        <h2 class="text-base sm:text-lg font-bold text-[#0E2A47]">📊 পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
-        <button onclick="openClosingModal()" class="bg-[#0E2A47] hover:bg-[#0A1F35] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+        <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📊 পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
+        <button onclick="openClosingModal()" class="bg-[#1E6FD9] hover:bg-[#185CB5] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
           📋 Daily Closing Copy / WhatsApp
         </button>
       </div>
@@ -710,7 +713,7 @@
 
 <!-- LIVE LOTTERY SPINNER MODAL -->
 <div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
-  <div class="bg-gradient-to-br from-[#0E2A47] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+  <div class="bg-[#0E2A47] text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-[#F26B1D] shadow-2xl">
     <div class="inline-block bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
     <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
     <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
@@ -784,7 +787,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
       </div>
     </form>
   </div>
@@ -839,7 +842,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save Winner</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Winner</button>
       </div>
     </form>
   </div>
@@ -879,7 +882,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save Gift Photos</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Gift Photos</button>
       </div>
     </form>
   </div>
@@ -942,7 +945,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeRetailerModal()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#0E2A47] text-white rounded-lg font-bold">💾 Save Retailer</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Retailer</button>
       </div>
     </form>
   </div>
@@ -966,7 +969,7 @@
     </div>
     <textarea id="closingTextArea" rows="11" readonly class="w-full border border-slate-300 rounded-xl p-3 text-xs font-mono bg-slate-50 text-slate-800"></textarea>
     <div class="flex flex-wrap gap-2">
-      <button onclick="copyClosingText()" class="flex-1 bg-[#0E2A47] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
+      <button onclick="copyClosingText()" class="flex-1 bg-[#1E6FD9] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
       <button onclick="shareClosingWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
       <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
     </div>
@@ -1009,7 +1012,7 @@
     <div class="overflow-auto px-4 flex-1">
       <table class="w-full text-xs border-collapse">
         <thead class="sticky top-0">
-          <tr class="bg-[#0E2A47] text-white">
+          <tr class="bg-[#EAF1FB] text-[#0E2A47]">
             <th class="p-2 text-left">Date</th><th class="p-2 text-left">Memo No</th><th class="p-2 text-right">Qty</th>
             <th class="p-2 text-right">Bill (৳)</th><th class="p-2 text-right">Paid (৳)</th><th class="p-2 text-right">Balance / বাকি (৳)</th>
             <th class="p-2 text-left">Note</th><th class="p-2 text-center">Action</th>
@@ -1020,7 +1023,7 @@
     </div>
     <div class="flex flex-wrap justify-end gap-2 border-t p-3">
       <button type="button" id="ledgerAddBtn" onclick="ledgerAddEntry()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-[#0E2A47]">+ নতুন এন্ট্রি</button>
-      <button type="button" onclick="printLedger()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0E2A47] text-white">🖨️ Print / PDF</button>
+      <button type="button" onclick="printLedger()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1E6FD9] text-white">🖨️ Print / PDF</button>
       <button type="button" onclick="shareLedgerWA()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">📲 WA স্টেটমেন্ট</button>
       <button type="button" onclick="closeLedgerModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200">Close</button>
     </div>
@@ -1103,7 +1106,7 @@
     </div>
     <div class="flex justify-end gap-2 pt-2">
       <button type="button" onclick="closeEntryEditModal()" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">Cancel</button>
-      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#0E2A47] text-white">✅ Save</button>
+      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#1E6FD9] text-white">✅ Save</button>
     </div>
   </form>
 </div>
@@ -1118,7 +1121,7 @@
       <div id="memoContent" class="space-y-1.5 pt-1"></div>
     </div>
     <div class="flex gap-2 no-print">
-      <button onclick="window.print()" class="flex-1 bg-[#0E2A47] text-white font-bold py-2 rounded-lg text-xs">🖨️ Print Memo</button>
+      <button onclick="window.print()" class="flex-1 bg-[#1E6FD9] text-white font-bold py-2 rounded-lg text-xs">🖨️ Print Memo</button>
       <button onclick="shareMemoWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
       <button onclick="document.getElementById('memoModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
     </div>
@@ -2361,7 +2364,7 @@ function renderOfferTable() {
       <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🛢️ ${x.oil}L সয়াবিন তেল` : `আর ${x.remToNext} Pcs বাকি`}</td>
       <td class="p-2 text-center">${x.statusCode}</td>
       <td class="p-2 text-center space-x-1">
-        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#0E2A47] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
+        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#1E6FD9] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
       </td>
     </tr>
   `).join('');
@@ -2424,10 +2427,10 @@ document.addEventListener('DOMContentLoaded', () => { try { setEntryMode('sale',
 function setEntryMode(mode, opts) {
   entryMode = mode === 'due' ? 'due' : 'sale';
   const due = entryMode === 'due';
-  const on = 'bg-[#0E2A47] text-white border-[#0E2A47] ring-2 ring-offset-1 ring-[#0E2A47]';
+  const on = 'bg-[#1E6FD9] text-white border-[#1E6FD9] ring-2 ring-offset-1 ring-[#1E6FD9]';
   const offSale = 'bg-white text-[#0E2A47] border-slate-300';
   const offDue = 'bg-amber-100 text-amber-900 border-amber-300';
-  const base = 'px-3 py-1.5 rounded-lg text-xs font-bold border ';
+  const base = 'px-3 py-2 rounded-xl text-xs font-bold border ';
   const onDue = 'bg-amber-500 text-[#0E2A47] border-amber-600 ring-2 ring-offset-1 ring-amber-500';
   document.getElementById('btnModeSale').className = base + (due ? offSale : on);
   document.getElementById('btnModeDue').className = base + (due ? onDue : offDue);
@@ -2861,7 +2864,7 @@ function renderLedger() {
   const bar = x => { const p = pctOf(x); return `<div class="flex items-center gap-1.5"><div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${p >= 100 ? 'bg-emerald-500' : p >= 50 ? 'bg-amber-500' : 'bg-rose-400'}" style="width:${Math.min(p, 100)}%"></div></div><span class="font-bold text-[10px] w-9 text-right">${p.toFixed(0)}%</span></div>`; };
   const ageBadge = x => x.due > 0 ? `<span class="inline-block whitespace-nowrap px-1.5 py-0.5 rounded font-bold text-[10px] ${ageColor(x.dueAge)}">${x.dueAge} দিন</span>` : '-';
   const actions = x => `
-    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#0E2A47] text-white px-2 py-1 rounded font-bold">📒 লেজার</button>
+    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#1E6FD9] text-white px-2 py-1 rounded font-bold">📒 লেজার</button>
     ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#0E2A47] px-2 py-1 rounded font-bold">+ Entry</button>` : ''}
     <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-1 rounded font-bold">WA</button>
     ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-1 rounded font-bold">Edit</button>` : ''}`;
@@ -3244,7 +3247,7 @@ function renderIncentives() {
             <div class="text-lg font-extrabold text-[#0E2A47]">Earned: ৳${earned.toFixed(2)}</div>
             <div class="text-xs text-slate-700">Paid: ৳${paid.toFixed(2)} • Payable: ৳${payable.toFixed(2)}</div>
           </div>
-          <button onclick="recordPayout('${name}', ${payable.toFixed(2)})" class="bg-[#0E2A47] text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Pay</button>
+          <button onclick="recordPayout('${name}', ${payable.toFixed(2)})" class="bg-[#1E6FD9] text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Pay</button>
         </div>
       `;
     }).join('');
@@ -3263,7 +3266,7 @@ function renderIncentives() {
         <td class="p-2 text-right font-bold text-blue-800">৳${earned.toLocaleString()}</td>
         <td class="p-2 text-right text-emerald-700 font-bold">৳${paid.toLocaleString()}</td>
         <td class="p-2 text-right font-extrabold text-rose-600">৳${payable.toLocaleString()}</td>
-        <td class="p-2 text-center">${admin ? `<button onclick="recordPayout('${sr}', ${payable})" class="bg-[#0E2A47] text-white px-2 py-0.5 rounded font-bold">+ Pay</button>` : '-'}</td>
+        <td class="p-2 text-center">${admin ? `<button onclick="recordPayout('${sr}', ${payable})" class="bg-[#1E6FD9] text-white px-2 py-0.5 rounded font-bold">+ Pay</button>` : '-'}</td>
       </tr>
     `;
   }).join('');
@@ -3701,7 +3704,7 @@ async function openPinModal() {
       <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}</div>
       <div class="flex items-center gap-1.5">
         <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
-        <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#0E2A47] text-white px-2.5 py-1 rounded font-bold">Save</button>
+        <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1E6FD9] text-white px-2.5 py-1 rounded font-bold">Save</button>
       </div>
     </div>
   `).join('');
