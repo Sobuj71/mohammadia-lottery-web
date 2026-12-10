@@ -4078,5 +4078,14 @@ async function saveUserPin(uid) {
   }, true);
 })();
 </script>
+<script>
+// Pull to refresh: logged in → fetch the latest data from the server; on the login screen → reload the page
+window.ptrRefresh = async () => {
+  if (!currentUser || !getAuthToken()) { location.reload(); return; }
+  await loadPortalState();
+  return !/Offline|Failed/.test((document.getElementById('syncBadge') || {}).textContent || '');
+};
+</script>
+<script src="/ptr.js"></script>
 </body>
 </html>
