@@ -51,6 +51,15 @@ async function srCanon(db) {
   };
   return { canon, names, alias: am };
 }
+// Every row recorded for one shop: its sales, lottery wins and offer gifts (gift keys may carry a campaign prefix "ID|key")
+async function shopRows(db, key) {
+  const [s, w, g] = await Promise.all([
+    db.prepare('SELECT * FROM daily_sales WHERE retailer_key = ?').bind(key).all(),
+    db.prepare('SELECT * FROM lottery_winners WHERE lookup_key = ?').bind(key).all(),
+    db.prepare("SELECT * FROM offer_gift_status WHERE retailer_key = ? OR (instr(retailer_key, '|') > 0 AND substr(retailer_key, instr(retailer_key, '|') + 1) = ?)").bind(key, key).all()
+  ]);
+  return { sales: s.results || [], winners: w.results || [], gifts: g.results || [] };
+}
 const keySr = (key) => { const m = String(key || '').match(/\[\s*([^\]\-]+?)\s*-/); return m ? m[1] : ''; };
 
 // ---------- crypto helpers ----------
@@ -116,6 +125,9 @@ async function ensureAuthTables(db) {
     id TEXT PRIMARY KEY, sr TEXT NOT NULL, handover_date TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0,
     received_by TEXT, note TEXT, created_at TEXT)`).run();
   await migrateOldHandoverTotals(db);
+  // Recycle bin: a deleted retailer and everything recorded for it, kept as JSON until restored or removed for good
+  await db.prepare(`CREATE TABLE IF NOT EXISTS recycle_bin (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT, payload TEXT NOT NULL, deleted_by TEXT, deleted_at TEXT)`).run();
   // Payment method (Cash / bKash / Nagad / Bank) for each entry; added once to databases made before it existed
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
   // PIN status per user: '' = not known yet, 'default' = still a first/weak PIN, 'custom' = changed (shown in 🔑 PINs)
@@ -448,7 +460,7 @@ export default {
       if (path === '/api/admin/backup' && request.method === 'GET') {
         const deny = adminOnly(); if (deny) return deny;
         const tables = ['retailers', 'daily_sales', 'cash_handovers', 'offer_gift_status', 'incentive_payouts',
-                        'lottery_gifts', 'lottery_winners', 'settings', 'srs', 'audit_log'];
+                        'lottery_gifts', 'lottery_winners', 'settings', 'srs', 'audit_log', 'recycle_bin'];
         const data = {};
         for (const t of tables) {
           try { data[t] = (await db.prepare(`SELECT * FROM ${t}`).all()).results || []; } catch (_) { data[t] = []; }
@@ -555,6 +567,9 @@ export default {
         const b = await request.json();
         const item = b.item || {};
         const key = item.lookupKey || `${item.name} [${item.dsr} - ${item.id || 'NO-ID'}]`;
+        // Changing a shop's SR here would leave its old sales with the old SR; that goes through /api/retailer/transfer
+        const cur = await db.prepare('SELECT dsr FROM retailers WHERE lookup_key = ?').bind(key).first();
+        if (cur) { const { canon } = await srCanon(db); if (canon(cur.dsr) !== canon(item.dsr)) item.dsr = cur.dsr; }
         await db.prepare(`
           INSERT INTO retailers (lookup_key, retailer_id, dsr, name, market, owner, bkash, target, photo_url)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -564,6 +579,114 @@ export default {
             target = excluded.target, photo_url = CASE WHEN excluded.photo_url != '' THEN excluded.photo_url ELSE retailers.photo_url END
         `).bind(key, item.id || '', item.dsr || '', item.name || '', item.market || '', item.owner || '', item.bkash || '', Number(item.target) || 0, item.photoUrl || '').run();
         await audit(actor, 'UPSERT_RETAILER', key, `Target: ${Number(item.target) || 0}`);
+        return json({ success: true });
+      }
+
+      // ----- Delete a retailer (admin): the shop and all its rows go to the recycle bin in one step -----
+      if (path === '/api/retailer/delete' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const key = String(b.lookupKey || '');
+        const r = await db.prepare('SELECT * FROM retailers WHERE lookup_key = ?').bind(key).first();
+        if (!r) return json({ error: 'Retailer not found' }, 404);
+        const rows = await shopRows(db, key);
+        const binId = 'BIN-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+        const nowIso = new Date().toISOString();
+        const title = `${r.name} (${r.dsr}) • ${rows.sales.length} এন্ট্রি`;
+        await db.batch([
+          db.prepare('INSERT INTO recycle_bin (id, kind, title, payload, deleted_by, deleted_at) VALUES (?, ?, ?, ?, ?, ?)')
+            .bind(binId, 'retailer', title, JSON.stringify({ retailer: r, ...rows }), actor, nowIso),
+          db.prepare('DELETE FROM daily_sales WHERE retailer_key = ?').bind(key),
+          db.prepare('DELETE FROM lottery_winners WHERE lookup_key = ?').bind(key),
+          ...rows.gifts.map(g => db.prepare('DELETE FROM offer_gift_status WHERE retailer_key = ?').bind(g.retailer_key)),
+          db.prepare('DELETE FROM retailers WHERE lookup_key = ?').bind(key)
+        ]);
+        await audit(actor, 'RETAILER_DELETE', key, `To recycle bin: ${rows.sales.length} entries, ${rows.winners.length} lottery, ${rows.gifts.length} gift`);
+        return json({ success: true, binId, entries: rows.sales.length });
+      }
+
+      // ----- Move a retailer to another SR (admin): the shop, its sales, gifts and lottery rows all move -----
+      if (path === '/api/retailer/transfer' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const key = String(b.lookupKey || '');
+        const { canon, names } = await srCanon(db);
+        const toSr = canon(b.toSr);
+        if (!names.includes(toSr)) return json({ error: 'Unknown SR' }, 400);
+        const r = await db.prepare('SELECT * FROM retailers WHERE lookup_key = ?').bind(key).first();
+        if (!r) return json({ error: 'Retailer not found' }, 404);
+        const fromSr = canon(r.dsr || keySr(key));
+        if (fromSr === toSr) return json({ error: 'Already with this SR' }, 400);
+        // The key carries the SR's name ("Shop [MILON - RET-1]"), so it is rewritten for the new SR
+        const newKey = /\[\s*[^\]\-]+?\s*-/.test(key) ? key.replace(/\[\s*[^\]\-]+?\s*-\s*/, `[${toSr} - `) : key;
+        if (newKey !== key && await db.prepare('SELECT 1 FROM retailers WHERE lookup_key = ?').bind(newKey).first())
+          return json({ error: 'A retailer with this name and ID already exists under ' + toSr }, 409);
+        const rows = await shopRows(db, key);
+        const stmts = [];
+        if (newKey !== key) {
+          stmts.push(db.prepare(`INSERT INTO retailers (lookup_key, retailer_id, dsr, name, market, owner, bkash, target, approved_sold, sale_amount, cash_paid, due_amount, photo_url)
+            SELECT ?, retailer_id, ?, name, market, owner, bkash, target, approved_sold, sale_amount, cash_paid, due_amount, photo_url FROM retailers WHERE lookup_key = ?`).bind(newKey, toSr, key));
+          stmts.push(db.prepare('DELETE FROM retailers WHERE lookup_key = ?').bind(key));
+        } else {
+          stmts.push(db.prepare('UPDATE retailers SET dsr = ? WHERE lookup_key = ?').bind(toSr, key));
+        }
+        stmts.push(db.prepare('UPDATE daily_sales SET retailer_key = ?, dsr = ? WHERE retailer_key = ?').bind(newKey, toSr, key));
+        stmts.push(db.prepare('UPDATE lottery_winners SET lookup_key = ?, dsr = ? WHERE lookup_key = ?').bind(newKey, toSr, key));
+        rows.gifts.forEach(g => {
+          const k = g.retailer_key, nk = k === key ? newKey : k.slice(0, k.indexOf('|') + 1) + newKey;
+          stmts.push(db.prepare('UPDATE offer_gift_status SET retailer_key = ? WHERE retailer_key = ?').bind(nk, k));
+        });
+        await db.batch(stmts);
+        await audit(actor, 'RETAILER_TRANSFER', `${r.name}: ${fromSr} -> ${toSr}`, `${rows.sales.length} entries, ${rows.winners.length} lottery, ${rows.gifts.length} gift moved`);
+        return json({ success: true, newKey, entries: rows.sales.length });
+      }
+
+      // ----- Recycle bin (admin) -----
+      if (path === '/api/recycle/list' && request.method === 'GET') {
+        const deny = adminOnly(); if (deny) return deny;
+        const r = await db.prepare('SELECT * FROM recycle_bin ORDER BY deleted_at DESC').all();
+        return json({ items: (r.results || []).map(x => {
+          let p = {}; try { p = JSON.parse(x.payload); } catch (_) {}
+          const sales = p.sales || [];
+          return { id: x.id, kind: x.kind, title: x.title, deletedBy: x.deleted_by, deletedAt: x.deleted_at,
+            name: p.retailer && p.retailer.name, dsr: p.retailer && p.retailer.dsr, market: p.retailer && p.retailer.market,
+            entries: sales.length, pcs: sales.reduce((s, e) => s + (Number(e.sale_pcs) || 0), 0),
+            sale: sales.reduce((s, e) => s + (Number(e.sale_amount) || 0), 0), paid: sales.reduce((s, e) => s + (Number(e.cash_paid) || 0), 0),
+            winners: (p.winners || []).length };
+        }) });
+      }
+
+      if (path === '/api/recycle/restore' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const x = await db.prepare('SELECT * FROM recycle_bin WHERE id = ?').bind(b.id).first();
+        if (!x) return json({ error: 'Not found in recycle bin' }, 404);
+        const p = JSON.parse(x.payload);
+        if (await db.prepare('SELECT 1 FROM retailers WHERE lookup_key = ?').bind(p.retailer.lookup_key).first())
+          return json({ error: 'A retailer with the same name, SR and ID exists now. Delete or rename it first.' }, 409);
+        const ins = (table, row) => {
+          const cols = Object.keys(row).filter(c => /^[a-z_]+$/.test(c));
+          return db.prepare(`INSERT OR REPLACE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`).bind(...cols.map(c => row[c]));
+        };
+        await db.batch([
+          ins('retailers', p.retailer),
+          ...(p.sales || []).map(e => ins('daily_sales', e)),
+          ...(p.winners || []).map(w => ins('lottery_winners', w)),
+          ...(p.gifts || []).map(g => ins('offer_gift_status', g)),
+          db.prepare('DELETE FROM recycle_bin WHERE id = ?').bind(x.id)
+        ]);
+        await audit(actor, 'RETAILER_RESTORE', p.retailer.lookup_key, `${(p.sales || []).length} entries restored`);
+        return json({ success: true });
+      }
+
+      if (path === '/api/recycle/purge' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const x = b.all ? null : await db.prepare('SELECT id, title FROM recycle_bin WHERE id = ?').bind(b.id).first();
+        if (!b.all && !x) return json({ error: 'Not found in recycle bin' }, 404);
+        if (b.all) await db.prepare('DELETE FROM recycle_bin').run();
+        else await db.prepare('DELETE FROM recycle_bin WHERE id = ?').bind(x.id).run();
+        await audit(actor, 'RECYCLE_PURGE', b.all ? 'ALL' : x.id, b.all ? 'Recycle bin emptied' : `Deleted for good: ${x.title}`);
         return json({ success: true });
       }
 

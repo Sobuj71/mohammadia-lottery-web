@@ -139,6 +139,7 @@
           <button onclick="downloadBackup()" id="btnBackup" class="hm-item hidden">💾 পুরো ব্যাকআপ</button>
           <button onclick="openCampaignModal()" class="hm-item btn-campaign hidden">⚙️ অফার সেটিং</button>
           <button onclick="openPinModal()" id="btnManagePins" class="hm-item hidden">🔑 PIN বদলান</button>
+          <button onclick="openRecycleBin()" id="btnRecycle" class="hm-item hidden">🗑️ রিসাইকেল বিন</button>
           <div class="border-t my-1"></div>
           <button onclick="logoutToGate()" class="hm-item text-rose-700">🚪 লগআউট</button>
         </div>
@@ -970,6 +971,15 @@
         <button type="button" onclick="closeRetailerModal()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
         <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Retailer</button>
       </div>
+      <div id="retAdminActions" class="hidden border-t pt-3 space-y-2">
+        <div class="font-bold text-[#0E2A47]">🔁 অন্য SR-এ ট্রান্সফার</div>
+        <div class="flex gap-2">
+          <select id="retTransferTo" class="flex-1 border rounded-lg px-2.5 py-2 font-bold"></select>
+          <button type="button" onclick="transferRetailer()" class="bg-[#F26B1D] hover:bg-[#D95A10] text-white px-4 py-2 rounded-lg font-bold">ট্রান্সফার</button>
+        </div>
+        <div class="text-[11px] text-slate-500">দোকানের আগের সব বিক্রি, জমা, বাকি, অফার গিফট ও লটারি নতুন SR-এর হিসাবে চলে যাবে।</div>
+        <button type="button" onclick="deleteRetailer()" class="w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg">🗑️ রিটেইলার ডিলিট (রিসাইকেল বিনে যাবে)</button>
+      </div>
     </form>
   </div>
 </div>
@@ -1011,6 +1021,18 @@
 </div>
 
 <!-- PIN MANAGER MODAL -->
+<div id="recycleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#0E2A47]">🗑️ রিসাইকেল বিন</h3>
+      <button onclick="document.getElementById('recycleModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <div class="text-[11px] text-slate-500 leading-relaxed">ডিলিট করা রিটেইলার আর তাদের সব এন্ট্রি এখানে জমা থাকে। <b>↩️ ফেরত আনুন</b> চাপলে দোকান ও সব হিসাব আগের মতো ফিরে আসবে। <b>❌ স্থায়ী ডিলিট</b> করলে আর কখনো ফেরত আনা যাবে না।</div>
+    <div id="recycleList" class="space-y-2 max-h-[60vh] overflow-y-auto text-xs"></div>
+    <button id="btnEmptyBin" onclick="purgeRecycle(null)" class="hidden w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg text-xs">❌ বিন খালি করুন (সব স্থায়ী ডিলিট)</button>
+  </div>
+</div>
+
 <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
@@ -1482,7 +1504,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -1605,6 +1627,7 @@ function applyUserPermissions() {
   document.getElementById('headerAvatar').textContent = (currentUser || '?').replace(/^SR-/, '').charAt(0);
 
   document.getElementById('btnManagePins').classList.toggle('hidden', !admin);
+  document.getElementById('btnRecycle').classList.toggle('hidden', !admin);
   document.getElementById('btnBackup').classList.toggle('hidden', !admin);
   document.getElementById('tab-msgs').classList.toggle('hidden', !admin);
   const autoWA = document.getElementById('chkAutoWA'); if (autoWA) autoWA.checked = localStorage.getItem('md_auto_wa') !== '0';
@@ -3302,7 +3325,16 @@ function openRetailerModal(lookupKey) {
     document.getElementById('retBkash').value = r.bkash || '';
     document.getElementById('retPhotoUrl').value = r.photoUrl || '';
     if (r.photoUrl) { prev.src = r.photoUrl; prev.classList.remove('hidden'); } else prev.classList.add('hidden');
+    editingRetailerKey = r.lookupKey;
+    const sel = document.getElementById('retDsr');
+    document.getElementById('retTransferTo').innerHTML = [...sel.options].map(o => o.value).filter(v => v !== normSr(r.dsr))
+      .map(v => `<option value="${v}">${v}</option>`).join('');
+    sel.disabled = true; sel.title = 'SR বদলাতে নিচের "অন্য SR-এ ট্রান্সফার" ব্যবহার করুন';
+    document.getElementById('retAdminActions').classList.remove('hidden');
   } else {
+    editingRetailerKey = null;
+    document.getElementById('retDsr').disabled = false; document.getElementById('retDsr').title = '';
+    document.getElementById('retAdminActions').classList.add('hidden');
     document.getElementById('retailerModalTitle').textContent = 'নতুন রিটেইলার যুক্ত করুন';
     document.getElementById('retRowIndex').value = ''; document.getElementById('retSl').value = '';
     document.getElementById('retDsr').value = 'MILON'; document.getElementById('retCode').value = '';
@@ -3312,6 +3344,78 @@ function openRetailerModal(lookupKey) {
     prev.classList.add('hidden');
   }
   document.getElementById('retailerModal').classList.remove('hidden');
+}
+
+let editingRetailerKey = null;
+
+function shopSummary(key) {
+  const list = entries.filter(e => e.lookupKey === key);
+  const st = getRetailerStats(key);
+  return { n: list.length, pcs: list.reduce((s, e) => s + e.qty, 0), sale: list.reduce((s, e) => s + e.saleAmount, 0), due: st.due || 0,
+    wins: lotteryWinners.filter(w => w.lookupKey === key).length, name: st.name, dsr: st.dsr };
+}
+
+async function transferRetailer() {
+  const key = editingRetailerKey; if (!key || !isAdminUser()) return;
+  const to = document.getElementById('retTransferTo').value; if (!to) return;
+  const x = shopSummary(key);
+  if (!confirm(`"${x.name}" দোকানটি ${x.dsr} থেকে ${to}-এর নামে ট্রান্সফার হবে।\n\nসাথে যাবে: ${x.n} টি এন্ট্রি (${x.pcs} পিস), বিক্রি ৳${x.sale.toLocaleString()}, বাকি ৳${x.due.toLocaleString()}${x.wins ? `, ${x.wins} টি লটারি` : ''}।\n\nএরপর এই দোকানের সব হিসাব (টার্গেট, বিক্রি, জমা, বাকি, ইনসেনটিভ) ${to}-এর হিসাবে দেখাবে। ট্রান্সফার করবেন?`)) return;
+  setSyncStatus('Transferring...', 'bg-amber-500');
+  const res = await cfPost('/api/retailer/transfer', { lookupKey: key, toSr: to });
+  if (!res || res.error) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('ট্রান্সফার হয়নি: ' + ((res && res.error) || 'Network error')); }
+  closeRetailerModal();
+  await loadPortalState();
+  alert(`✅ "${x.name}" এখন ${to}-এর দোকান। ${res.entries} টি এন্ট্রিও সাথে গেছে।`);
+}
+
+async function deleteRetailer() {
+  const key = editingRetailerKey; if (!key || !isAdminUser()) return;
+  const x = shopSummary(key);
+  if (!confirm(`"${x.name}" (${x.dsr}) ডিলিট করবেন?\n\nসাথে ডিলিট হবে: ${x.n} টি এন্ট্রি (${x.pcs} পিস, বিক্রি ৳${x.sale.toLocaleString()}, বাকি ৳${x.due.toLocaleString()})${x.wins ? `, ${x.wins} টি লটারি` : ''} ও অফার গিফটের হিসাব।\n\nসব রিসাইকেল বিনে থাকবে — ভুল হলে মেনু → 🗑️ রিসাইকেল বিন থেকে ফেরত আনা যাবে।`)) return;
+  setSyncStatus('Deleting...', 'bg-amber-500');
+  const res = await cfPost('/api/retailer/delete', { lookupKey: key });
+  if (!res || res.error) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('ডিলিট হয়নি: ' + ((res && res.error) || 'Network error')); }
+  closeRetailerModal();
+  await loadPortalState();
+  alert(`🗑️ "${x.name}" রিসাইকেল বিনে গেছে।`);
+}
+
+async function openRecycleBin() {
+  if (!isAdminUser()) return;
+  const box = document.getElementById('recycleList');
+  box.innerHTML = '<div class="text-slate-500 p-2">Loading...</div>';
+  document.getElementById('recycleModal').classList.remove('hidden');
+  const res = await cfGet('/api/recycle/list');
+  if (!res || res.error) { box.innerHTML = `<div class="text-rose-600 p-2">${esc((res && res.error) || 'Error')}</div>`; return; }
+  const items = res.items || [];
+  document.getElementById('btnEmptyBin').classList.toggle('hidden', !items.length);
+  box.innerHTML = items.length ? items.map(it => `
+    <div class="border rounded-xl p-3 space-y-1.5">
+      <div class="flex justify-between gap-2">
+        <div><div class="font-bold text-sm text-[#0E2A47]">${esc(it.name || it.title)}</div>
+          <div class="text-slate-500">${esc(it.dsr || '')} • ${esc(it.market || '')}</div></div>
+        <div class="text-right text-[10px] text-slate-500">ডিলিট: ${new Date(it.deletedAt).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}<br>by ${esc(it.deletedBy || '')}</div>
+      </div>
+      <div class="text-slate-600">${it.entries} এন্ট্রি • ${it.pcs} পিস • বিক্রি ৳${Number(it.sale).toLocaleString()} • জমা ৳${Number(it.paid).toLocaleString()}${it.winners ? ` • ${it.winners} লটারি` : ''}</div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="restoreRecycle('${jq(it.id)}')" class="flex-1 bg-[#12A150] hover:bg-[#0E8A44] text-white font-bold py-1.5 rounded-lg">↩️ ফেরত আনুন</button>
+        <button onclick="purgeRecycle('${jq(it.id)}')" class="flex-1 border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-1.5 rounded-lg">❌ স্থায়ী ডিলিট</button>
+      </div>
+    </div>`).join('') : '<div class="text-center text-slate-500 py-8">🗑️ রিসাইকেল বিন খালি</div>';
+}
+
+async function restoreRecycle(id) {
+  const res = await cfPost('/api/recycle/restore', { id });
+  if (!res || res.error) return alert('ফেরত আনা যায়নি: ' + ((res && res.error) || 'Network error'));
+  await loadPortalState(); openRecycleBin();
+  alert('✅ দোকান ও তার সব এন্ট্রি আগের মতো ফিরে এসেছে।');
+}
+
+async function purgeRecycle(id) {
+  if (!confirm(id ? 'এটি স্থায়ীভাবে মুছে যাবে, আর কখনো ফেরত আনা যাবে না। নিশ্চিত?' : 'রিসাইকেল বিনের সব কিছু স্থায়ীভাবে মুছে যাবে, আর কখনো ফেরত আনা যাবে না। নিশ্চিত?')) return;
+  const res = await cfPost('/api/recycle/purge', id ? { id } : { all: true });
+  if (!res || res.error) return alert('মোছা যায়নি: ' + ((res && res.error) || 'Network error'));
+  openRecycleBin();
 }
 
 function closeRetailerModal() { document.getElementById('retailerModal').classList.add('hidden'); }
