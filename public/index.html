@@ -1027,7 +1027,7 @@
       <h3 class="font-bold text-base text-[#0E2A47]">🗑️ রিসাইকেল বিন</h3>
       <button onclick="document.getElementById('recycleModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
     </div>
-    <div class="text-[11px] text-slate-500 leading-relaxed">ডিলিট করা রিটেইলার আর তাদের সব এন্ট্রি এখানে জমা থাকে। <b>↩️ ফেরত আনুন</b> চাপলে দোকান ও সব হিসাব আগের মতো ফিরে আসবে। <b>❌ স্থায়ী ডিলিট</b> করলে আর কখনো ফেরত আনা যাবে না।</div>
+    <div class="text-[11px] text-slate-500 leading-relaxed">ডিলিট করা রিটেইলার (তাদের সব এন্ট্রিসহ) আর লটারি বিজয়ী এখানে জমা থাকে। <b>↩️ ফেরত আনুন</b> চাপলে দোকান ও সব হিসাব আগের মতো ফিরে আসবে। <b>❌ স্থায়ী ডিলিট</b> করলে আর কখনো ফেরত আনা যাবে না।</div>
     <div id="recycleList" class="space-y-2 max-h-[60vh] overflow-y-auto text-xs"></div>
     <button id="btnEmptyBin" onclick="purgeRecycle(null)" class="hidden w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg text-xs">❌ বিন খালি করুন (সব স্থায়ী ডিলিট)</button>
   </div>
@@ -1836,6 +1836,7 @@ function renderAdminLottery() {
         <td class="p-2 text-center space-x-1 whitespace-nowrap">
           ${admin ? `<button onclick="openCongratsModal(${realIdx})" class="bg-amber-500 text-[#0E2A47] px-2 py-0.5 rounded font-bold">🎉 অভিনন্দন</button>` : ''}
           ${admin ? `<button onclick="openLotteryEditModal(${realIdx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
+          ${admin ? `<button onclick="deleteLotteryWinner(${realIdx})" title="ভুল বিজয়ী ডিলিট" class="bg-rose-50 border border-rose-200 text-rose-700 px-2 py-0.5 rounded font-bold">🗑️</button>` : ''}
           ${canManageLotteryRow(w) ? `<button onclick="openSrDeliveryModal(${realIdx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
         </td>
       </tr>
@@ -2347,6 +2348,24 @@ function handleSaveLotteryEdit(ev) {
     status: document.getElementById('editLotStatus').value, updatedBy: currentUser
   });
   document.getElementById('lotteryModal').classList.add('hidden');
+}
+
+async function deleteLotteryWinner(idx) {
+  if (!isAdminUser()) return;
+  const w = lotteryWinners[idx]; if (!w) return;
+  if (!w.id) { await loadPortalState(); return alert('তালিকা আপডেট হলো, আবার 🗑️ চাপুন।'); }
+  const extra = w.status === 'Delivered' ? '\n\n⚠️ এই বিজয়ীর গিফট "Delivered" দেখানো আছে।' : '';
+  if (!confirm(`${w.date} তারিখের লটারি বিজয়ী "${w.retailerName}" (${w.dsr})${w.tier ? ` — ${w.tier}` : ''} ডিলিট করবেন?${extra}\n\nএটি রিসাইকেল বিনে যাবে, দরকার হলে ফেরত আনা যাবে। দোকানটি আবার লটারিতে অংশ নিতে পারবে।`)) return;
+  const res = await cfPost('/api/lottery/winner/delete', { id: w.id });
+  if (!res || res.error) return alert('ডিলিট হয়নি: ' + ((res && res.error) || 'Network error'));
+  lotteryWinners.splice(idx, 1);
+  localStorage.setItem('md_cache_lottery', JSON.stringify(lotteryWinners));
+  renderAdminLottery();
+  if (!w.tier && confirm(`🗑️ বিজয়ী ডিলিট হয়েছে।\n\n${w.date} তারিখের জন্য এখনই আবার ড্র করবেন?`)) {
+    document.getElementById('lotDrawDate').value = w.date;
+    renderAdminLottery();
+    drawDailyLotteryWinner();
+  }
 }
 
 function saveLotteryRecord(item) {
@@ -3392,11 +3411,11 @@ async function openRecycleBin() {
   box.innerHTML = items.length ? items.map(it => `
     <div class="border rounded-xl p-3 space-y-1.5">
       <div class="flex justify-between gap-2">
-        <div><div class="font-bold text-sm text-[#0E2A47]">${esc(it.name || it.title)}</div>
-          <div class="text-slate-500">${esc(it.dsr || '')} • ${esc(it.market || '')}</div></div>
+        <div><div class="font-bold text-sm text-[#0E2A47]">${esc((it.winner && it.winner.name) || it.name || it.title)}</div>
+          <div class="text-slate-500">${esc((it.winner && it.winner.dsr) || it.dsr || '')} • ${esc((it.winner && it.winner.market) || it.market || '')}</div></div>
         <div class="text-right text-[10px] text-slate-500">ডিলিট: ${new Date(it.deletedAt).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}<br>by ${esc(it.deletedBy || '')}</div>
       </div>
-      <div class="text-slate-600">${it.entries} এন্ট্রি • ${it.pcs} পিস • বিক্রি ৳${Number(it.sale).toLocaleString()} • জমা ৳${Number(it.paid).toLocaleString()}${it.winners ? ` • ${it.winners} লটারি` : ''}</div>
+      ${it.winner ? `<div class="text-slate-600">🎰 লটারি বিজয়ী • ${esc(it.winner.date)}${it.winner.tier ? ' • ' + esc(it.winner.tier) : ''} • 🎁 ${esc(it.winner.prize)} • ${esc(it.winner.status)}</div>` : `<div class="text-slate-600">${it.entries} এন্ট্রি • ${it.pcs} পিস • বিক্রি ৳${Number(it.sale).toLocaleString()} • জমা ৳${Number(it.paid).toLocaleString()}${it.winners ? ` • ${it.winners} লটারি` : ''}</div>`}
       <div class="flex gap-2 pt-1">
         <button onclick="restoreRecycle('${jq(it.id)}')" class="flex-1 bg-[#12A150] hover:bg-[#0E8A44] text-white font-bold py-1.5 rounded-lg">↩️ ফেরত আনুন</button>
         <button onclick="purgeRecycle('${jq(it.id)}')" class="flex-1 border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-1.5 rounded-lg">❌ স্থায়ী ডিলিট</button>
@@ -3406,9 +3425,10 @@ async function openRecycleBin() {
 
 async function restoreRecycle(id) {
   const res = await cfPost('/api/recycle/restore', { id });
+  if (res && res.error === 'WINNER_EXISTS') return alert('ওই তারিখে এখন অন্য একজন বিজয়ী আছে। আগে তাকে ডিলিট করুন, তারপর ফেরত আনুন।');
   if (!res || res.error) return alert('ফেরত আনা যায়নি: ' + ((res && res.error) || 'Network error'));
   await loadPortalState(); openRecycleBin();
-  alert('✅ দোকান ও তার সব এন্ট্রি আগের মতো ফিরে এসেছে।');
+  alert(res.kind === 'winner' ? '✅ লটারি বিজয়ী ফিরে এসেছে।' : '✅ ফেরত আনা হয়েছে, সব হিসাব আগের মতো আছে।');
 }
 
 async function purgeRecycle(id) {

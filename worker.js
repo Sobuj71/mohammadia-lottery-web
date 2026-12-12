@@ -243,7 +243,7 @@ function splitGifts(rows) {
 
 function mapWinner(w) {
   return {
-    date: w.draw_date, month: w.month_str || String(w.draw_date || '').slice(0, 7), tier: w.tier_label || '',
+    id: w.id, date: w.draw_date, month: w.month_str || String(w.draw_date || '').slice(0, 7), tier: w.tier_label || '',
     lookupKey: w.lookup_key, dsr: normSr(w.dsr), retailerName: w.retailer_name, market: w.market || '',
     qualifiedQty: Number(w.qualified_qty) || 0, prize: w.prize || '', retailerPhoto: w.retailer_photo || '',
     giftPhoto: w.gift_photo || '', status: w.status || 'Selected', updatedBy: w.updated_by || '', deliveryPhoto: w.delivery_photo || ''
@@ -641,6 +641,22 @@ export default {
         return json({ success: true, newKey, entries: rows.sales.length });
       }
 
+      // ----- Remove a lottery winner picked by mistake (admin): the row goes to the recycle bin -----
+      if (path === '/api/lottery/winner/delete' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json();
+        const w = await db.prepare('SELECT * FROM lottery_winners WHERE id = ?').bind(String(b.id || '')).first();
+        if (!w) return json({ error: 'Winner not found' }, 404);
+        const binId = 'BIN-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+        await db.batch([
+          db.prepare('INSERT INTO recycle_bin (id, kind, title, payload, deleted_by, deleted_at) VALUES (?, ?, ?, ?, ?, ?)')
+            .bind(binId, 'winner', `লটারি বিজয়ী: ${w.retailer_name} (${w.draw_date})`, JSON.stringify({ winners: [w] }), actor, new Date().toISOString()),
+          db.prepare('DELETE FROM lottery_winners WHERE id = ?').bind(w.id)
+        ]);
+        await audit(actor, 'LOTTERY_WINNER_DELETE', `${w.draw_date} - ${w.retailer_name}`, `${w.tier_label ? '[' + w.tier_label + '] ' : ''}${w.prize} | ${w.status}`);
+        return json({ success: true });
+      }
+
       // ----- Recycle bin (admin) -----
       if (path === '/api/recycle/list' && request.method === 'GET') {
         const deny = adminOnly(); if (deny) return deny;
@@ -652,7 +668,9 @@ export default {
             name: p.retailer && p.retailer.name, dsr: p.retailer && p.retailer.dsr, market: p.retailer && p.retailer.market,
             entries: sales.length, pcs: sales.reduce((s, e) => s + (Number(e.sale_pcs) || 0), 0),
             sale: sales.reduce((s, e) => s + (Number(e.sale_amount) || 0), 0), paid: sales.reduce((s, e) => s + (Number(e.cash_paid) || 0), 0),
-            winners: (p.winners || []).length };
+            winners: (p.winners || []).length,
+            winner: x.kind === 'winner' && p.winners && p.winners[0] ? { name: p.winners[0].retailer_name, dsr: p.winners[0].dsr, market: p.winners[0].market,
+              date: p.winners[0].draw_date, prize: p.winners[0].prize, tier: p.winners[0].tier_label || '', status: p.winners[0].status } : null };
         }) });
       }
 
@@ -662,6 +680,18 @@ export default {
         const x = await db.prepare('SELECT * FROM recycle_bin WHERE id = ?').bind(b.id).first();
         if (!x) return json({ error: 'Not found in recycle bin' }, 404);
         const p = JSON.parse(x.payload);
+        if (x.kind === 'winner') {
+          const w = p.winners[0];
+          if (await db.prepare('SELECT 1 FROM lottery_winners WHERE id = ?').bind(w.id).first())
+            return json({ error: 'WINNER_EXISTS' }, 409);
+          const cols = Object.keys(w).filter(c => /^[a-z_]+$/.test(c));
+          await db.batch([
+            db.prepare(`INSERT INTO lottery_winners (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`).bind(...cols.map(c => w[c])),
+            db.prepare('DELETE FROM recycle_bin WHERE id = ?').bind(x.id)
+          ]);
+          await audit(actor, 'LOTTERY_WINNER_RESTORE', `${w.draw_date} - ${w.retailer_name}`, '');
+          return json({ success: true, kind: 'winner' });
+        }
         if (await db.prepare('SELECT 1 FROM retailers WHERE lookup_key = ?').bind(p.retailer.lookup_key).first())
           return json({ error: 'A retailer with the same name, SR and ID exists now. Delete or rename it first.' }, 409);
         const ins = (table, row) => {
