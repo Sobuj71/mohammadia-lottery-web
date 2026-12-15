@@ -31,19 +31,19 @@ function renderHome() {
 
   // Shortcuts to the other pages
   const quick = [
-    admin && ['entry', '⚡', 'নতুন এন্ট্রি', true],
-    ['ledger', '📒', 'রিটেইলার ও বাকি'],
-    ['lottery', '🎰', 'লটারি'],
-    ['cash', '💵', 'SR ক্যাশ'],
-    admin && ['msgs', '📨', 'আজকের মেসেজ'],
-    ['offer', '🎁', 'অফার'],
-    ['disc', '💸', 'ক্যাশ ডিসকাউন্ট'],
-    admin && ['pl', '📈', 'লাভ-ক্ষতি'],
-    ['incentive', '💰', 'ইনসেনটিভ'],
-    ['summary', '📊', 'সামারি']
+    admin && ['entry', 'entry', 'নতুন এন্ট্রি', true],
+    ['ledger', 'book', 'রিটেইলার ও বাকি'],
+    ['lottery', 'ticket', 'লটারি'],
+    ['cash', 'wallet', 'SR ক্যাশ'],
+    admin && ['msgs', 'message', 'আজকের মেসেজ'],
+    ['offer', 'gift', 'অফার'],
+    ['disc', 'percent', 'ক্যাশ ডিসকাউন্ট'],
+    admin && ['pl', 'trend', 'লাভ-ক্ষতি'],
+    ['incentive', 'coins', 'ইনসেনটিভ'],
+    ['summary', 'chart', 'সামারি']
   ].filter(Boolean);
   const qb = document.getElementById('homeQuick');
-  if (qb) qb.innerHTML = quick.map(([t, ico, label, primary]) => `<button type="button" onclick="switchTab('${t}')" class="${primary ? 'bg-[#1E6FD9] text-white border-[#1E6FD9]' : 'bg-white text-[#0E2A47] border-slate-200 hover:border-[#1E6FD9]'} border rounded-xl px-3 py-3 text-sm font-bold text-left flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg ${primary ? 'bg-white/20' : 'bg-[#EAF1FB]'} flex items-center justify-center text-base shrink-0">${ico}</span>${label}</button>`).join('');
+  if (qb) qb.innerHTML = quick.map(([t, ico, label, primary]) => `<button type="button" onclick="switchTab('${t}')" class="${primary ? 'bg-[#1E6FD9] text-white border-[#1E6FD9]' : 'bg-white text-[#0E2A47] border-slate-200 hover:border-[#1E6FD9]'} border rounded-xl px-3 py-3 text-sm font-semibold text-left flex items-center gap-3"><span class="w-8 h-8 rounded-lg ${primary ? 'bg-white/20' : 'bg-[#EAF1FB] text-[#185CB5]'} flex items-center justify-center text-base shrink-0">${icon(ico)}</span>${label}</button>`).join('');
 
   // This month's target, one signal card per SR
   const box = document.getElementById('homeFpTable');

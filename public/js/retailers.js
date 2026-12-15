@@ -258,11 +258,10 @@ function renderSRLeaderboardAndRecovery() {
     return { sr, tgt, sold, bill, cash, due: bill - cash - disc, lotWins, achPct, colPct };
   }).sort((a, b) => b.achPct - a.achPct);
 
-  const medals = ['🥇', '🥈', '🥉', '4️⃣'];
   document.getElementById('srLeaderboardBox').innerHTML = ranked.map((item, idx) => `
     <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
       <div>
-        <div class="font-extrabold text-[#0E2A47]">${medals[idx] || '•'} ${item.sr} — <span class="text-emerald-700">${item.achPct.toFixed(1)}% Target</span></div>
+        <div class="font-semibold text-[#0E2A47] flex items-center gap-2"><span class="w-6 h-6 rounded-md ${idx === 0 ? 'bg-[#1E6FD9] text-white' : 'bg-slate-100 text-slate-600'} text-xs tnum inline-flex items-center justify-center">${idx + 1}</span>${item.sr} — <span class="text-emerald-700">${item.achPct.toFixed(1)}% Target</span></div>
         <div class="text-[11px] text-slate-600">Sold: <strong>${item.sold}</strong>/${item.tgt} • Collection: <strong>${item.colPct.toFixed(0)}%</strong> • Lottery Wins: <strong>${item.lotWins}</strong></div>
       </div>
       <div class="text-right text-[11px] font-bold text-rose-600">Due: ৳${item.due.toLocaleString()}</div>

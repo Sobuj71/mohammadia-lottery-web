@@ -87,7 +87,7 @@ function renderProfitLoss() {
       <td class="p-2 text-right text-emerald-700 font-bold">${plMoney(x.margin)}</td>
       <td class="p-2">${x.oil ? `${x.oil} ${u} <span class="text-[10px] font-bold ${x.delivered ? 'text-emerald-700' : 'text-amber-700'}">${x.delivered ? '✓ দেওয়া হয়েছে' : 'দেওয়া বাকি'}</span>` : '-'}</td>
       <td class="p-2 text-right text-amber-700">${x.oilCost ? plMoney(x.oilCost) : (x.pendingCost ? `<span class="text-[10px] text-slate-500">ডেলিভারির পর ~${plMoney(x.pendingCost)}</span>` : '-')}</td><td class="p-2 text-right text-fuchsia-700">${x.disc ? plMoney(x.disc) : '-'}</td>${netCell(x.net)}
-      <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">📒</button></td></tr>`).join('')
+      <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="row-btn" title="লেজার">📒</button></td></tr>`).join('')
     || '<tr><td colspan="10" class="p-4 text-center text-slate-400">কোনো দোকান পাওয়া যায়নি</td></tr>';
 }
 

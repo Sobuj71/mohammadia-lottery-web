@@ -148,7 +148,7 @@ function renderAdminLottery() {
         <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
         <td class="p-2 text-center space-x-1 whitespace-nowrap">
           ${admin ? `<button onclick="openCongratsModal(${realIdx})" class="bg-amber-500 text-[#0E2A47] px-2 py-0.5 rounded font-bold">🎉 অভিনন্দন</button>` : ''}
-          ${admin ? `<button onclick="openLotteryEditModal(${realIdx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
+          ${admin ? `<button onclick="openLotteryEditModal(${realIdx})" class="row-btn">Edit</button>` : ''}
           ${admin ? `<button onclick="deleteLotteryWinner(${realIdx})" title="ভুল বিজয়ী ডিলিট" class="bg-rose-50 border border-rose-200 text-rose-700 px-2 py-0.5 rounded font-bold">🗑️</button>` : ''}
           ${canManageLotteryRow(w) ? `<button onclick="openSrDeliveryModal(${realIdx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
         </td>

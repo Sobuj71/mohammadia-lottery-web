@@ -161,7 +161,7 @@ function renderHandovers() {
       <td class="p-2 whitespace-nowrap">${esc(h.date)}</td><td class="p-2 font-bold">${esc(h.sr)}</td>
       <td class="p-2 text-right font-bold text-emerald-700">৳${h.amount.toLocaleString()}</td>
       <td class="p-2">${esc(h.receivedBy)}</td><td class="p-2 text-slate-500">${esc(h.note)}</td>
-      <td class="p-2 text-center space-x-1 whitespace-nowrap">${admin ? `<button onclick="openHandoverModal('${jq(h.id)}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button><button onclick="deleteHandover('${jq(h.id)}')" class="bg-rose-600 text-white px-2 py-0.5 rounded font-bold">Delete</button>` : '-'}</td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">${admin ? `<button onclick="openHandoverModal('${jq(h.id)}')" class="row-btn">Edit</button><button onclick="deleteHandover('${jq(h.id)}')" class="row-btn row-btn-danger">Delete</button>` : '-'}</td>
     </tr>`).join('') +
     (list.length ? `<tr class="bg-slate-100 font-extrabold"><td class="p-2" colspan="2">মোট (${list.length} টি)</td><td class="p-2 text-right text-emerald-700">৳${total.toLocaleString()}</td><td colspan="3"></td></tr>`
                  : '<tr><td colspan="6" class="p-4 text-center text-slate-400">কোনো হ্যান্ডওভার নেই</td></tr>');

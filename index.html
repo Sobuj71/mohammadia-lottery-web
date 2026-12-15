@@ -26,12 +26,23 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
   .tab-active { background: #1E6FD9; color: #FFFFFF; border-color: #1E6FD9; }
   .tab-inactive { background: #FFFFFF; color: #0E2A47; border-color: #CBD5E1; }
   .tab-inactive:hover { background: #F8FAFC; }
+  /* Line icons: one set (Lucide shapes), 1em, drawn in the text colour. ic-t = text follows */
+  .ic { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; flex-shrink: 0; fill: none; stroke: currentColor;
+        stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-t { margin-right: .4em; }
+  .ic + span { margin-left: .4em; }
+  /* Small actions inside table rows: quiet outline buttons, red only on the text of a delete */
+  .row-btn { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #CBD5E1;
+             background: #FFFFFF; color: #0E2A47; font-weight: 500; transition: background-color .15s, border-color .15s; }
+  .row-btn:hover { background: #F1F5F9; }
+  .row-btn-danger { color: #BE123C; border-color: #FECDD3; }
+  .row-btn-danger:hover { background: #FFF1F2; }
   /* Sidebar menu */
   .side-item { display: flex; align-items: center; gap: .65rem; width: 100%; text-align: left; padding: .7rem .85rem; border-radius: .65rem;
-               font-weight: 700; font-size: .9rem; color: #CBD5E1; transition: background .15s, color .15s; }
+               font-weight: 500; font-size: .9rem; color: #CBD5E1; transition: background-color .15s, color .15s; }
   .side-item:hover { background: rgba(255,255,255,.08); color: #FFFFFF; }
   .side-item.active { background: #F26B1D; color: #FFFFFF; box-shadow: inset 4px 0 0 #FFD7BF; }
-  .side-item .ico { width: 1.6rem; text-align: center; font-size: 1.05rem; }
+  .side-item .ico { width: 1.25rem; display: inline-flex; justify-content: center; font-size: 1.1rem; opacity: .85; }
   .side-item.hidden { display: none; }
   @media print {
     body * { visibility: hidden !important; }
@@ -43,6 +54,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <link rel="stylesheet" href="/css/themes.css" />
 </head>
 <body class="min-h-screen pb-14">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-entry" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol><symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M10 16h4"/><path d="M12 14v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol></svg>
 
 <!-- LOGIN GATE -->
 <div id="loginGate" class="hidden fixed inset-0 bg-[#0E2A47] z-50 flex items-center justify-center p-4 overflow-hidden">
@@ -70,13 +82,13 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
         <input type="password" id="gatePin" placeholder="PIN লিখুন" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
       </div>
       <button type="submit" class="w-full bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-3 rounded-xl text-sm shadow">
-        🔐 Login to Dashboard
+        <svg class="ic ic-t" aria-hidden="true"><use href="#i-lock"/></svg>Login to Dashboard
       </button>
     </form>
 
     <form id="newPinForm" onsubmit="handleNewPin(event)" class="hidden space-y-3 pt-3 border-t">
       <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs leading-relaxed">
-        🔒 <strong id="newPinWho"></strong> — আপনার PIN টি শুরুর বা সহজ PIN। নিরাপত্তার জন্য নিজের একটি নতুন PIN সেট করুন, তারপর লগইন হবে।
+        <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><strong id="newPinWho"></strong> — আপনার PIN টি শুরুর বা সহজ PIN। নিরাপত্তার জন্য নিজের একটি নতুন PIN সেট করুন, তারপর লগইন হবে।
         <div class="mt-1 text-amber-800">৪–৮ সংখ্যা। 1111, 1234 বা আগের দেওয়া PIN চলবে না। নতুন PIN কাউকে বলবেন না।</div>
       </div>
       <div>
@@ -89,7 +101,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="cancelNewPin()" class="flex-1 border border-slate-300 text-slate-700 font-bold py-3 rounded-xl text-sm">বাতিল</button>
-        <button type="submit" class="flex-[2] bg-[#12A150] hover:bg-[#0E8A44] text-white font-bold py-3 rounded-xl text-sm shadow">✅ PIN সেভ করে লগইন</button>
+        <button type="submit" class="flex-[2] bg-[#12A150] hover:bg-[#0E8A44] text-white font-bold py-3 rounded-xl text-sm shadow"><svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>PIN সেভ করে লগইন</button>
       </div>
     </form>
   </div>
@@ -108,49 +120,49 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <button type="button" onclick="toggleSideNav(false)" class="lg:hidden text-2xl leading-none text-slate-300 px-1 ml-2 self-start" aria-label="Close menu">&times;</button>
     </div>
     <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-      <button onclick="switchTab('home')" id="tab-home" class="side-item active"><span class="ico">🏠</span>Dashboard</button>
-      <button onclick="switchTab('entry')" id="tab-entry" class="side-item"><span class="ico">⚡</span>Daily Entry</button>
-      <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
-      <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>অফার ও গিফট স্টক</button>
-      <button onclick="switchTab('disc')" id="tab-disc" class="side-item"><span class="ico">💸</span>ক্যাশ ডিসকাউন্ট</button>
-      <button onclick="switchTab('pl')" id="tab-pl" class="side-item hidden"><span class="ico">📈</span>অফারের লাভ-ক্ষতি</button>
-      <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
-      <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico">💵</span>SR Cash Handover</button>
-      <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico">📨</span>আজকের মেসেজ</button>
-      <button onclick="switchTab('incentive')" id="tab-incentive" class="side-item"><span class="ico">💰</span>Incentive &amp; Payout</button>
-      <button onclick="switchTab('summary')" id="tab-summary" class="side-item"><span class="ico">📊</span>Summary &amp; Audit</button>
+      <button onclick="switchTab('home')" id="tab-home" class="side-item active"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span>Dashboard</button>
+      <button onclick="switchTab('entry')" id="tab-entry" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-entry"/></svg></span>Daily Entry</button>
+      <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg></span>ডেইলি রিটেইলার লটারি</button>
+      <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span>অফার ও গিফট স্টক</button>
+      <button onclick="switchTab('disc')" id="tab-disc" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-percent"/></svg></span>ক্যাশ ডিসকাউন্ট</button>
+      <button onclick="switchTab('pl')" id="tab-pl" class="side-item hidden"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg></span>অফারের লাভ-ক্ষতি</button>
+      <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>Retailers, Due &amp; Age</button>
+      <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span>SR Cash Handover</button>
+      <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg></span>আজকের মেসেজ</button>
+      <button onclick="switchTab('incentive')" id="tab-incentive" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg></span>Incentive &amp; Payout</button>
+      <button onclick="switchTab('summary')" id="tab-summary" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>Summary &amp; Audit</button>
     </nav>
   </aside>
 
   <div class="lg:pl-64">
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2.5">
-      <button type="button" onclick="toggleSideNav(true)" class="lg:hidden shrink-0 bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] rounded-xl w-10 h-10 flex items-center justify-center text-xl font-bold" aria-label="মেনু">☰</button>
+      <button type="button" onclick="toggleSideNav(true)" class="lg:hidden shrink-0 bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] rounded-xl w-10 h-10 flex items-center justify-center text-xl font-bold" aria-label="মেনু"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <img src="/logo-mark.png" alt="Mohammadia Digital" class="lg:hidden h-9 w-9 object-contain shrink-0" />
       <div class="min-w-0 flex-1">
         <h1 id="headerTitle" class="font-display text-base sm:text-xl font-bold text-[#0E2A47] leading-tight truncate">মোহাম্মাদীয়া ডিজিটাল</h1>
         <div class="flex items-center gap-2 text-[11px] leading-tight mt-0.5 min-w-0">
-          <span id="deadlineBadge" class="font-bold text-[#C2410C] whitespace-nowrap">⏰ ৩০ Dec বাকি: -- দিন</span>
+          <span id="deadlineBadge" class="font-bold text-[#C2410C] whitespace-nowrap"><svg class="ic ic-t" aria-hidden="true"><use href="#i-clock"/></svg>৩০ Dec বাকি: -- দিন</span>
           <span id="headerSub" class="hidden sm:inline text-slate-500 truncate">বিজয় ধামাকা অফার-২০২৬ • ৩০ ডিসেম্বর ২০২৬ শেষ সময়</span>
         </div>
       </div>
       <span id="syncBadge" class="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded-full font-semibold">● Ready</span>
-      <button onclick="openClosingModal()" class="shrink-0 text-xs bg-[#1E6FD9] hover:bg-[#185CB5] text-white px-3 py-2 rounded-xl font-bold">📋 <span class="hidden sm:inline">Closing</span></button>
-      <button type="button" id="btnSound" onclick="toggleSound()" class="shrink-0 h-9 w-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-base flex items-center justify-center" aria-label="সাউন্ড চালু/বন্ধ">🔊</button>
+      <button onclick="openClosingModal()" class="shrink-0 text-xs bg-[#1E6FD9] hover:bg-[#185CB5] text-white px-3 py-2 rounded-xl font-bold"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="hidden sm:inline">Closing</span></button>
+      <button type="button" id="btnSound" onclick="toggleSound()" class="shrink-0 h-9 w-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-base flex items-center justify-center" aria-label="সাউন্ড চালু/বন্ধ"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button>
       <div class="relative shrink-0">
         <button type="button" id="btnHeaderMenu" onclick="toggleHeaderMenu(event)" class="h-9 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0E2A47] text-xs font-bold flex items-center gap-1.5" aria-haspopup="true" aria-expanded="false">
           <span class="w-6 h-6 rounded-full bg-[#F26B1D] text-white flex items-center justify-center text-[11px] font-extrabold" id="headerAvatar">A</span>
           <span id="currentUserBadge" class="hidden sm:inline">USER</span> ▾
         </button>
         <div id="headerMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 text-sm z-40">
-          <button onclick="openUiPanel()" class="hm-item">🎨 থিম, রং ও সাউন্ড</button>
-          <button onclick="exportCSVReport()" class="hm-item">⬇️ CSV রিপোর্ট ডাউনলোড</button>
-          <button onclick="downloadBackup()" id="btnBackup" class="hm-item hidden">💾 পুরো ব্যাকআপ</button>
-          <button onclick="openCampaignModal()" class="hm-item btn-campaign hidden">⚙️ অফার সেটিং</button>
-          <button onclick="openPinModal()" id="btnManagePins" class="hm-item hidden">🔑 PIN বদলান</button>
-          <button onclick="openRecycleBin()" id="btnRecycle" class="hm-item hidden">🗑️ রিসাইকেল বিন</button>
+          <button onclick="openUiPanel()" class="hm-item"><svg class="ic ic-t" aria-hidden="true"><use href="#i-palette"/></svg>থিম, রং ও সাউন্ড</button>
+          <button onclick="exportCSVReport()" class="hm-item"><svg class="ic ic-t" aria-hidden="true"><use href="#i-download"/></svg>CSV রিপোর্ট ডাউনলোড</button>
+          <button onclick="downloadBackup()" id="btnBackup" class="hm-item hidden"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>পুরো ব্যাকআপ</button>
+          <button onclick="openCampaignModal()" class="hm-item btn-campaign hidden"><svg class="ic ic-t" aria-hidden="true"><use href="#i-settings"/></svg>অফার সেটিং</button>
+          <button onclick="openPinModal()" id="btnManagePins" class="hm-item hidden"><svg class="ic ic-t" aria-hidden="true"><use href="#i-key"/></svg>PIN বদলান</button>
+          <button onclick="openRecycleBin()" id="btnRecycle" class="hm-item hidden"><svg class="ic ic-t" aria-hidden="true"><use href="#i-trash"/></svg>রিসাইকেল বিন</button>
           <div class="border-t my-1"></div>
-          <button onclick="logoutToGate()" class="hm-item text-rose-700">🚪 লগআউট</button>
+          <button onclick="logoutToGate()" class="hm-item text-rose-700"><svg class="ic ic-t" aria-hidden="true"><use href="#i-logout"/></svg>লগআউট</button>
         </div>
       </div>
     </div>
@@ -167,7 +179,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
             <p id="homeDateLine" class="text-xs text-slate-500"></p>
             <h2 class="font-display text-xl sm:text-2xl font-bold text-[#0E2A47] leading-tight">আজকের অবস্থা</h2>
           </div>
-          <button onclick="openClosingModal()" class="text-xs bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] px-3 py-2 rounded-xl font-bold">🖼️ ক্লোজিং ছবি পাঠান</button>
+          <button onclick="openClosingModal()" class="text-xs bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] px-3 py-2 rounded-xl font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-image"/></svg>ক্লোজিং ছবি পাঠান</button>
         </div>
         <div id="homeToday" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
         <div>
@@ -274,8 +286,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
           <label class="block text-xs font-bold text-slate-700 mb-1">এই বিক্রি কোন অফারে? *</label>
           <input type="hidden" id="inpOfferType" value="OIL" />
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnOfferOil" onclick="setOfferType('OIL')" class="rounded-xl border px-3 py-2 text-left text-xs font-bold">🛢️ তেল অফার<div class="text-[10px] font-semibold opacity-80">স্ল্যাব গিফট + লটারি</div></button>
-            <button type="button" id="btnOfferDisc" onclick="setOfferType('DISC')" class="rounded-xl border px-3 py-2 text-left text-xs font-bold">💸 ক্যাশ ডিসকাউন্ট<div class="text-[10px] font-semibold opacity-80">শুধু ছাড় — গিফট / লটারি নেই</div></button>
+            <button type="button" id="btnOfferOil" onclick="setOfferType('OIL')" class="rounded-xl border px-3 py-2 text-left text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-droplet"/></svg>তেল অফার<div class="text-[10px] font-semibold opacity-80">স্ল্যাব গিফট + লটারি</div></button>
+            <button type="button" id="btnOfferDisc" onclick="setOfferType('DISC')" class="rounded-xl border px-3 py-2 text-left text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-percent"/></svg>ক্যাশ ডিসকাউন্ট<div class="text-[10px] font-semibold opacity-80">শুধু ছাড় — গিফট / লটারি নেই</div></button>
           </div>
         </div>
 
@@ -292,12 +304,12 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
         <div>
           <label id="lblCashPaid" class="block text-xs font-bold text-slate-700 mb-1">Cash / bKash Paid (নগদ জমা ৳) *</label>
           <input type="number" id="inpCashPaid" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right text-emerald-700" />
-          <select id="inpPayMethod" title="কীভাবে টাকা দিল" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700"><option value="Cash">💵 Cash</option><option value="bKash">📱 bKash</option><option value="Nagad">📱 Nagad</option><option value="Bank">🏦 Bank</option></select>
+          <select id="inpPayMethod" title="কীভাবে টাকা দিল" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700"><option value="Cash">Cash</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Bank">Bank</option></select>
           <button type="button" id="btnFillDue" onclick="fillFullDue()" class="hidden mt-1 w-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold"></button>
         </div>
 
         <div id="wrapDiscount" class="hidden">
-          <label class="block text-xs font-bold text-fuchsia-800 mb-1">💸 ক্যাশ ডিসকাউন্ট (ছাড় ৳)</label>
+          <label class="block text-xs font-bold text-fuchsia-800 mb-1"><svg class="ic ic-t" aria-hidden="true"><use href="#i-percent"/></svg>ক্যাশ ডিসকাউন্ট (ছাড় ৳)</label>
           <input type="number" id="inpDiscount" min="0" step="any" value="0" oninput="updateLiveCalc()" class="w-full border border-fuchsia-300 bg-fuchsia-50/60 rounded-lg px-3 py-2 text-sm font-bold text-right text-fuchsia-800" />
           <div class="text-[10px] text-slate-500 mt-1">দোকানকে যত টাকা ছাড় দিলেন। বাকি থেকে কমবে, কিন্তু ক্যাশ জমায় যোগ হবে না।</div>
         </div>
@@ -305,7 +317,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-bold text-slate-700">Invoice / Memo No</label>
-            <span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">AUTO</span>
+            <span class="text-[11px] text-slate-500">নিজে থেকে</span>
           </div>
           <input type="text" id="inpInvoice" oninput="checkEntryWarnings()" readonly class="w-full border border-blue-300 bg-blue-50/70 rounded-lg px-3 py-2 text-sm font-extrabold text-blue-900" />
           <label class="inline-flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 cursor-pointer">
@@ -325,13 +337,13 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 
         <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
           <button type="submit" onclick="window._printAfterSave=false" class="bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
-            ✅ Save Entry (সেভ করুন)
+            <svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>Save Entry (সেভ করুন)
           </button>
-          <button type="submit" onclick="window._printAfterSave=true" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
-            🖨️ Save &amp; Print Memo
+          <button type="submit" onclick="window._printAfterSave=true" class="bg-white border border-slate-300 hover:border-[#1E6FD9] text-[#0E2A47] font-bold px-5 py-2.5 rounded-lg text-sm">
+            <svg class="ic ic-t" aria-hidden="true"><use href="#i-printer"/></svg>Save &amp; Print Memo
           </button>
           <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 cursor-pointer">
-            <input type="checkbox" id="chkAutoWA" onchange="localStorage.setItem('md_auto_wa', this.checked ? '1' : '0')" /> 📲 সেভের পর দোকানে WhatsApp মেমো
+            <input type="checkbox" id="chkAutoWA" onchange="localStorage.setItem('md_auto_wa', this.checked ? '1' : '0')" /> <svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>সেভের পর দোকানে WhatsApp মেমো
           </label>
         </div>
       </form>
@@ -369,7 +381,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
             <tbody id="recentEntryBody"></tbody>
           </table>
         </div>
-        <div class="text-center pt-2"><button type="button" id="recentMoreBtn" onclick="showMoreRecent()" class="hidden px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300">আরো দেখুন ⬇</button></div>
+        <div class="text-center pt-2"><button type="button" id="recentMoreBtn" onclick="showMoreRecent()" class="hidden px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300">আরো দেখুন</button></div>
       </div>
     </section>
 
@@ -377,19 +389,19 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <section id="view-lottery" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold leading-tight text-[#0E2A47]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
+          <h2 class="text-lg sm:text-xl font-bold leading-tight text-[#0E2A47]">ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
           <p class="text-xs text-slate-500">রেগুলার: চালু অফারের মধ্যে নির্দিষ্ট পিস কেনা দোকান (অফারে ১ বার) • রাত ১১:৩০-এ Admin না করলে ১১:৩১–১১:৫৯ অটো ড্র • মেগা ড্র: স্ল্যাব পূর্ণ ও Due = ৳0</p>
           <div id="lotteryStatusNote" class="mt-2"></div>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="openDec31GiftUploadModal()" id="btnSetDec31Gifts" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
-            🖼️ 31 Dec গিফট ছবি
+            <svg class="ic ic-t" aria-hidden="true"><use href="#i-image"/></svg>31 Dec গিফট ছবি
           </button>
           <button type="button" onclick="openRetailerLotteryPage()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
-            🌐 Open Retailer Page
+            <svg class="ic ic-t" aria-hidden="true"><use href="#i-globe"/></svg>Open Retailer Page
           </button>
           <button type="button" onclick="copyRetailerLotteryLink()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
-            🔗 Copy Retailer Link
+            <svg class="ic ic-t" aria-hidden="true"><use href="#i-link"/></svg>Copy Retailer Link
           </button>
         </div>
       </div>
@@ -398,7 +410,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <div id="lotteryPowerCard" class="hidden rounded-xl border-2 p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-sm font-extrabold text-[#0E2A47]">🎰 দৈনিক লটারি</div>
+            <div class="text-sm font-extrabold text-[#0E2A47]"><svg class="ic ic-t" aria-hidden="true"><use href="#i-ticket"/></svg>দৈনিক লটারি</div>
             <div id="lotPowerText" class="text-xs mt-0.5"></div>
           </div>
           <button type="button" id="btnLotPower" onclick="toggleDailyLottery()" class="px-4 py-2 rounded-xl text-sm font-bold shadow text-white"></button>
@@ -415,14 +427,14 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5">
-          <div class="text-xs"><span class="font-bold text-[#0E2A47]">🤖 রাত ১১:৩১-এ অটো ড্র</span> <span id="lotAutoText" class="text-slate-500"></span></div>
+          <div class="text-xs"><span class="font-bold text-[#0E2A47]"><svg class="ic ic-t" aria-hidden="true"><use href="#i-bot"/></svg>রাত ১১:৩১-এ অটো ড্র</span> <span id="lotAutoText" class="text-slate-500"></span></div>
           <button type="button" id="btnLotAuto" onclick="toggleAutoDraw()" class="px-3 py-1.5 rounded-lg text-xs font-bold border-2"></button>
         </div>
       </div>
 
       <div id="adminLotteryControls" class="hidden bg-amber-50/70 border border-amber-300 rounded-xl p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs font-extrabold text-amber-950">👑 Admin Gift Pool, Auto Day Schedule &amp; 31 Dec 4-Tier Draw</div>
+          <div class="text-xs font-extrabold text-amber-950"><svg class="ic ic-t" aria-hidden="true"><use href="#i-crown"/></svg>Admin Gift Pool, Auto Day Schedule &amp; 31 Dec 4-Tier Draw</div>
           <div id="lotEligibleSummary" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">Eligible (≥5 Pcs): 0 দোকান</div>
         </div>
 
@@ -470,17 +482,17 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
           </div>
           <div class="flex items-end">
             <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg shadow">
-              🎲 Auto Draw (1)
+              <svg class="ic ic-t" aria-hidden="true"><use href="#i-shuffle"/></svg>Auto Draw (1)
             </button>
           </div>
           <div class="flex items-end">
             <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">
-              ✍️ Manual Pick
+              <svg class="ic ic-t" aria-hidden="true"><use href="#i-pen"/></svg>Manual Pick
             </button>
           </div>
           <div class="flex items-end">
             <button type="button" onclick="drawDec31ExclusiveFourWinners()" id="btnMegaDraw" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">
-              👑 31 Dec 4-Tier (Due=0)
+              <svg class="ic ic-t" aria-hidden="true"><use href="#i-crown"/></svg>31 Dec 4-Tier (Due=0)
             </button>
           </div>
         </div>
@@ -509,11 +521,11 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <div id="offerStatusNote" class="hidden rounded-xl bg-amber-50 border border-amber-300 text-amber-950 px-3 py-2.5 text-xs font-bold"></div>
       <div class="bg-[#0E2A47] text-white rounded-2xl p-4 border-l-4 border-[#F26B1D]">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="offerTitle" class="text-lg sm:text-xl font-bold leading-tight text-amber-300">🎁 অফার</h2>
+          <h2 id="offerTitle" class="text-lg sm:text-xl font-bold leading-tight text-amber-300">অফার</h2>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="openCampaignModal()" class="btn-campaign hidden bg-white text-[#0E2A47] text-xs font-bold px-3 py-1.5 rounded-lg">⚙️ অফার সেটিং</button>
-            <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#0E2A47] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg">🖼️ গিফট ছবি সেট করুন</button>
-            <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg">🛢️ তেল স্টক সেট করুন</button>
+            <button type="button" onclick="openCampaignModal()" class="btn-campaign hidden bg-white text-[#0E2A47] text-xs font-bold px-3 py-1.5 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-settings"/></svg>অফার সেটিং</button>
+            <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#0E2A47] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-image"/></svg>গিফট ছবি সেট করুন</button>
+            <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-droplet"/></svg>তেল স্টক সেট করুন</button>
           </div>
         </div>
         <div id="offerSlabGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs"></div>
@@ -545,10 +557,10 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 
       <div class="flex flex-wrap gap-2 items-center">
         <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1E6FD9] text-white">সব দোকান</button>
-        <button onclick="setOfferFilter('GIFT_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">🎁 Gift Pending (Ready)</button>
-        <button onclick="setOfferFilter('DUE_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900">⚠️ Due Pending (৩০ Dec Priority)</button>
-        <button onclick="setOfferFilter('DELIVERED')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-900">✅ Delivered</button>
-        <button onclick="setOfferFilter('NEAR_SLAB')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">🔥 Near Slab (≤5 Pcs বাকি)</button>
+        <button onclick="setOfferFilter('GIFT_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-gift"/></svg>Gift Pending (Ready)</button>
+        <button onclick="setOfferFilter('DUE_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-alert"/></svg>Due Pending (৩০ Dec Priority)</button>
+        <button onclick="setOfferFilter('DELIVERED')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>Delivered</button>
+        <button onclick="setOfferFilter('NEAR_SLAB')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-flame"/></svg>Near Slab (≤5 Pcs বাকি)</button>
       </div>
 
       <div class="overflow-x-auto">
@@ -574,7 +586,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <section id="view-disc" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">💸 ক্যাশ ডিসকাউন্ট অফার</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">ক্যাশ ডিসকাউন্ট অফার</h2>
           <p class="text-xs text-slate-500">যে বিক্রিগুলো "ক্যাশ ডিসকাউন্ট" হিসেবে এন্ট্রি হয়েছে আর কোন দোকান কত টাকা ছাড় পেয়েছে। এই পিসগুলো SR-এর টার্গেটে যোগ হয়, কিন্তু তেল অফারের স্ল্যাব গিফট আর লটারিতে ধরা হয় না।</p>
         </div>
         <button onclick="startDiscountEntry()" id="btnDiscEntry" class="hidden bg-fuchsia-700 hover:bg-fuchsia-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ ডিসকাউন্ট সেল এন্ট্রি</button>
@@ -612,12 +624,12 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <section id="view-pl" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📈 অফারের লাভ-ক্ষতি</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">অফারের লাভ-ক্ষতি</h2>
           <p id="plPeriod" class="text-xs text-slate-500"></p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="openPlSettings()" class="bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold">⚙️ মার্জিন ও তেলের দাম</button>
-          <button onclick="exportPlCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">⬇️ Excel (CSV)</button>
+          <button onclick="openPlSettings()" class="bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-settings"/></svg>মার্জিন ও তেলের দাম</button>
+          <button onclick="exportPlCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-download"/></svg>Excel (CSV)</button>
         </div>
       </div>
       <div id="plWarn" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-3.5 py-2.5 text-xs font-bold"></div>
@@ -661,15 +673,15 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <section id="view-ledger" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
-          <p class="text-xs text-slate-500">দোকানের নাম বা 📒 চাপলে পুরো লেজার খুলবে। ছবিতে চাপলে বড় করে দেখাবে।</p>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
+          <p class="text-xs text-slate-500">দোকানের নাম বা <svg class="ic ic-t" aria-hidden="true"><use href="#i-book"/></svg>চাপলে পুরো লেজার খুলবে। ছবিতে চাপলে বড় করে দেখাবে।</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="openRetailerModal(null)" id="btnAddRetailer" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ Add Retailer</button>
-          <button onclick="printLedgerList()" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ প্রিন্ট</button>
-          <button onclick="exportLedgerCSV()" class="bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">⬇️ Excel</button>
-          <button onclick="shareDueListText()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">📲 বাকির তালিকা</button>
-          <button onclick="shareDueListImage()" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖼️ বাকির ছবি</button>
+          <button onclick="openRetailerModal(null)" id="btnAddRetailer" class="hidden bg-[#1E6FD9] hover:bg-[#185CB5] text-white px-3 py-1.5 rounded-lg text-xs font-bold">+ Add Retailer</button>
+          <button onclick="printLedgerList()" class="bg-white border border-slate-300 hover:border-[#1E6FD9] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-printer"/></svg>প্রিন্ট</button>
+          <button onclick="exportLedgerCSV()" class="bg-white border border-slate-300 hover:border-[#1E6FD9] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-download"/></svg>Excel</button>
+          <button onclick="shareDueListText()" class="bg-white border border-slate-300 hover:border-[#1E6FD9] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>বাকির তালিকা</button>
+          <button onclick="shareDueListImage()" class="bg-white border border-slate-300 hover:border-[#1E6FD9] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-image"/></svg>বাকির ছবি</button>
         </div>
       </div>
 
@@ -722,14 +734,14 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <!-- Phones: one card per shop -->
       <div id="ledgerCardList" class="md:hidden space-y-2"></div>
-      <div class="text-center"><button type="button" id="ledgerMoreBtn" onclick="ledgerLimit += 60; renderLedger()" class="hidden px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300">আরো দেখুন ⬇</button></div>
+      <div class="text-center"><button type="button" id="ledgerMoreBtn" onclick="ledgerLimit += 60; renderLedger()" class="hidden px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300">আরো দেখুন</button></div>
     </section>
 
     <!-- SR CASH HANDOVER: what each SR collected in cash, what they handed to the office, what is still in hand -->
     <section id="view-cash" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">💵 SR ক্যাশ হ্যান্ডওভার</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">SR ক্যাশ হ্যান্ডওভার</h2>
           <p class="text-xs text-slate-500">SR নিজে এন্ট্রি দিলে দোকান থেকে তোলা নগদ (Cash) টাকা SR-এর হাতে আছে ধরা হয়, অফিসে জমা দিলে "Receive Cash" দিয়ে লিখুন। অ্যাডমিন নিজে এন্ট্রি দিলে টাকা সরাসরি অফিসে এসেছে ধরা হয়, তাই SR-এর হাতে দেখায় না। bKash / Nagad / Bank-এর টাকাও SR-এর হাতে থাকে না।</p>
         </div>
         <button onclick="openHandoverModal()" id="btnAddHandover" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ ক্যাশ গ্রহণ</button>
@@ -758,8 +770,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <section id="view-msgs" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📨 আজকের মেসেজ</h2>
-          <p class="text-xs text-slate-500">প্রতিটা বাটনে চাপ দিলে বার্তাসহ WhatsApp খুলবে, শুধু Send চাপুন। পাঠানো হলে ✅ চিহ্ন বসবে (এই ফোন / কম্পিউটারে মনে থাকে)।</p>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">আজকের মেসেজ</h2>
+          <p class="text-xs text-slate-500">প্রতিটা বাটনে চাপ দিলে বার্তাসহ WhatsApp খুলবে, শুধু Send চাপুন। পাঠানো হলে <svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>চিহ্ন বসবে (এই ফোন / কম্পিউটারে মনে থাকে)।</p>
         </div>
         <label class="text-xs font-bold text-slate-700">বাকির রিমাইন্ডার:
           <select id="msgDueDays" onchange="renderMessages()" class="ml-1 border border-slate-300 rounded-lg px-2 py-1">
@@ -774,21 +786,21 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <section id="view-incentive" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 id="incTitle" class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">💰 ইনসেনটিভ ও পেমেন্ট লেজার</h2>
+          <h2 id="incTitle" class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">ইনসেনটিভ ও পেমেন্ট লেজার</h2>
           <p class="text-xs text-slate-500">অর্জিত ইনসেনটিভ, পরিশোধিত টাকা (Paid) ও নিট পাওনা (Net Payable) হিসাব</p>
         </div>
         <button onclick="handleMonthArchive()" id="btnArchiveMonth" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
-          📦 Month-End Archive &amp; Reset
+          <svg class="ic ic-t" aria-hidden="true"><use href="#i-package"/></svg>Month-End Archive &amp; Reset
         </button>
       </div>
 
       <div id="managerIncentiveSection" class="hidden space-y-2">
-        <h3 class="text-sm font-bold text-slate-800">👑 ম্যানেজমেন্ট ইনসেনটিভ (টোটাল কোম্পানি সেলসের ওপর প্রতি পিসে ৳০.৩০ পয়সা)</h3>
+        <h3 class="text-sm font-bold text-slate-800">ম্যানেজমেন্ট ইনসেনটিভ (টোটাল কোম্পানি সেলসের ওপর প্রতি পিসে ৳০.৩০ পয়সা)</h3>
         <div id="managerIncentiveCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
       <div id="srIncentiveSection" class="space-y-2">
-        <h3 class="text-sm font-bold text-slate-800">🚴 SR-Wise ইনসেনটিভ (প্রতি পিস বিক্রয়ে ৳২.০০ টাকা)</h3>
+        <h3 class="text-sm font-bold text-slate-800">SR-Wise ইনসেনটিভ (প্রতি পিস বিক্রয়ে ৳২.০০ টাকা)</h3>
         <p class="text-[11px] text-slate-500">ক্যাশ ডিসকাউন্ট (ছাড়) অফারে বিক্রি করা পিসে কোনো ইনসেনটিভ নেই — শুধু তেল অফারের পিস গোনা হয়। টার্গেটে অবশ্য সব পিসই গোনা হয়।</p>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
@@ -829,26 +841,26 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <!-- TAB 7: SR SUMMARY, LEADERBOARD, DUE RECOVERY & AUDIT LOG -->
     <section id="view-summary" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-        <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📊 পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
+        <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
         <button onclick="openClosingModal()" class="bg-[#1E6FD9] hover:bg-[#185CB5] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
-          📋 Daily Closing Copy / WhatsApp
+          <svg class="ic ic-t" aria-hidden="true"><use href="#i-clipboard"/></svg>Daily Closing Copy / WhatsApp
         </button>
       </div>
       <div id="srSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-2.5">
-          <h3 class="text-sm font-extrabold text-[#0E2A47]">🏅 SR পারফরম্যান্স লিডারবোর্ড (Target % &amp; Collection)</h3>
+          <h3 class="text-sm font-extrabold text-[#0E2A47]">SR পারফরম্যান্স লিডারবোর্ড (Target % &amp; Collection)</h3>
           <div id="srLeaderboardBox" class="space-y-2 text-xs"></div>
         </div>
         <div class="border border-rose-200 rounded-xl p-4 bg-rose-50/50 space-y-2.5">
-          <h3 class="text-sm font-extrabold text-rose-900">⚠️ স্ল্যাব পূর্ণ কিন্তু বকেয়া আছে (৩০ Dec Due Recovery)</h3>
+          <h3 class="text-sm font-extrabold text-rose-900">স্ল্যাব পূর্ণ কিন্তু বকেয়া আছে (৩০ Dec Due Recovery)</h3>
           <div id="dueRecoveryListBox" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
         </div>
       </div>
 
       <div id="auditSection" class="hidden pt-4 border-t space-y-2">
-        <h3 class="text-sm font-bold text-slate-800">🕵️ Admin Audit Log</h3>
+        <h3 class="text-sm font-bold text-slate-800">Admin Audit Log</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
             <thead>
@@ -873,13 +885,13 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <!-- LIVE LOTTERY SPINNER MODAL -->
 <div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
   <div class="bg-[#0E2A47] text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-[#F26B1D] shadow-2xl">
-    <div class="inline-block bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
+    <div class="inline-block bg-amber-400 text-[#0E2A47] font-extrabold text-[11px] px-3 py-1 rounded-full"><svg class="ic ic-t" aria-hidden="true"><use href="#i-ticket"/></svg>LIVE LOTTERY DRAW</div>
     <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
     <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
       <div id="spinnerShopName" class="text-2xl font-extrabold text-white tracking-wide">---</div>
       <div id="spinnerShopMeta" class="text-xs text-emerald-200 font-semibold">---</div>
     </div>
-    <div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">🎁 ---</div>
+    <div id="spinnerGiftText" class="text-xs text-amber-100 font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-gift"/></svg>---</div>
   </div>
 </div>
 
@@ -887,8 +899,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="srDeliveryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
-      <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
+      <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <form onsubmit="handleConfirmGiftDelivery(event)" class="space-y-3 text-xs">
       <input type="hidden" id="delivLotIdx" />
@@ -901,7 +913,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold">✅ Mark Delivered</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>Mark Delivered</button>
       </div>
     </form>
   </div>
@@ -911,8 +923,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="dec31GiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ লটারি গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
-      <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">৩১ ডিসেম্বর এক্সক্লুসিভ লটারি গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
+      <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <p class="text-[11px] text-rose-700 font-bold">এই গিফট ও ছবিগুলো রিটেইলার লটারি ড্যাশবোর্ডের একদম উপরে শো করবে (শর্ত: Due = ৳0)।</p>
     <form onsubmit="handleSaveDec31Gifts(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
@@ -946,7 +958,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>Save &amp; Publish</button>
       </div>
     </form>
   </div>
@@ -956,8 +968,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="lotteryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">🎰 লটারি বিজয়ী ও ছবি সেট/এডিট করুন</h3>
-      <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">লটারি বিজয়ী ও ছবি সেট/এডিট করুন</h3>
+      <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <form onsubmit="handleSaveLotteryEdit(event)" class="space-y-2.5 text-xs max-h-[80vh] overflow-y-auto pr-1">
       <input type="hidden" id="editLotIdx" />
@@ -1001,7 +1013,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Winner</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>Save Winner</button>
       </div>
     </form>
   </div>
@@ -1011,8 +1023,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="offerPhotoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">🖼️ বিজয় ধামাকা অফার — স্ল্যাব গিফট ছবি আপলোড</h3>
-      <button onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">বিজয় ধামাকা অফার — স্ল্যাব গিফট ছবি আপলোড</h3>
+      <button onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <form onsubmit="saveOfferSlabPhotos(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
@@ -1041,7 +1053,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Gift Photos</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>Save Gift Photos</button>
       </div>
     </form>
   </div>
@@ -1052,7 +1064,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
       <h3 id="retailerModalTitle" class="font-bold text-base text-[#0E2A47]">রিটেইলার ও টার্গেট এডিট</h3>
-      <button onclick="closeRetailerModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      <button onclick="closeRetailerModal()" class="text-slate-400 hover:text-slate-700 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <form onsubmit="handleSaveRetailer(event)" class="space-y-2.5 text-xs max-h-[80vh] overflow-y-auto pr-1">
       <input type="hidden" id="retRowIndex" />
@@ -1099,16 +1111,16 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeRetailerModal()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold">💾 Save Retailer</button>
+        <button type="submit" class="px-4 py-2 bg-[#1E6FD9] text-white rounded-lg font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>Save Retailer</button>
       </div>
       <div id="retAdminActions" class="hidden border-t pt-3 space-y-2">
-        <div class="font-bold text-[#0E2A47]">🔁 অন্য SR-এ ট্রান্সফার</div>
+        <div class="font-bold text-[#0E2A47]"><svg class="ic ic-t" aria-hidden="true"><use href="#i-repeat"/></svg>অন্য SR-এ ট্রান্সফার</div>
         <div class="flex gap-2">
           <select id="retTransferTo" class="flex-1 border rounded-lg px-2.5 py-2 font-bold"></select>
           <button type="button" onclick="transferRetailer()" class="bg-[#F26B1D] hover:bg-[#D95A10] text-white px-4 py-2 rounded-lg font-bold">ট্রান্সফার</button>
         </div>
         <div class="text-[11px] text-slate-500">দোকানের আগের সব বিক্রি, জমা, বাকি, অফার গিফট ও লটারি নতুন SR-এর হিসাবে চলে যাবে।</div>
-        <button type="button" onclick="deleteRetailer()" class="w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg">🗑️ রিটেইলার ডিলিট (রিসাইকেল বিনে যাবে)</button>
+        <button type="button" onclick="deleteRetailer()" class="w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-trash"/></svg>রিটেইলার ডিলিট (রিসাইকেল বিনে যাবে)</button>
       </div>
     </form>
   </div>
@@ -1118,8 +1130,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="closingModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">📋 ডেইলি ক্লোজিং সামারি</h3>
-      <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">ডেইলি ক্লোজিং সামারি</h3>
+      <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border">
       <label class="font-bold text-slate-700 flex items-center gap-2">
@@ -1132,19 +1144,19 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     </div>
     <textarea id="closingTextArea" rows="11" readonly class="w-full border border-slate-300 rounded-xl p-3 text-xs font-mono bg-slate-50 text-slate-800"></textarea>
     <div class="flex flex-wrap gap-2">
-      <button onclick="copyClosingText()" class="flex-1 bg-[#1E6FD9] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
-      <button onclick="shareClosingWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
+      <button onclick="copyClosingText()" class="flex-1 bg-[#1E6FD9] text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-clipboard"/></svg>Copy Summary</button>
+      <button onclick="shareClosingWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>WhatsApp Share</button>
       <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
     </div>
     <div class="border-t pt-3 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h4 class="text-xs font-extrabold text-[#0E2A47]">🖼️ টার্গেট বনাম অর্জন — ছবি (WhatsApp গ্রুপের জন্য)</h4>
-        <button id="btnFpTargets" onclick="editFpTargets((document.getElementById('closingDate').value || todayBD()).slice(0, 7))" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">🎯 মাসের টার্গেট সেট</button>
+        <h4 class="text-xs font-extrabold text-[#0E2A47]"><svg class="ic ic-t" aria-hidden="true"><use href="#i-image"/></svg>টার্গেট বনাম অর্জন — ছবি (WhatsApp গ্রুপের জন্য)</h4>
+        <button id="btnFpTargets" onclick="editFpTargets((document.getElementById('closingDate').value || todayBD()).slice(0, 7))" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300"><svg class="ic ic-t" aria-hidden="true"><use href="#i-target"/></svg>মাসের টার্গেট সেট</button>
       </div>
       <img id="closingImgPreview" alt="Closing image" class="w-full rounded-lg border border-slate-300 bg-slate-100" />
       <div class="flex flex-wrap gap-2">
-        <button onclick="shareClosingImage()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 ছবি WhatsApp গ্রুপে পাঠান</button>
-        <button onclick="downloadClosingImage()" class="px-3 py-2 bg-slate-700 text-white rounded-lg text-xs font-bold">⬇️ ছবি ডাউনলোড</button>
+        <button onclick="shareClosingImage()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>ছবি WhatsApp গ্রুপে পাঠান</button>
+        <button onclick="downloadClosingImage()" class="px-3 py-2 bg-slate-700 text-white rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-download"/></svg>ছবি ডাউনলোড</button>
       </div>
     </div>
   </div>
@@ -1154,7 +1166,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="plSettingsModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
   <form onsubmit="savePlSettings(event)" class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 text-xs">
     <div class="flex items-center justify-between border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">⚙️ মার্জিন ও তেলের দাম</h3>
+      <h3 class="font-bold text-base text-[#0E2A47]">মার্জিন ও তেলের দাম</h3>
       <button type="button" onclick="document.getElementById('plSettingsModal').classList.add('hidden')" class="text-slate-400 text-xl font-bold">&times;</button>
     </div>
     <label class="block font-bold text-slate-700">মার্জিন (মোট বিক্রির উপর %)
@@ -1171,8 +1183,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="fpTargetModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
   <form onsubmit="saveFpTargetForm(event)" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">🎯 SR মাসিক টার্গেট</h3>
-      <button type="button" onclick="document.getElementById('fpTargetModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">SR মাসিক টার্গেট</h3>
+      <button type="button" onclick="document.getElementById('fpTargetModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div>
       <label class="block font-bold mb-1">কোন মাসের টার্গেট</label>
@@ -1183,7 +1195,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     <div class="flex items-center justify-between bg-[#EAF1FB] rounded-lg px-3 py-2 font-bold text-[#0E2A47]"><span>মোট টার্গেট</span><span id="fpTotal" class="tnum">0 পিস</span></div>
     <div class="flex gap-2 pt-1">
       <button type="button" onclick="document.getElementById('fpTargetModal').classList.add('hidden')" class="flex-1 bg-slate-200 font-bold py-2 rounded-lg">বাতিল</button>
-      <button type="submit" class="flex-[2] bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg">💾 টার্গেট সেভ</button>
+      <button type="submit" class="flex-[2] bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>টার্গেট সেভ</button>
     </div>
     <div id="fpSavedList" class="border-t pt-2 text-[11px] text-slate-600 space-y-1"></div>
   </form>
@@ -1192,20 +1204,20 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="recycleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">🗑️ রিসাইকেল বিন</h3>
-      <button onclick="document.getElementById('recycleModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">রিসাইকেল বিন</h3>
+      <button onclick="document.getElementById('recycleModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <div class="text-[11px] text-slate-500 leading-relaxed">ডিলিট করা রিটেইলার (তাদের সব এন্ট্রিসহ) আর লটারি বিজয়ী এখানে জমা থাকে। <b>↩️ ফেরত আনুন</b> চাপলে দোকান ও সব হিসাব আগের মতো ফিরে আসবে। <b>❌ স্থায়ী ডিলিট</b> করলে আর কখনো ফেরত আনা যাবে না।</div>
+    <div class="text-[11px] text-slate-500 leading-relaxed">ডিলিট করা রিটেইলার (তাদের সব এন্ট্রিসহ) আর লটারি বিজয়ী এখানে জমা থাকে। <b>↩️ ফেরত আনুন</b> চাপলে দোকান ও সব হিসাব আগের মতো ফিরে আসবে। <b><svg class="ic ic-t" aria-hidden="true"><use href="#i-x"/></svg>স্থায়ী ডিলিট</b> করলে আর কখনো ফেরত আনা যাবে না।</div>
     <div id="recycleList" class="space-y-2 max-h-[60vh] overflow-y-auto text-xs"></div>
-    <button id="btnEmptyBin" onclick="purgeRecycle(null)" class="hidden w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg text-xs">❌ বিন খালি করুন (সব স্থায়ী ডিলিট)</button>
+    <button id="btnEmptyBin" onclick="purgeRecycle(null)" class="hidden w-full border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-x"/></svg>বিন খালি করুন (সব স্থায়ী ডিলিট)</button>
   </div>
 </div>
 
 <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#0E2A47]">🔑 Admin ও SR লগইন ID / PIN ম্যানেজার</h3>
-      <button onclick="document.getElementById('pinModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#0E2A47]">Admin ও SR লগইন ID / PIN ম্যানেজার</h3>
+      <button onclick="document.getElementById('pinModal').classList.add('hidden')" class="text-slate-400 font-bold"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div id="pinListContainer" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
   </div>
@@ -1216,7 +1228,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
   <div class="bg-white rounded-xl shadow-xl w-full max-w-5xl max-h-[94vh] flex flex-col">
     <div class="flex justify-between items-start gap-2 border-b p-4">
       <div>
-        <h3 id="ledgerModalTitle" class="text-base font-bold text-[#0E2A47]">📒 রিটেইলার লেজার</h3>
+        <h3 id="ledgerModalTitle" class="text-base font-bold text-[#0E2A47]">রিটেইলার লেজার</h3>
         <div id="ledgerModalSub" class="text-xs text-slate-500"></div>
       </div>
       <button type="button" onclick="closeLedgerModal()" class="text-slate-500 text-2xl font-bold leading-none">&times;</button>
@@ -1236,8 +1248,8 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     </div>
     <div class="flex flex-wrap justify-end gap-2 border-t p-3">
       <button type="button" id="ledgerAddBtn" onclick="ledgerAddEntry()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-[#0E2A47]">+ নতুন এন্ট্রি</button>
-      <button type="button" onclick="printLedger()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1E6FD9] text-white">🖨️ Print / PDF</button>
-      <button type="button" onclick="shareLedgerWA()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">📲 WA স্টেটমেন্ট</button>
+      <button type="button" onclick="printLedger()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1E6FD9] text-white"><svg class="ic ic-t" aria-hidden="true"><use href="#i-printer"/></svg>Print / PDF</button>
+      <button type="button" onclick="shareLedgerWA()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white"><svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>WA স্টেটমেন্ট</button>
       <button type="button" onclick="closeLedgerModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200">Close</button>
     </div>
   </div>
@@ -1247,7 +1259,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="handoverModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="saveHandover(event)" class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-3">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 id="handoverModalTitle" class="text-base font-bold text-[#0E2A47]">💵 SR থেকে ক্যাশ গ্রহণ</h3>
+      <h3 id="handoverModalTitle" class="text-base font-bold text-[#0E2A47]">SR থেকে ক্যাশ গ্রহণ</h3>
       <button type="button" onclick="closeHandoverModal()" class="text-slate-500 text-xl font-bold">&times;</button>
     </div>
     <input type="hidden" id="hoId" />
@@ -1260,7 +1272,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
     </div>
     <div class="flex justify-end gap-2 pt-2">
       <button type="button" onclick="closeHandoverModal()" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">Cancel</button>
-      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-700 text-white">✅ Save</button>
+      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-700 text-white"><svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>Save</button>
     </div>
   </form>
 </div>
@@ -1269,7 +1281,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="congratsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="text-base font-bold text-[#0E2A47]">🎉 বিজয়ীকে অভিনন্দন বার্তা</h3>
+      <h3 class="text-base font-bold text-[#0E2A47]">বিজয়ীকে অভিনন্দন বার্তা</h3>
       <button type="button" onclick="closeCongratsModal()" class="text-slate-500 text-xl font-bold">&times;</button>
     </div>
     <div id="congratsWho" class="text-xs text-slate-600"></div>
@@ -1280,9 +1292,9 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <textarea id="congratsText" rows="10" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm leading-relaxed"></textarea>
     </label>
     <div class="grid grid-cols-3 gap-2">
-      <button type="button" onclick="sendCongrats('wa')" class="bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp</button>
-      <button type="button" onclick="sendCongrats('sms')" class="bg-blue-700 text-white font-bold py-2 rounded-lg text-xs">✉️ SMS</button>
-      <button type="button" onclick="sendCongrats('copy')" class="bg-slate-200 font-bold py-2 rounded-lg text-xs">📋 কপি</button>
+      <button type="button" onclick="sendCongrats('wa')" class="bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>WhatsApp</button>
+      <button type="button" onclick="sendCongrats('sms')" class="bg-blue-700 text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-mail"/></svg>SMS</button>
+      <button type="button" onclick="sendCongrats('copy')" class="bg-slate-200 font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-clipboard"/></svg>কপি</button>
     </div>
     <p class="text-[11px] text-slate-400">WhatsApp বা SMS অ্যাপ বার্তাসহ খুলবে, সেখান থেকে Send চাপুন।</p>
   </div>
@@ -1293,7 +1305,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
   <form onsubmit="saveCampaign(event)" class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
     <div class="flex justify-between items-center border-b pb-2">
       <div>
-        <h3 class="font-display text-lg font-bold text-[#0E2A47]">⚙️ অফার সেটিং</h3>
+        <h3 class="font-display text-lg font-bold text-[#0E2A47]">অফার সেটিং</h3>
         <p id="campModalStatus" class="text-[11px] text-slate-500"></p>
       </div>
       <button type="button" onclick="closeCampaignModal()" class="text-slate-400 text-xl font-bold">&times;</button>
@@ -1308,7 +1320,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <label class="block font-bold text-slate-700">শেষ (এই দিন পর্যন্ত কেনা ও বকেয়া পরিশোধ) *<input type="date" id="campEnd" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
     </div>
     <div class="border rounded-xl p-3 space-y-2">
-      <div class="font-bold text-[#0E2A47]">🎁 স্ল্যাব ও গিফট</div>
+      <div class="font-bold text-[#0E2A47]"><svg class="ic ic-t" aria-hidden="true"><use href="#i-gift"/></svg>স্ল্যাব ও গিফট</div>
       <div class="grid grid-cols-3 gap-2">
         <label class="block font-semibold text-slate-600 col-span-2">গিফটের নাম<input type="text" id="campGiftName" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" placeholder="সয়াবিন তেল" /></label>
         <label class="block font-semibold text-slate-600">একক<input type="text" id="campGiftUnit" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" placeholder="L / পিস" /></label>
@@ -1318,7 +1330,7 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <label class="block font-semibold text-slate-600">সর্বোচ্চ কয়টি ইনভয়েসে লিফটিং গণ্য হবে<input type="number" id="campMaxInv" min="1" class="mt-1 w-24 border border-slate-300 rounded-lg px-2 py-1.5" /></label>
     </div>
     <div class="border rounded-xl p-3 space-y-2">
-      <label class="flex items-center gap-2 font-bold text-[#0E2A47]"><input type="checkbox" id="campLottery" /> 🎰 এই অফারে ডেইলি লটারি চলবে</label>
+      <label class="flex items-center gap-2 font-bold text-[#0E2A47]"><input type="checkbox" id="campLottery" /> <svg class="ic ic-t" aria-hidden="true"><use href="#i-ticket"/></svg>এই অফারে ডেইলি লটারি চলবে</label>
       <div class="grid grid-cols-2 gap-2">
         <label class="block font-semibold text-slate-600">যোগ্যতা: অফারের মধ্যে কমপক্ষে (পিস)<input type="number" id="campLotMin" min="1" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" /></label>
         <label class="block font-semibold text-slate-600">লটারির গিফটের নাম<input type="text" id="campLotPrize" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5" /></label>
@@ -1327,9 +1339,9 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <p class="text-[11px] text-slate-500">অফারের শুরু থেকে শেষ পর্যন্ত প্রতি রাতে ১১:৩১–১১:৫৯-এর মধ্যে অটো ড্র হবে (Admin আগে না করলে)। প্রতি দোকান এক অফারে একবারই জিতবে।</p>
     </div>
     <div class="flex flex-wrap gap-2 pt-1">
-      <button type="submit" class="flex-1 bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2.5 rounded-xl text-sm">💾 সেভ করুন</button>
+      <button type="submit" class="flex-1 bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2.5 rounded-xl text-sm"><svg class="ic ic-t" aria-hidden="true"><use href="#i-save"/></svg>সেভ করুন</button>
       <button type="button" id="btnCampToggle" onclick="toggleCampaignActive()" class="px-3 py-2.5 rounded-xl font-bold border"></button>
-      <button type="button" id="btnCampNew" onclick="startNewCampaignForm()" class="px-3 py-2.5 rounded-xl font-bold bg-emerald-600 text-white">➕ নতুন অফার শুরু</button>
+      <button type="button" id="btnCampNew" onclick="startNewCampaignForm()" class="px-3 py-2.5 rounded-xl font-bold bg-emerald-600 text-white"><svg class="ic ic-t" aria-hidden="true"><use href="#i-plus"/></svg>নতুন অফার শুরু</button>
     </div>
     <div id="campHistory" class="border-t pt-2"></div>
   </form>
@@ -1339,14 +1351,14 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
 <div id="photoViewer" onclick="closePhotoViewer()" class="hidden fixed inset-0 bg-black/85 z-[60] flex flex-col items-center justify-center p-4 cursor-zoom-out">
   <img id="photoViewerImg" alt="" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl object-contain" />
   <div id="photoViewerCap" class="text-white text-sm font-bold mt-3 text-center"></div>
-  <button type="button" class="mt-3 bg-white/20 text-white px-4 py-1.5 rounded-lg text-xs font-bold">✕ বন্ধ করুন</button>
+  <button type="button" class="mt-3 bg-white/20 text-white px-4 py-1.5 rounded-lg text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-x"/></svg>বন্ধ করুন</button>
 </div>
 
 <!-- MEMO PRINT / WHATSAPP MODAL -->
 <div id="entryEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <form onsubmit="handleSaveEntryEdit(event)" class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="text-base font-bold text-[#0E2A47]">✏️ এন্ট্রি এডিট করুন</h3>
+      <h3 class="text-base font-bold text-[#0E2A47]">এন্ট্রি এডিট করুন</h3>
       <button type="button" onclick="closeEntryEditModal()" class="text-slate-500 text-xl font-bold">&times;</button>
     </div>
     <input type="hidden" id="editEntryId" />
@@ -1361,14 +1373,14 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <label class="block font-bold text-slate-700">Qty (Pcs)<input type="number" id="editEntryQty" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Sale (৳)<input type="number" id="editEntrySale" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Paid (৳)<input type="number" id="editEntryCash" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
-      <label class="block font-bold text-slate-700">অফার<select id="editEntryOfferType" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"><option value="OIL">🛢️ তেল অফার</option><option value="DISC">💸 ক্যাশ ডিসকাউন্ট</option></select></label>
+      <label class="block font-bold text-slate-700">অফার<select id="editEntryOfferType" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"><option value="OIL">তেল অফার</option><option value="DISC">ক্যাশ ডিসকাউন্ট</option></select></label>
       <label class="block font-bold text-fuchsia-800">ছাড় / Discount (৳)<input type="number" id="editEntryDiscount" min="0" step="any" class="mt-1 w-full border border-fuchsia-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
-      <label class="block font-bold text-slate-700">Payment Method<select id="editEntryPayMethod" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"><option value="Cash">💵 Cash</option><option value="bKash">📱 bKash</option><option value="Nagad">📱 Nagad</option><option value="Bank">🏦 Bank</option></select></label>
+      <label class="block font-bold text-slate-700">Payment Method<select id="editEntryPayMethod" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"><option value="Cash">Cash</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Bank">Bank</option></select></label>
       <label class="block font-bold text-slate-700 col-span-2">Note<input type="text" id="editEntryNote" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
     </div>
     <div class="flex justify-end gap-2 pt-2">
       <button type="button" onclick="closeEntryEditModal()" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">Cancel</button>
-      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#1E6FD9] text-white">✅ Save</button>
+      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#1E6FD9] text-white"><svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>Save</button>
     </div>
   </form>
 </div>
@@ -1383,13 +1395,14 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <div id="memoContent" class="space-y-1.5 pt-1"></div>
     </div>
     <div class="flex gap-2 no-print">
-      <button onclick="window.print()" class="flex-1 bg-[#1E6FD9] text-white font-bold py-2 rounded-lg text-xs">🖨️ Print Memo</button>
-      <button onclick="shareMemoWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
+      <button onclick="window.print()" class="flex-1 bg-[#1E6FD9] text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-printer"/></svg>Print Memo</button>
+      <button onclick="shareMemoWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs"><svg class="ic ic-t" aria-hidden="true"><use href="#i-phone"/></svg>WhatsApp Share</button>
       <button onclick="document.getElementById('memoModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
     </div>
   </div>
 </div>
 
+<script src="/js/icons.js"></script>
 <script src="/js/core.js"></script>
 <script src="/js/lottery.js"></script>
 <script src="/js/messages.js"></script>

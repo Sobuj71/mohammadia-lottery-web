@@ -83,8 +83,10 @@ function applyOfferTypeUI() {
   document.getElementById('wrapOfferType').classList.toggle('hidden', due);
   document.getElementById('wrapDiscount').classList.toggle('hidden', !(due || disc));
   if (!due && !disc) document.getElementById('inpDiscount').value = 0;
-  document.getElementById('btnOfferOil').className = 'rounded-xl border px-3 py-2 text-left text-xs font-bold ' + (disc ? 'bg-white text-[#0E2A47] border-slate-300' : 'bg-amber-500 text-[#0E2A47] border-amber-600 ring-2 ring-offset-1 ring-amber-500');
-  document.getElementById('btnOfferDisc').className = 'rounded-xl border px-3 py-2 text-left text-xs font-bold ' + (disc ? 'bg-fuchsia-700 text-white border-fuchsia-800 ring-2 ring-offset-1 ring-fuchsia-600' : 'bg-white text-[#0E2A47] border-slate-300');
+  // The chosen offer is marked the same way for both: accent border on a soft accent surface
+  const on = 'bg-[#EAF1FB] text-[#0E2A47] border-[#1E6FD9] ring-1 ring-[#1E6FD9]', off = 'bg-white text-[#0E2A47] border-slate-300 hover:border-[#1E6FD9]';
+  document.getElementById('btnOfferOil').className = 'rounded-xl border px-3 py-2 text-left text-xs font-semibold ' + (disc ? off : on);
+  document.getElementById('btnOfferDisc').className = 'rounded-xl border px-3 py-2 text-left text-xs font-semibold ' + (disc ? on : off);
 }
 
 // ---------- Cash discount page ----------
@@ -124,7 +126,7 @@ function renderDiscount() {
       <td class="p-2 text-right font-bold">${x.pcs}</td><td class="p-2 text-right">৳${x.bill.toLocaleString()}</td>
       <td class="p-2 text-right font-extrabold text-fuchsia-700">৳${x.disc.toLocaleString()}</td><td class="p-2 text-right text-amber-700 font-bold">${st.offerQty}</td>
       <td class="p-2 text-right font-bold ${st.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${st.due.toLocaleString()}</td>
-      <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">📒</button></td></tr>`;
+      <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="row-btn" title="লেজার">📒</button></td></tr>`;
   }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">এখনো কোনো ক্যাশ ডিসকাউন্ট এন্ট্রি নেই। "Daily Entry"-তে "💸 ক্যাশ ডিসকাউন্ট" বেছে সেল এন্ট্রি দিন।</td></tr>';
   const admin = isAdminUser();
   document.getElementById('discEntryBody').innerHTML = list.map(e => `<tr class="border-b hover:bg-slate-50">
@@ -132,7 +134,7 @@ function renderDiscount() {
       <td class="p-2"><button type="button" onclick="openLedgerModal('${jq(e.lookupKey)}')" class="text-left hover:underline">${esc(e.retailerName)}</button>${isDiscSale(e) && e.qty ? '' : '<div class="text-[10px] text-amber-700 font-bold">কালেকশনে ছাড়</div>'}</td>
       <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700">৳${e.cashPaid.toLocaleString()}</td>
       <td class="p-2 text-right font-extrabold text-fuchsia-700">৳${discOf(e).toLocaleString()}</td>
-      <td class="p-2 text-center whitespace-nowrap space-x-1"><button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>${admin ? `<button onclick="openEntryEditModal('${e.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}</td></tr>`).join('')
+      <td class="p-2 text-center whitespace-nowrap space-x-1"><button onclick="showMemo('${e.id}')" class="row-btn">Memo</button>${admin ? `<button onclick="openEntryEditModal('${e.id}')" class="row-btn">Edit</button>` : ''}</td></tr>`).join('')
     || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো এন্ট্রি নেই</td></tr>';
 }
 function startDiscountEntry() {
@@ -374,8 +376,8 @@ function renderRecentEntries() {
       <td class="p-2 text-right font-bold">${e.qty}${isDiscSale(e) && e.qty ? '<div class="text-[10px] font-bold text-fuchsia-700">💸 ডিসকাউন্ট</div>' : ''}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}${e.cashPaid ? `<div class="text-[10px] font-semibold text-slate-500">${payLabel(e.payMethod)}</div>` : ''}${discOf(e) ? `<div class="text-[10px] font-bold text-fuchsia-700">ছাড় ৳${discOf(e).toLocaleString()}</div>` : ''}</td>
       <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">${e.status}</span></td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
-        <button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>
-        ${isAdminUser() ? `<button onclick="openEntryEditModal('${e.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button><button onclick="deleteEntry('${e.id}')" class="bg-rose-600 text-white px-2 py-0.5 rounded font-bold">Delete</button>` : ''}
+        <button onclick="showMemo('${e.id}')" class="row-btn">Memo</button>
+        ${isAdminUser() ? `<button onclick="openEntryEditModal('${e.id}')" class="row-btn">Edit</button><button onclick="deleteEntry('${e.id}')" class="row-btn row-btn-danger">Delete</button>` : ''}
       </td>
     </tr>
   `).join('') || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো এন্ট্রি পাওয়া যায়নি</td></tr>';

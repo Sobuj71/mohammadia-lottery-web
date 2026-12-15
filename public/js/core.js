@@ -221,7 +221,7 @@ async function handleGateLogin(ev) {
   document.getElementById('gatePin').value = '';
   if (data.mustChangePin) { showNewPinForm(uid, pin, data.user); return; }
   if (!data.token) {
-    alert(data.error === 'Wrong User ID or PIN' ? 'ভুল User ID অথবা PIN দিয়েছেন!' : (data.error || 'লগইন হয়নি'));
+    alert(data.error === 'Wrong User ID or PIN' ? 'ভুল User ID অথবা PIN দিয়েছেন।' : (data.error || 'লগইন হয়নি'));
     return;
   }
   finishLogin(data);

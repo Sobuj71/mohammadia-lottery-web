@@ -87,10 +87,10 @@ function renderLedger() {
   const bar = x => { const p = pctOf(x); return `<div class="flex items-center gap-1.5"><div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${p >= 100 ? 'bg-emerald-500' : p >= 50 ? 'bg-amber-500' : 'bg-rose-400'}" style="width:${Math.min(p, 100)}%"></div></div><span class="font-bold text-[10px] w-9 text-right">${p.toFixed(0)}%</span></div>`; };
   const ageBadge = x => x.due > 0 ? `<span class="inline-block whitespace-nowrap px-1.5 py-0.5 rounded font-bold text-[10px] ${ageColor(x.dueAge)}">${x.dueAge} দিন</span>` : '-';
   const actions = x => `
-    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="bg-[#1E6FD9] text-white px-2 py-1 rounded font-bold">📒 লেজার</button>
-    ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#0E2A47] px-2 py-1 rounded font-bold">+ Entry</button>` : ''}
-    <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-1 rounded font-bold">WA</button>
-    ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-1 rounded font-bold">Edit</button>` : ''}`;
+    <button onclick="openLedgerModal('${jq(x.lookupKey)}')" class="row-btn">📒 লেজার</button>
+    ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="row-btn">+ Entry</button>` : ''}
+    <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="row-btn">WA</button>
+    ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="row-btn">Edit</button>` : ''}`;
 
   document.getElementById('ledgerTableBody').innerHTML = shown.map(x => `
     <tr class="border-b hover:bg-slate-50">
@@ -363,8 +363,8 @@ function renderLedgerModal() {
       <td class="p-2 text-right font-extrabold ${bal > 0 ? 'text-rose-600' : 'text-slate-600'}">${balText(bal)}${counted ? '' : ' <span class="no-underline text-[10px]">(Rejected — হিসাবের বাইরে)</span>'}</td>
       <td class="p-2 text-slate-500">${esc(e.note || '')}</td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
-        <button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>
-        ${admin ? `<button onclick="openEntryEditModal('${e.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button><button onclick="deleteEntry('${e.id}')" class="bg-rose-600 text-white px-2 py-0.5 rounded font-bold">Delete</button>` : ''}
+        <button onclick="showMemo('${e.id}')" class="row-btn">Memo</button>
+        ${admin ? `<button onclick="openEntryEditModal('${e.id}')" class="row-btn">Edit</button><button onclick="deleteEntry('${e.id}')" class="row-btn row-btn-danger">Delete</button>` : ''}
       </td>
     </tr>`;
   });

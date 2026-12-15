@@ -120,5 +120,5 @@ async function saveUserPin(uid) {
   if (!res || res.error) return alert('PIN সেভ হয়নি: ' + ((res && res.error) || 'Error'));
   inp.value = '';
   openPinModal();
-  alert(`${uid}-এর নতুন PIN সেভ হয়েছে!`);
+  alert(`${uid}-এর নতুন PIN সেভ হয়েছে।`);
 }

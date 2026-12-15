@@ -95,15 +95,13 @@ html[data-theme="paper"] main .bg-white, html[data-theme="paper"] .fixed .bg-whi
   background: linear-gradient(180deg, #FFFDF9, #FAF5EC);
   box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(74,47,34,.06), 0 8px 22px rgba(74,47,34,.08); }
 html[data-theme="paper"] main section.bg-white { border-radius: 1.25rem; }
-html[data-theme="paper"] .bg-\[\#1E6FD9\] {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, white), var(--accent));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 2px 5px rgba(36,84,62,.35); }
+html[data-theme="paper"] .bg-\[\#1E6FD9\] { background: var(--accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 1px 2px rgba(59,42,32,.18); }
 html[data-theme="paper"] .hover\:bg-\[\#185CB5\]:hover { background: var(--accent-dark); }
 html[data-theme="paper"] input:not([type=checkbox]):not([type=radio]), html[data-theme="paper"] select, html[data-theme="paper"] textarea {
   background-color: var(--input-bg); box-shadow: inset 0 1px 2px rgba(74,47,34,.08); }
 html[data-theme="paper"] #headerAvatar, html[data-theme="paper"] .bg-\[\#F26B1D\] {
-  background: radial-gradient(circle at 35% 30%, #F4DC9A, #C9A24D 60%, #9C7425); color: #3B2A20; box-shadow: inset 0 -1px 2px rgba(0,0,0,.25), 0 1px 3px rgba(0,0,0,.25); }
-html[data-theme="paper"] table thead tr { background: linear-gradient(180deg, #F4EBDC, #ECE0CC) !important; }
+  background: #D9BC7E; color: #3B2A20; }
+html[data-theme="paper"] table thead tr { background: #F1E7D6 !important; }
 /* Today's figures on the dashboard look like sticky notes */
 html[data-theme="paper"] #homeToday > div { position: relative; border-radius: 4px 4px 10px 4px; box-shadow: 0 6px 14px rgba(74,47,34,.14); }
 html[data-theme="paper"] #homeToday > div:nth-child(1) { background: #FBE7A1; transform: rotate(-1deg); }
@@ -205,3 +203,12 @@ html[data-theme] .sig-to { stop-color: var(--sig-to); }
 html[data-theme] .sig-dot { fill: var(--accent); }
 html[data-theme] .text-\[\#E5482D\] { color: var(--sig-low); }
 html[data-theme="dark"] .bg-emerald-50\/40 { background-color: rgba(52,211,153,.08); }
+
+/* ---- unslop pass: weights 400 to 600, table actions and blue text through the theme ---- */
+html[data-theme] .font-extrabold, html[data-theme] .font-bold { font-weight: 600; }
+html[data-theme] .text-blue-700, html[data-theme] .text-blue-800 { color: var(--ink); }
+html[data-theme] .row-btn { background: var(--card-bg); border-color: var(--line-2); color: var(--ink); }
+html[data-theme] .row-btn:hover { background: var(--muted-bg-2); }
+html[data-theme] .row-btn-danger { color: #BE123C; border-color: color-mix(in srgb, #BE123C 28%, transparent); }
+html[data-theme] .row-btn-danger:hover { background: color-mix(in srgb, #BE123C 7%, var(--card-bg)); }
+html[data-theme="dark"] .row-btn-danger { color: #FDA4AF; }
