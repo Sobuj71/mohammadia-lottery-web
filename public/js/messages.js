@@ -48,7 +48,7 @@ function sendEntryMemoWA(entryId) {
 
 function handoverReceiptText(h) {
   const p = srCashPosition(h.sr);
-  return `*মোহাম্মাদীয়া ডিজিটাল — ক্যাশ জমার রসিদ*\nSR: ${h.sr}\nতারিখ: ${h.date}\nজমা: ৳${h.amount.toLocaleString()}${h.note ? `\nনোট: ${h.note}` : ''}\nগ্রহণ করেছেন: ${h.receivedBy}\n\nমোট নগদ আদায়: ৳${p.collected.toLocaleString()}\nমোট অফিসে জমা: ৳${p.handed.toLocaleString()}\n*এখন হাতে আছে: ৳${p.inHand.toLocaleString()}*`;
+  return `*মোহাম্মাদীয়া ডিজিটাল — ক্যাশ জমার রসিদ*\nSR: ${h.sr}\nতারিখ: ${h.date}\nজমা: ৳${h.amount.toLocaleString()}${h.note ? `\nনোট: ${h.note}` : ''}\nগ্রহণ করেছেন: ${h.receivedBy}\n\nআপনার এন্ট্রিতে মোট নগদ আদায়: ৳${p.collected.toLocaleString()}\nমোট অফিসে জমা: ৳${p.handed.toLocaleString()}\n*এখন হাতে আছে: ৳${p.inHand.toLocaleString()}*`;
 }
 
 // ---------- Today's messages page ----------
@@ -114,12 +114,18 @@ function handoverSrList() {
   handovers.forEach(h => h.sr && set.add(h.sr));
   return [...set];
 }
-// Cash in an SR's hand = cash (not bKash/Nagad/Bank) they collected on approved entries, minus what they handed over
+// Who typed an entry: an SR login (user id "SR-...") or an admin. When an admin types the entry, the cash is
+// taken to be already in the office (the SR handed it over at the time); when an SR types it, the cash stays
+// in the SR's hand until the admin records a handover.
+function isSrEntered(e) { return /^SR-/i.test(e.enteredBy || ''); }
+// Cash in an SR's hand = cash (not bKash/Nagad/Bank) on approved entries the SR typed, minus what they handed over
 function srCashPosition(sr) {
-  const collected = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (e.payMethod || 'Cash') === 'Cash').reduce((s, e) => s + e.cashPaid, 0);
+  const cashList = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (e.payMethod || 'Cash') === 'Cash');
+  const collected = cashList.filter(isSrEntered).reduce((s, e) => s + e.cashPaid, 0);
+  const direct = cashList.filter(e => !isSrEntered(e)).reduce((s, e) => s + e.cashPaid, 0);
   const handed = handovers.filter(h => h.sr === sr).reduce((s, h) => s + h.amount, 0);
   const last = handovers.filter(h => h.sr === sr).sort((a, b) => b.date.localeCompare(a.date))[0];
-  return { collected, handed, inHand: collected - handed, lastDate: last ? last.date : '' };
+  return { collected, direct, handed, inHand: collected - handed, lastDate: last ? last.date : '' };
 }
 
 function renderHandovers() {
@@ -139,8 +145,9 @@ function renderHandovers() {
       <div class="border ${p.inHand > 0 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} rounded-xl p-3 space-y-1.5">
         <div class="flex justify-between items-center"><span class="font-extrabold text-sm text-[#0E2A47]">${esc(sr)}</span>
           <span class="text-[11px] font-bold ${p.inHand > 0 ? 'text-rose-600' : 'text-emerald-700'}">হাতে আছে: ৳${p.inHand.toLocaleString()}</span></div>
-        <div class="text-xs text-slate-600">নগদ আদায়: <strong>৳${p.collected.toLocaleString()}</strong></div>
+        <div class="text-xs text-slate-600">SR-এর এন্ট্রিতে নগদ আদায়: <strong>৳${p.collected.toLocaleString()}</strong></div>
         <div class="text-xs text-slate-600">অফিসে জমা: <strong class="text-emerald-700">৳${p.handed.toLocaleString()}</strong>${p.lastDate ? ` <span class="text-[10px] text-slate-400">(শেষ: ${p.lastDate})</span>` : ''}</div>
+        ${p.direct ? `<div class="text-[11px] text-slate-500">অ্যাডমিনের এন্ট্রি (সরাসরি অফিসে): ৳${p.direct.toLocaleString()}</div>` : ''}
         ${admin ? `<button onclick="openHandoverModal(null, '${jq(sr)}')" class="mt-1 w-full bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg">💵 Receive Cash</button>` : ''}
       </div>`;
   }).join('');
@@ -178,7 +185,7 @@ function openHandoverModal(id, sr) {
 function closeHandoverModal() { document.getElementById('handoverModal').classList.add('hidden'); }
 function updateHandoverHint() {
   const p = srCashPosition(document.getElementById('hoSrInput').value);
-  document.getElementById('hoHint').textContent = `এই SR-এর হাতে এখন আছে: ৳${p.inHand.toLocaleString()} (নগদ আদায় ৳${p.collected.toLocaleString()} − অফিসে জমা ৳${p.handed.toLocaleString()})`;
+  document.getElementById('hoHint').textContent = `এই SR-এর হাতে এখন আছে: ৳${p.inHand.toLocaleString()} (SR-এর এন্ট্রিতে নগদ আদায় ৳${p.collected.toLocaleString()} − অফিসে জমা ৳${p.handed.toLocaleString()})`;
 }
 
 async function saveHandover(ev) {
