@@ -107,6 +107,7 @@
       <button onclick="switchTab('entry')" id="tab-entry" class="side-item"><span class="ico">⚡</span>Daily Entry</button>
       <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
       <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>অফার ও গিফট স্টক</button>
+      <button onclick="switchTab('disc')" id="tab-disc" class="side-item"><span class="ico">💸</span>ক্যাশ ডিসকাউন্ট</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
       <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico">💵</span>SR Cash Handover</button>
       <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico">📨</span>আজকের মেসেজ</button>
@@ -261,6 +262,15 @@
           <div><span class="text-slate-500">Offer Slab:</span> <strong id="infoOffer" class="text-blue-700">-</strong></div>
         </div>
 
+        <div id="wrapOfferType" class="sm:col-span-2 lg:col-span-4">
+          <label class="block text-xs font-bold text-slate-700 mb-1">এই বিক্রি কোন অফারে? *</label>
+          <input type="hidden" id="inpOfferType" value="OIL" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnOfferOil" onclick="setOfferType('OIL')" class="rounded-xl border px-3 py-2 text-left text-xs font-bold">🛢️ তেল অফার<div class="text-[10px] font-semibold opacity-80">স্ল্যাব গিফট + লটারি</div></button>
+            <button type="button" id="btnOfferDisc" onclick="setOfferType('DISC')" class="rounded-xl border px-3 py-2 text-left text-xs font-bold">💸 ক্যাশ ডিসকাউন্ট<div class="text-[10px] font-semibold opacity-80">শুধু ছাড় — গিফট / লটারি নেই</div></button>
+          </div>
+        </div>
+
         <div id="wrapQty">
           <label class="block text-xs font-bold text-slate-700 mb-1">Sale Qty (পিস) *</label>
           <input type="number" id="inpQty" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
@@ -276,6 +286,12 @@
           <input type="number" id="inpCashPaid" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right text-emerald-700" />
           <select id="inpPayMethod" title="কীভাবে টাকা দিল" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700"><option value="Cash">💵 Cash</option><option value="bKash">📱 bKash</option><option value="Nagad">📱 Nagad</option><option value="Bank">🏦 Bank</option></select>
           <button type="button" id="btnFillDue" onclick="fillFullDue()" class="hidden mt-1 w-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold"></button>
+        </div>
+
+        <div id="wrapDiscount" class="hidden">
+          <label class="block text-xs font-bold text-fuchsia-800 mb-1">💸 ক্যাশ ডিসকাউন্ট (ছাড় ৳)</label>
+          <input type="number" id="inpDiscount" min="0" step="any" value="0" oninput="updateLiveCalc()" class="w-full border border-fuchsia-300 bg-fuchsia-50/60 rounded-lg px-3 py-2 text-sm font-bold text-right text-fuchsia-800" />
+          <div class="text-[10px] text-slate-500 mt-1">দোকানকে যত টাকা ছাড় দিলেন। বাকি থেকে কমবে, কিন্তু ক্যাশ জমায় যোগ হবে না।</div>
         </div>
 
         <div>
@@ -542,6 +558,44 @@
             </tr>
           </thead>
           <tbody id="offerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CASH DISCOUNT OFFER: sales made under cash discount and the discount each shop got (no slab gift, no lottery) -->
+    <section id="view-disc" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">💸 ক্যাশ ডিসকাউন্ট অফার</h2>
+          <p class="text-xs text-slate-500">যে বিক্রিগুলো "ক্যাশ ডিসকাউন্ট" হিসেবে এন্ট্রি হয়েছে আর কোন দোকান কত টাকা ছাড় পেয়েছে। এই পিসগুলো SR-এর টার্গেটে যোগ হয়, কিন্তু তেল অফারের স্ল্যাব গিফট আর লটারিতে ধরা হয় না।</p>
+        </div>
+        <button onclick="startDiscountEntry()" id="btnDiscEntry" class="hidden bg-fuchsia-700 hover:bg-fuchsia-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">+ ডিসকাউন্ট সেল এন্ট্রি</button>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <select id="discSr" onchange="renderDiscount()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold"><option value="ALL">All SR</option></select>
+        <input type="text" id="discSearch" oninput="renderDiscount()" placeholder="দোকান / বাজার খুঁজুন..." class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+        <label class="inline-flex items-center gap-1 text-slate-600">From <input type="date" id="discFrom" onchange="renderDiscount()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+        <label class="inline-flex items-center gap-1 text-slate-600">To <input type="date" id="discTo" onchange="renderDiscount()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+      </div>
+      <div id="discCards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      <h3 class="text-sm font-bold text-slate-700">দোকান অনুযায়ী</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-fuchsia-50 text-fuchsia-900">
+            <th class="p-2 text-left">SR</th><th class="p-2 text-left">দোকান</th><th class="p-2 text-right">ডিসকাউন্ট পিস</th><th class="p-2 text-right">বিল (৳)</th>
+            <th class="p-2 text-right">ছাড় (৳)</th><th class="p-2 text-right">তেল অফারের পিস</th><th class="p-2 text-right">মোট বাকি (৳)</th><th class="p-2 text-center">লেজার</th>
+          </tr></thead>
+          <tbody id="discShopBody"></tbody>
+        </table>
+      </div>
+      <h3 class="text-sm font-bold text-slate-700">ডিসকাউন্টের সব এন্ট্রি</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-[#EAF1FB] text-[#0E2A47]">
+            <th class="p-2 text-left">তারিখ</th><th class="p-2 text-left">মেমো</th><th class="p-2 text-left">SR</th><th class="p-2 text-left">দোকান</th>
+            <th class="p-2 text-right">পিস</th><th class="p-2 text-right">বিল</th><th class="p-2 text-right">জমা</th><th class="p-2 text-right">ছাড়</th><th class="p-2 text-center">Action</th>
+          </tr></thead>
+          <tbody id="discEntryBody"></tbody>
         </table>
       </div>
     </section>
@@ -1232,6 +1286,8 @@
       <label class="block font-bold text-slate-700">Qty (Pcs)<input type="number" id="editEntryQty" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Sale (৳)<input type="number" id="editEntrySale" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Paid (৳)<input type="number" id="editEntryCash" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
+      <label class="block font-bold text-slate-700">অফার<select id="editEntryOfferType" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"><option value="OIL">🛢️ তেল অফার</option><option value="DISC">💸 ক্যাশ ডিসকাউন্ট</option></select></label>
+      <label class="block font-bold text-fuchsia-800">ছাড় / Discount (৳)<input type="number" id="editEntryDiscount" min="0" step="any" class="mt-1 w-full border border-fuchsia-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
       <label class="block font-bold text-slate-700">Payment Method<select id="editEntryPayMethod" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm"><option value="Cash">💵 Cash</option><option value="bKash">📱 bKash</option><option value="Nagad">📱 Nagad</option><option value="Bank">🏦 Bank</option></select></label>
       <label class="block font-bold text-slate-700 col-span-2">Note<input type="text" id="editEntryNote" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
     </div>
@@ -1344,7 +1400,7 @@ let FP_SRS = JSON.parse(localStorage.getItem('md_cache_srs') || 'null') || ['HAB
 // Fill every SR drop-down from FP_SRS, keeping each one's current choice
 function fillSrSelects() {
   const o = (v) => `<option value="${esc(v)}">${esc(v)}</option>`;
-  [['inpSrFilter', '<option value="ALL">All SRs (সব SR)</option>'], ['recentSr', '<option value="ALL">All SR</option>'], ['retDsr', '']].forEach(([id, first]) => {
+  [['inpSrFilter', '<option value="ALL">All SRs (সব SR)</option>'], ['recentSr', '<option value="ALL">All SR</option>'], ['discSr', '<option value="ALL">All SR</option>'], ['retDsr', '']].forEach(([id, first]) => {
     const el = document.getElementById(id); if (!el) return;
     const keep = el.value;
     el.innerHTML = first + FP_SRS.map(o).join('');
@@ -1360,7 +1416,7 @@ async function loadPortalState() {
       rowIndex: x.rowIndex || (5 + i),
       lookupKey: x.lookupKey || `${x.name} [${x.dsr} - ${x.id || 'NO-ID'}]`
     }));
-    entries = approveAll(res.entries || []).map(e => ({ ...e, dsr: normSr(e.dsr) }));
+    entries = approveAll(res.entries || []).map(e => ({ ...e, dsr: normSr(e.dsr), offerType: e.offerType === 'DISC' ? 'DISC' : 'OIL', discount: Number(e.discount) || 0 }));
     gifts = res.gifts || {};
     if (res.winners) lotteryWinners = res.winners;
     if (res.giftItems) lotteryGiftItems = res.giftItems;
@@ -1586,7 +1642,7 @@ function setupBackNavigationGuard() {
 }
 
 function renderTabOnly(tabName) {
-  ['home', 'entry', 'lottery', 'offer', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
+  ['home', 'entry', 'lottery', 'offer', 'disc', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
     if (btn) btn.classList.toggle('active', t === tabName);
@@ -1737,7 +1793,7 @@ function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
   [fillSrSelects, populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
-   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages, renderHome].forEach(fn => {
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages, renderDiscount, renderHome].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
 }
@@ -1844,7 +1900,7 @@ function syncLotteryGiftDropdown() {
 function getEligibleLotteryRetailers(date) {
   const w = lotteryWindow(date || todayBD());
   return retailers.map(r => {
-    const qty = entries.filter(e => e.lookupKey === r.lookupKey && e.status === 'Approved' && e.date >= w.from && e.date <= w.to && e.date <= (date || todayBD())).reduce((s, e) => s + (Number(e.qty) || 0), 0);
+    const qty = entries.filter(e => e.lookupKey === r.lookupKey && e.status === 'Approved' && !isDiscSale(e) && e.date >= w.from && e.date <= w.to && e.date <= (date || todayBD())).reduce((s, e) => s + (Number(e.qty) || 0), 0);
     return { ...r, monthQty: qty };
   }).filter(x => x.monthQty >= w.minPcs);
 }
@@ -2383,7 +2439,7 @@ function onPickEditLotRetailer() {
   const r = retailers.find(x => x.lookupKey === key);
   const dt = document.getElementById('editLotDate').value || campaign.start;
   const m = dt.slice(0, 7);
-  document.getElementById('editLotQty').value = entries.filter(e => e.lookupKey === key && e.status === 'Approved' && e.date.startsWith(m)).reduce((s, e) => s + (Number(e.qty) || 0), 0);
+  document.getElementById('editLotQty').value = entries.filter(e => e.lookupKey === key && e.status === 'Approved' && !isDiscSale(e) && e.date.startsWith(m)).reduce((s, e) => s + (Number(e.qty) || 0), 0);
   if (r) document.getElementById('editLotRetPhoto').value = r.photoUrl || '';
 }
 
@@ -2662,6 +2718,7 @@ function setEntryMode(mode, opts) {
   document.getElementById('wrapQty').classList.toggle('hidden', due);
   document.getElementById('wrapSaleAmt').classList.toggle('hidden', due);
   if (due) { document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; }
+  applyOfferTypeUI();
   document.getElementById('lblCashPaid').textContent = due ? 'ডিউ কালেকশন — জমার টাকা (৳) *' : 'Cash / bKash Paid (নগদ জমা ৳) *';
   const banner = document.getElementById('entryModeBanner');
   banner.className = 'rounded-lg px-3 py-2 text-xs font-bold border ' + (due ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-[#0E2A47]');
@@ -2673,6 +2730,74 @@ function setEntryMode(mode, opts) {
   document.getElementById('saleForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   const focusEl = document.getElementById(due ? 'inpCashPaid' : 'inpQty');
   if (focusEl && !focusEl.disabled) setTimeout(() => { focusEl.focus(); focusEl.select && focusEl.select(); }, 250);
+}
+
+// Oil offer or cash discount for a sale. A due collection can carry a discount too (the shop pays less).
+function setOfferType(t) {
+  document.getElementById('inpOfferType').value = t === 'DISC' ? 'DISC' : 'OIL';
+  applyOfferTypeUI(); updateLiveCalc();
+}
+function applyOfferTypeUI() {
+  const due = typeof entryMode !== 'undefined' && entryMode === 'due';
+  const disc = document.getElementById('inpOfferType').value === 'DISC';
+  document.getElementById('wrapOfferType').classList.toggle('hidden', due);
+  document.getElementById('wrapDiscount').classList.toggle('hidden', !(due || disc));
+  if (!due && !disc) document.getElementById('inpDiscount').value = 0;
+  document.getElementById('btnOfferOil').className = 'rounded-xl border px-3 py-2 text-left text-xs font-bold ' + (disc ? 'bg-white text-[#0E2A47] border-slate-300' : 'bg-amber-500 text-[#0E2A47] border-amber-600 ring-2 ring-offset-1 ring-amber-500');
+  document.getElementById('btnOfferDisc').className = 'rounded-xl border px-3 py-2 text-left text-xs font-bold ' + (disc ? 'bg-fuchsia-700 text-white border-fuchsia-800 ring-2 ring-offset-1 ring-fuchsia-600' : 'bg-white text-[#0E2A47] border-slate-300');
+}
+
+// ---------- Cash discount page ----------
+// An entry belongs here if it was sold under cash discount or carries a discount (a discount given on a collection)
+function isDiscEntry(e) { return isDiscSale(e) || discOf(e) > 0; }
+function renderDiscount() {
+  const body = document.getElementById('discShopBody');
+  if (!body) return;
+  document.getElementById('btnDiscEntry').classList.toggle('hidden', !isAdminUser());
+  const sr = document.getElementById('discSr').value || 'ALL';
+  const q = (document.getElementById('discSearch').value || '').toLowerCase().trim();
+  const from = document.getElementById('discFrom').value, to = document.getElementById('discTo').value;
+  const list = getScopedEntries().filter(e => e.status === 'Approved' && isDiscEntry(e) &&
+    (sr === 'ALL' || e.dsr === sr) && (!from || e.date >= from) && (!to || e.date <= to) &&
+    (!q || `${e.retailerName} ${e.market || ''} ${e.invoiceNo}`.toLowerCase().includes(q))).sort(byNewest);
+  const pcs = sumOf(list.filter(isDiscSale), e => e.qty);
+  const m = moneyOf(list.filter(isDiscSale));
+  const disc = sumOf(list, discOf);
+  const shops = {};
+  list.forEach(e => {
+    const x = shops[e.lookupKey] || (shops[e.lookupKey] = { key: e.lookupKey, dsr: e.dsr, name: e.retailerName, market: e.market || '', pcs: 0, bill: 0, disc: 0 });
+    if (isDiscSale(e)) { x.pcs += e.qty; x.bill += e.saleAmount; }
+    x.disc += discOf(e);
+  });
+  const rows = Object.values(shops).sort((a, b) => b.pcs - a.pcs || b.disc - a.disc);
+  const card = (label, val, cls) => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-[11px] text-slate-500 font-semibold">${label}</div><div class="text-base font-extrabold ${cls}">${val}</div></div>`;
+  document.getElementById('discCards').innerHTML =
+    card('ডিসকাউন্টে বিক্রি', `${pcs.toLocaleString()} পিস`, 'text-[#0E2A47]') +
+    card('ডিসকাউন্ট সেলের বিল', `৳${m.bill.toLocaleString()}`, 'text-blue-700') +
+    card('মোট ছাড় দেওয়া', `৳${disc.toLocaleString()}`, 'text-fuchsia-700') +
+    card('দোকান', `${rows.length} টি`, 'text-[#0E2A47]') +
+    card('গড় ছাড় / পিস', pcs ? `৳${(disc / pcs).toFixed(1)}` : '-', 'text-slate-700');
+  body.innerHTML = rows.map(x => {
+    const st = getRetailerStats(x.key);
+    return `<tr class="border-b hover:bg-slate-50">
+      <td class="p-2 font-bold">${esc(x.dsr)}</td><td class="p-2"><div class="font-bold text-[#0E2A47]">${esc(x.name)}</div><div class="text-[10px] text-slate-500">${esc(x.market)}</div></td>
+      <td class="p-2 text-right font-bold">${x.pcs}</td><td class="p-2 text-right">৳${x.bill.toLocaleString()}</td>
+      <td class="p-2 text-right font-extrabold text-fuchsia-700">৳${x.disc.toLocaleString()}</td><td class="p-2 text-right text-amber-700 font-bold">${st.offerQty}</td>
+      <td class="p-2 text-right font-bold ${st.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${st.due.toLocaleString()}</td>
+      <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">📒</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">এখনো কোনো ক্যাশ ডিসকাউন্ট এন্ট্রি নেই। "Daily Entry"-তে "💸 ক্যাশ ডিসকাউন্ট" বেছে সেল এন্ট্রি দিন।</td></tr>';
+  const admin = isAdminUser();
+  document.getElementById('discEntryBody').innerHTML = list.map(e => `<tr class="border-b hover:bg-slate-50">
+      <td class="p-2 whitespace-nowrap">${e.date}</td><td class="p-2 font-bold text-blue-800">${esc(e.invoiceNo)}</td><td class="p-2 font-bold">${esc(e.dsr)}</td>
+      <td class="p-2"><button type="button" onclick="openLedgerModal('${jq(e.lookupKey)}')" class="text-left hover:underline">${esc(e.retailerName)}</button>${isDiscSale(e) && e.qty ? '' : '<div class="text-[10px] text-amber-700 font-bold">কালেকশনে ছাড়</div>'}</td>
+      <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700">৳${e.cashPaid.toLocaleString()}</td>
+      <td class="p-2 text-right font-extrabold text-fuchsia-700">৳${discOf(e).toLocaleString()}</td>
+      <td class="p-2 text-center whitespace-nowrap space-x-1"><button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>${admin ? `<button onclick="openEntryEditModal('${e.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো এন্ট্রি নেই</td></tr>';
+}
+function startDiscountEntry() {
+  switchTab('entry'); setEntryMode('sale', { silent: true }); setOfferType('DISC');
+  document.getElementById('saleForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function populateRetailerDropdown() {
@@ -2692,19 +2817,33 @@ function calcDueAgeDays(lookupKey) {
   return Math.max(Math.floor((today - earliest) / (1000 * 60 * 60 * 24)), 0);
 }
 
+// Two offers run side by side. Each sale is under one of them:
+//  'OIL'  = oil offer: its pieces count for the slab gift and the lottery
+//  'DISC' = cash discount: the shop gets a discount (typed by hand), no slab gift, no lottery
+// Every piece of both counts for the SR target. A discount lowers the shop's due but is not cash.
+function discOf(e) { return Number(e.discount) || 0; }
+function isDiscSale(e) { return e.offerType === 'DISC'; }
+function sumOf(list, f) { return list.reduce((s, e) => s + (Number(f(e)) || 0), 0); }
+// Bill, cash, discount and due of a list of approved entries
+function moneyOf(list) {
+  const bill = sumOf(list, e => e.saleAmount), cash = sumOf(list, e => e.cashPaid), disc = sumOf(list, discOf);
+  return { bill, cash, disc, due: bill - cash - disc };
+}
+function discNote(v) { return v ? ` <span class="text-[10px] font-bold text-fuchsia-700">+ ছাড় ৳${Number(v).toLocaleString()}</span>` : ''; }
+
 function getRetailerStats(lookupKey) {
   const r = retailers.find(x => x.lookupKey === lookupKey) || { target: 0, market: '-', owner: '-', dsr: '', name: '', bkash: '', photoUrl: '' };
   const approved = entries.filter(e => e.lookupKey === lookupKey && e.status === 'Approved');
   const soldQty = approved.reduce((s, e) => s + e.qty, 0);
-  const saleAmt = approved.reduce((s, e) => s + e.saleAmount, 0);
-  const cashPaid = approved.reduce((s, e) => s + e.cashPaid, 0);
-  const due = saleAmt - cashPaid;
+  const { bill: saleAmt, cash: cashPaid, disc: discount, due } = moneyOf(approved);
   const dueAge = due > 0 ? calcDueAgeDays(lookupKey) : 0;
-  const inOffer = approved.filter(e => e.date >= campaign.start && e.date <= campaign.end);
+  // Only oil-offer sales count for the slab gift (and the lottery)
+  const inOffer = approved.filter(e => !isDiscSale(e) && e.date >= campaign.start && e.date <= campaign.end);
   const offerQty = inOffer.reduce((s, e) => s + e.qty, 0);
+  const discQty = sumOf(approved.filter(isDiscSale), e => e.qty);
   const invoices = new Set(inOffer.filter(e => e.qty > 0 && e.invoiceNo).map(e => e.invoiceNo));
   const { slab, oil, nextTarget, slabIdx } = offerSlabOf(offerQty);
-  return { ...r, soldQty, offerQty, saleAmt, cashPaid, due, dueAge, invCount: invoices.size, slab, oil, nextTarget, slabIdx };
+  return { ...r, soldQty, offerQty, discQty, saleAmt, cashPaid, discount, due, dueAge, invCount: invoices.size, slab, oil, nextTarget, slabIdx };
 }
 
 function onSelectRetailer() {
@@ -2730,7 +2869,7 @@ function updateLiveCalc() {
   const st = key ? getRetailerStats(key) : { due: 0 };
   const saleAmt = Number(document.getElementById('inpSaleAmt').value) || 0;
   const cashPaid = Number(document.getElementById('inpCashPaid').value) || 0;
-  const entryDue = saleAmt - cashPaid;
+  const entryDue = saleAmt - cashPaid - (Number(document.getElementById('inpDiscount').value) || 0);
   document.getElementById('calcEntryDue').textContent = `৳${entryDue.toLocaleString()}`;
   document.getElementById('calcNewTotalDue').textContent = `৳${(st.due + entryDue).toLocaleString()}`;
   const fillBtn = document.getElementById('btnFillDue');
@@ -2748,14 +2887,14 @@ function checkEntryWarnings() {
   const st = key ? getRetailerStats(key) : { due: 0 };
   const inv = (document.getElementById('inpInvoice').value || '').trim();
   const saleAmt = Number(document.getElementById('inpSaleAmt').value) || 0;
-  const cashPaid = Number(document.getElementById('inpCashPaid').value) || 0;
+  const cashPaid = (Number(document.getElementById('inpCashPaid').value) || 0) + (Number(document.getElementById('inpDiscount').value) || 0);
   const allowedMaxCash = Math.max(st.due, 0) + saleAmt;
   const warnings = [];
   if (inv && entries.some(e => e.invoiceNo && e.invoiceNo.toLowerCase() === inv.toLowerCase() && e.status !== 'Rejected')) {
     warnings.push(`🚫 ডুপ্লিকেট ইনভয়েস সতর্কতা: "${inv}" নম্বরটি ইতিমধ্যে ব্যবহৃত হয়েছে!`);
   }
   if (cashPaid > allowedMaxCash) {
-    warnings.push(`⚠️ অতিরিক্ত ক্যাশ সতর্কতা: মোট পাওনা (৳${allowedMaxCash.toLocaleString()}) থেকে ৳${(cashPaid - allowedMaxCash).toLocaleString()} বেশি জমা হচ্ছে!`);
+    warnings.push(`⚠️ অতিরিক্ত জমা সতর্কতা (জমা + ছাড়): মোট পাওনা (৳${allowedMaxCash.toLocaleString()}) থেকে ৳${(cashPaid - allowedMaxCash).toLocaleString()} বেশি জমা হচ্ছে!`);
   }
   const box = document.getElementById('entryAlertBox');
   if (warnings.length) { box.innerHTML = warnings.map(w => `<div>${w}</div>`).join(''); box.classList.remove('hidden'); }
@@ -2773,7 +2912,7 @@ function handleSaveEntry(ev) {
   if (!r) return alert('দয়া করে একটি রিটেইলার নির্বাচন করুন!');
   if (entryMode === 'due') {
     document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0;
-    if (!(Number(document.getElementById('inpCashPaid').value) > 0)) return alert('Due Collection-এ জমার টাকা (৳) লিখুন।');
+    if (!(Number(document.getElementById('inpCashPaid').value) > 0) && !(Number(document.getElementById('inpDiscount').value) > 0)) return alert('Due Collection-এ জমার টাকা (৳) বা ছাড় লিখুন।');
   } else if (!(Number(document.getElementById('inpQty').value) > 0) && !(Number(document.getElementById('inpSaleAmt').value) > 0)) {
     return alert('Sale-এর পিস বা বিলের টাকা লিখুন। শুধু বাকি জমা নিতে চাইলে "+ Due Collection Only" চাপুন।');
   }
@@ -2790,8 +2929,12 @@ function handleSaveEntry(ev) {
     invoiceNo: document.getElementById('inpInvoice').value.trim(),
     status: 'Approved', enteredBy: currentUser, approvedBy: currentUser,
     note: document.getElementById('inpNote').value.trim(),
-    payMethod: document.getElementById('inpPayMethod').value || 'Cash'
+    payMethod: document.getElementById('inpPayMethod').value || 'Cash',
+    discount: Math.max(Number(document.getElementById('inpDiscount').value) || 0, 0)
   };
+  // A sale is under the offer chosen above; a due collection is marked cash discount only when it carries a discount
+  payload.offerType = entryMode === 'due' ? (payload.discount > 0 ? 'DISC' : 'OIL') : document.getElementById('inpOfferType').value === 'DISC' ? 'DISC' : 'OIL';
+  if (entryMode !== 'due' && payload.offerType === 'OIL') payload.discount = 0;
   lastEntrySaveAt = Date.now();
   entries.unshift(payload);
   localStorage.setItem('md_cache_entries', JSON.stringify(entries));
@@ -2805,7 +2948,7 @@ function handleSaveEntry(ev) {
     refreshAllUI();
     alert('⚠️ এন্ট্রি সেভ হয়নি: ' + ((res && res.error) || 'Network error') + '\n\nআবার চেষ্টা করুন।');
   });
-  document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; document.getElementById('inpCashPaid').value = 0; document.getElementById('inpNote').value = '';
+  document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; document.getElementById('inpCashPaid').value = 0; document.getElementById('inpDiscount').value = 0; document.getElementById('inpNote').value = '';
   refreshAllUI();
   if (window._printAfterSave) showMemo(payload.id);
   showLastEntryWA(payload.id, document.getElementById('chkAutoWA')?.checked);
@@ -2821,6 +2964,7 @@ function renderKPIs() {
   const totSold = approved.reduce((s, e) => s + e.qty, 0);
   const totSale = approved.reduce((s, e) => s + e.saleAmount, 0);
   const totCash = approved.reduce((s, e) => s + e.cashPaid, 0);
+  const totDisc = sumOf(approved, discOf);
   let maxAge = 0;
   rList.forEach(r => { const st = getRetailerStats(r.lookupKey); if (st.due > 0 && st.dueAge > maxAge) maxAge = st.dueAge; });
 
@@ -2830,12 +2974,12 @@ function renderKPIs() {
   document.getElementById('kpiRem').textContent = `${Math.max(totTarget - monthSold, 0).toLocaleString()} Pcs`;
   document.getElementById('kpiAchPct').textContent = `${totTarget ? ((monthSold / totTarget) * 100).toFixed(1) : 0}% Achieved (এই মাসে ${monthSold.toLocaleString()} পিস)`;
   document.getElementById('kpiSaleAmt').textContent = `৳${totSale.toLocaleString()}`;
-  document.getElementById('kpiCashAmt').textContent = `Cash: ৳${totCash.toLocaleString()}`;
-  const totDue = totSale - totCash;
-  const totCollected = totSale - totDue;
+  document.getElementById('kpiCashAmt').textContent = `Cash: ৳${totCash.toLocaleString()}` + (totDisc ? ` • ছাড়: ৳${totDisc.toLocaleString()}` : '');
+  const totDue = totSale - totCash - totDisc;
+  const totCollected = totCash;
   document.getElementById('kpiDueAmt').textContent = `৳${totDue.toLocaleString()}`;
   document.getElementById('kpiCollectAmt').textContent = `৳${totCollected.toLocaleString()}`;
-  document.getElementById('kpiCollectPct').textContent = `Sale − Due • ${totSale ? ((totCollected / totSale) * 100).toFixed(1) : '0.0'}%`;
+  document.getElementById('kpiCollectPct').textContent = `${totDisc ? 'Cash ÷ Sale' : 'Sale − Due'} • ${totSale ? ((totCollected / totSale) * 100).toFixed(1) : '0.0'}%`;
   document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d`;
   const pendEl = document.getElementById('kpiPendingQty');
   if (pendEl) pendEl.textContent = `${approved.length} Entries`;
@@ -2874,9 +3018,9 @@ function renderRecentEntries() {
     (!q || `${e.retailerName} ${e.invoiceNo} ${e.market || ''} ${e.lookupKey}`.toLowerCase().includes(q))
   ).sort(byNewest);
   const counted = list.filter(e => e.status === 'Approved');
-  const sumQty = counted.reduce((s, e) => s + e.qty, 0), sumSale = counted.reduce((s, e) => s + e.saleAmount, 0), sumCash = counted.reduce((s, e) => s + e.cashPaid, 0);
+  const sumQty = counted.reduce((s, e) => s + e.qty, 0), sumSale = counted.reduce((s, e) => s + e.saleAmount, 0), sumCash = counted.reduce((s, e) => s + e.cashPaid, 0), sumDisc = sumOf(counted, discOf);
   document.getElementById('recentSummary').innerHTML =
-    `মোট ${list.length} টি এন্ট্রি • Qty: <strong>${sumQty.toLocaleString()}</strong> Pcs • Sale: <strong class="text-blue-700">৳${sumSale.toLocaleString()}</strong> • Paid: <strong class="text-emerald-700">৳${sumCash.toLocaleString()}</strong> • Due: <strong class="text-rose-600">৳${(sumSale - sumCash).toLocaleString()}</strong>` +
+    `মোট ${list.length} টি এন্ট্রি • Qty: <strong>${sumQty.toLocaleString()}</strong> Pcs • Sale: <strong class="text-blue-700">৳${sumSale.toLocaleString()}</strong> • Paid: <strong class="text-emerald-700">৳${sumCash.toLocaleString()}</strong>${sumDisc ? ` • ছাড়: <strong class="text-fuchsia-700">৳${sumDisc.toLocaleString()}</strong>` : ''} • Due: <strong class="text-rose-600">৳${(sumSale - sumCash - sumDisc).toLocaleString()}</strong>` +
     (sumCash ? ` <span class="text-slate-500">(${methodSplitText(counted)})</span>` : '') +
     (list.length > recentLimit ? ` <span class="text-slate-400">(প্রথম ${recentLimit} টি দেখানো হচ্ছে)</span>` : '');
   const moreBtn = document.getElementById('recentMoreBtn');
@@ -2884,7 +3028,7 @@ function renderRecentEntries() {
   document.getElementById('recentEntryBody').innerHTML = list.slice(0, recentLimit).map(e => `
     <tr class="border-b hover:bg-slate-50">
       <td class="p-2">${e.date}</td><td class="p-2 font-bold text-blue-800">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2"><button type="button" onclick="openLedgerModal('${jq(e.lookupKey)}')" class="text-left hover:underline">${e.retailerName}</button></td>
-      <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}${e.cashPaid ? `<div class="text-[10px] font-semibold text-slate-500">${payLabel(e.payMethod)}</div>` : ''}</td>
+      <td class="p-2 text-right font-bold">${e.qty}${isDiscSale(e) && e.qty ? '<div class="text-[10px] font-bold text-fuchsia-700">💸 ডিসকাউন্ট</div>' : ''}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}${e.cashPaid ? `<div class="text-[10px] font-semibold text-slate-500">${payLabel(e.payMethod)}</div>` : ''}${discOf(e) ? `<div class="text-[10px] font-bold text-fuchsia-700">ছাড় ৳${discOf(e).toLocaleString()}</div>` : ''}</td>
       <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">${e.status}</span></td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
         <button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>
@@ -2907,6 +3051,8 @@ function openEntryEditModal(id) {
   document.getElementById('editEntryCash').value = e.cashPaid || 0;
   document.getElementById('editEntryNote').value = e.note || '';
   document.getElementById('editEntryPayMethod').value = e.payMethod || 'Cash';
+  document.getElementById('editEntryOfferType').value = isDiscSale(e) ? 'DISC' : 'OIL';
+  document.getElementById('editEntryDiscount').value = discOf(e);
   document.getElementById('editEntryShopSearch').value = '';
   fillEditRetailerOptions(e.lookupKey);
   document.getElementById('entryEditModal').classList.remove('hidden');
@@ -2939,7 +3085,9 @@ async function handleSaveEntryEdit(ev) {
     cashPaid: Number(document.getElementById('editEntryCash').value) || 0,
     status: 'Approved',
     note: document.getElementById('editEntryNote').value.trim(),
-    payMethod: document.getElementById('editEntryPayMethod').value || 'Cash'
+    payMethod: document.getElementById('editEntryPayMethod').value || 'Cash',
+    offerType: document.getElementById('editEntryOfferType').value === 'DISC' ? 'DISC' : 'OIL',
+    discount: Math.max(Number(document.getElementById('editEntryDiscount').value) || 0, 0)
   };
   const shop = retailers.find(r => r.lookupKey === document.getElementById('editEntryRetailer').value);
   if (shop && shop.lookupKey !== entries[idx].lookupKey) {
@@ -2979,6 +3127,7 @@ function renderSrMyTarget() {
   const sold = srMonthSold(u.dsr);
   const bill = app.reduce((s, e) => s + e.saleAmount, 0);
   const cash = app.reduce((s, e) => s + e.cashPaid, 0);
+  const disc = sumOf(app, discOf);
   const pct = tgt ? Math.min((sold / tgt) * 100, 100) : 0;
   box.classList.remove('hidden');
   box.innerHTML = `
@@ -2989,7 +3138,7 @@ function renderSrMyTarget() {
     <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
     <div class="grid grid-cols-3 gap-2 text-xs pt-1">
       <div>Target: <strong>${tgt} Pcs</strong></div><div>Sold: <strong class="text-emerald-700">${sold} Pcs</strong></div><div>বাকি: <strong>${Math.max(tgt - sold, 0)} Pcs</strong></div>
-      <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong></div><div>Due: <strong class="text-rose-600">৳${(bill - cash).toLocaleString()}</strong></div>
+      <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong>${discNote(disc)}</div><div>Due: <strong class="text-rose-600">৳${(bill - cash - disc).toLocaleString()}</strong></div>
     </div>`;
 }
 
@@ -3161,9 +3310,9 @@ function printLedgerList() {
 
 function exportLedgerCSV() {
   const rows = ledgerRows();
-  const head = ['SR', 'Retailer', 'Retailer ID', 'Market', 'Owner', 'Mobile', 'Target', 'Sold', 'Target %', 'Slab', 'Total Bill', 'Total Paid', 'Due', 'Due Age (days)'];
+  const head = ['SR', 'Retailer', 'Retailer ID', 'Market', 'Owner', 'Mobile', 'Target', 'Sold', 'Target %', 'Slab', 'Total Bill', 'Total Paid', 'Discount', 'Due', 'Due Age (days)'];
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.retailerId || x.id || '', x.market, x.owner, x.bkash, x.target, x.soldQty, pctOf(x).toFixed(1), slabShort(x), x.saleAmt, x.cashPaid, x.due, x.due > 0 ? x.dueAge : 0].map(q).join(','))];
+  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.retailerId || x.id || '', x.market, x.owner, x.bkash, x.target, x.soldQty, pctOf(x).toFixed(1), slabShort(x), x.saleAmt, x.cashPaid, x.discount || 0, x.due, x.due > 0 ? x.dueAge : 0].map(q).join(','))];
   // BOM so Excel shows Bengali correctly
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
@@ -3258,6 +3407,7 @@ function renderTodaySummary() {
   const cols = list.filter(e => !(e.qty > 0 || e.saleAmount > 0));
   const qty = list.reduce((s, e) => s + e.qty, 0), sale = list.reduce((s, e) => s + e.saleAmount, 0), cash = list.reduce((s, e) => s + e.cashPaid, 0);
   const colCash = cols.reduce((s, e) => s + e.cashPaid, 0);
+  const disc = sumOf(list, discOf);
   const t = methodTotals(list);
   const bySr = {};
   list.forEach(e => { const r = bySr[e.dsr] || (bySr[e.dsr] = { qty: 0, sale: 0, cash: 0 }); r.qty += e.qty; r.sale += e.saleAmount; r.cash += e.cashPaid; });
@@ -3271,7 +3421,7 @@ function renderTodaySummary() {
       ${tile('আজকের সেল', `${qty.toLocaleString()} Pcs • ৳${sale.toLocaleString()}`, 'text-blue-700')}
       ${tile('আজকের মোট জমা', `৳${cash.toLocaleString()}`, 'text-emerald-700')}
       ${tile('এর মধ্যে ডিউ কালেকশন', `৳${colCash.toLocaleString()}`, 'text-amber-700')}
-      ${tile('আজ নতুন বাকি', `৳${(sale - cash).toLocaleString()}`, sale - cash > 0 ? 'text-rose-600' : 'text-slate-600')}
+      ${tile('আজ নতুন বাকি', `৳${(sale - cash - disc).toLocaleString()}${disc ? `<div class="text-[10px] text-fuchsia-700">ছাড় ৳${disc.toLocaleString()} বাদে</div>` : ''}`, sale - cash - disc > 0 ? 'text-rose-600' : 'text-slate-600')}
       ${tile('জমার ধরন', Object.entries(t).filter(([, v]) => v).map(([k, v]) => `${k}: ৳${v.toLocaleString()}`).join('<br>') || '-', 'text-slate-700 text-xs')}
     </div>
     ${Object.keys(bySr).length ? `<div class="text-[11px] text-slate-600 flex flex-wrap gap-x-4 gap-y-1">${Object.entries(bySr).map(([sr, r]) => `<span><strong>${sr}</strong>: ${r.qty} Pcs • সেল ৳${r.sale.toLocaleString()} • জমা ৳${r.cash.toLocaleString()}</span>`).join('')}</div>` : '<div class="text-[11px] text-slate-400">আজ এখনো কোনো এন্ট্রি হয়নি</div>'}`;
@@ -3281,7 +3431,7 @@ function renderTodaySummary() {
 function ledgerRowsWithBalance(key) {
   let bal = 0;
   return getScopedEntries().filter(e => e.lookupKey === key).sort(byOldest).map(e => {
-    if (e.status === 'Approved') bal += e.saleAmount - e.cashPaid;
+    if (e.status === 'Approved') bal += e.saleAmount - e.cashPaid - discOf(e);
     return { ...e, balance: bal };
   });
 }
@@ -3289,7 +3439,7 @@ function printLedger() {
   if (!activeLedgerKey) return;
   const st = getRetailerStats(activeLedgerKey);
   const rows = ledgerRowsWithBalance(activeLedgerKey);
-  const tr = rows.map(e => `<tr${e.status === 'Approved' ? '' : ' style="text-decoration:line-through;color:#94a3b8"'}><td>${e.date}</td><td>${esc(e.invoiceNo)}</td><td class="r">${e.qty}</td><td class="r">${e.saleAmount ? '৳' + e.saleAmount.toLocaleString() : '-'}</td><td class="r">${e.cashPaid ? '৳' + e.cashPaid.toLocaleString() + ' (' + (e.payMethod || 'Cash') + ')' : '-'}</td><td class="r"><b>${balText(e.balance)}</b></td><td>${esc(e.note || '')}</td></tr>`).join('');
+  const tr = rows.map(e => `<tr${e.status === 'Approved' ? '' : ' style="text-decoration:line-through;color:#94a3b8"'}><td>${e.date}</td><td>${esc(e.invoiceNo)}</td><td class="r">${e.qty}</td><td class="r">${e.saleAmount ? '৳' + e.saleAmount.toLocaleString() : '-'}</td><td class="r">${e.cashPaid ? '৳' + e.cashPaid.toLocaleString() + ' (' + (e.payMethod || 'Cash') + ')' : '-'}${discOf(e) ? '<br>ছাড় ৳' + discOf(e).toLocaleString() : ''}</td><td class="r"><b>${balText(e.balance)}</b></td><td>${esc(e.note || '')}</td></tr>`).join('');
   const w = window.open('', '_blank');
   if (!w) return alert('প্রিন্ট উইন্ডো খোলা যায়নি। ব্রাউজারে Pop-up চালু করুন।');
   w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Ledger - ${esc(st.name)}</title>
@@ -3300,7 +3450,7 @@ function printLedger() {
     <div class="sum"><span>দোকান: <b>${esc(st.name)}</b></span><span>বাজার: ${esc(st.market || '-')}</span><span>মালিক: ${esc(st.owner || '-')}</span><span>SR: ${esc(st.dsr || '-')}</span><span>মোবাইল: ${esc(st.bkash || '-')}</span></div>
     <table><thead><tr><th>তারিখ</th><th>মেমো</th><th class="r">পিস</th><th class="r">বিল</th><th class="r">জমা</th><th class="r">বাকি</th><th>নোট</th></tr></thead><tbody>${tr ||
       '<tr><td colspan="7">কোনো লেনদেন নেই</td></tr>'}
-    <tr class="tot"><td colspan="2">মোট</td><td class="r">${st.soldQty}</td><td class="r">৳${st.saleAmt.toLocaleString()}</td><td class="r">৳${st.cashPaid.toLocaleString()}</td><td class="r">${balText(st.due)}</td><td></td></tr></tbody></table>
+    <tr class="tot"><td colspan="2">মোট</td><td class="r">${st.soldQty}</td><td class="r">৳${st.saleAmt.toLocaleString()}</td><td class="r">৳${st.cashPaid.toLocaleString()}${st.discount ? '<br>ছাড় ৳' + st.discount.toLocaleString() : ''}</td><td class="r">${balText(st.due)}</td><td></td></tr></tbody></table>
     <script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
   w.document.close();
 }
@@ -3311,8 +3461,8 @@ function shareLedgerWA() {
   const last = rows.slice(-10);
   const lines = [`*মোহাম্মাদীয়া ডিজিটাল — লেজার স্টেটমেন্ট*`, `দোকান: ${st.name} (${st.market})`, `SR: ${st.dsr} • তারিখ: ${todayBD()}`, '----------------------------------'];
   if (rows.length > last.length) lines.push(`(শেষ ${last.length} টি লেনদেন)`);
-  last.forEach(e => lines.push(`${e.date} | ${e.invoiceNo} | ${e.qty ? e.qty + ' Pcs, বিল ৳' + e.saleAmount.toLocaleString() + ' | ' : ''}জমা ৳${e.cashPaid.toLocaleString()} | বাকি ${balText(e.balance)}`));
-  lines.push('----------------------------------', `মোট বিল: ৳${st.saleAmt.toLocaleString()}`, `মোট জমা: ৳${st.cashPaid.toLocaleString()}`, `*বর্তমান বাকি: ${balText(st.due)}*`);
+  last.forEach(e => lines.push(`${e.date} | ${e.invoiceNo} | ${e.qty ? e.qty + ' Pcs, বিল ৳' + e.saleAmount.toLocaleString() + ' | ' : ''}জমা ৳${e.cashPaid.toLocaleString()}${discOf(e) ? ` | ছাড় ৳${discOf(e).toLocaleString()}` : ''} | বাকি ${balText(e.balance)}`));
+  lines.push('----------------------------------', `মোট বিল: ৳${st.saleAmt.toLocaleString()}`, `মোট জমা: ৳${st.cashPaid.toLocaleString()}`, ...(st.discount ? [`মোট ছাড়: ৳${st.discount.toLocaleString()}`] : []), `*বর্তমান বাকি: ${balText(st.due)}*`);
   const phone = (st.bkash || '').replace(/\D/g, '');
   const waNum = phone.startsWith('01') ? '88' + phone : phone;
   window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
@@ -3345,7 +3495,7 @@ function renderLedgerModal() {
   document.getElementById('ledgerModalCards').innerHTML =
     card('Target / Sold', `${st.target} / ${st.soldQty} Pcs`, 'text-[#0E2A47]') +
     card('মোট বিল (Sale)', `৳${st.saleAmt.toLocaleString()}`, 'text-blue-700') +
-    card('মোট জমা (Paid)', `৳${st.cashPaid.toLocaleString()}`, 'text-emerald-700') +
+    card('মোট জমা (Paid)', `৳${st.cashPaid.toLocaleString()}${discNote(st.discount)}`, 'text-emerald-700') +
     card('বর্তমান বাকি (Due)', balText(st.due), st.due > 0 ? 'text-rose-600' : 'text-slate-600') +
     card('বাকির বয়স', st.due > 0 ? `${st.dueAge} দিন` : '-', 'text-rose-500');
   document.getElementById('ledgerAddBtn').classList.toggle('hidden', !admin);
@@ -3353,13 +3503,13 @@ function renderLedgerModal() {
   let bal = 0;
   const rows = tx.map(e => {
     const counted = e.status === 'Approved';
-    if (counted) bal += e.saleAmount - e.cashPaid;
+    if (counted) bal += e.saleAmount - e.cashPaid - discOf(e);
     return `
     <tr class="border-b hover:bg-slate-50 ${counted ? '' : 'line-through text-slate-400'}">
       <td class="p-2 whitespace-nowrap">${e.date}</td><td class="p-2 font-bold text-blue-800">${esc(e.invoiceNo)}</td>
-      <td class="p-2 text-right font-bold">${e.qty}</td>
+      <td class="p-2 text-right font-bold">${e.qty}${isDiscSale(e) && e.qty ? '<div class="text-[10px] font-bold text-fuchsia-700">💸 ডিসকাউন্ট</div>' : ''}</td>
       <td class="p-2 text-right">${e.saleAmount ? '৳' + e.saleAmount.toLocaleString() : '-'}</td>
-      <td class="p-2 text-right text-emerald-700 font-bold">${e.cashPaid ? '৳' + e.cashPaid.toLocaleString() + `<div class="text-[10px] font-semibold text-slate-500">${payLabel(e.payMethod)}</div>` : '-'}</td>
+      <td class="p-2 text-right text-emerald-700 font-bold">${e.cashPaid ? '৳' + e.cashPaid.toLocaleString() + `<div class="text-[10px] font-semibold text-slate-500">${payLabel(e.payMethod)}</div>` : (discOf(e) ? '' : '-')}${discOf(e) ? `<div class="text-[10px] font-bold text-fuchsia-700">ছাড় ৳${discOf(e).toLocaleString()}</div>` : ''}</td>
       <td class="p-2 text-right font-extrabold ${bal > 0 ? 'text-rose-600' : 'text-slate-600'}">${balText(bal)}${counted ? '' : ' <span class="no-underline text-[10px]">(Rejected — হিসাবের বাইরে)</span>'}</td>
       <td class="p-2 text-slate-500">${esc(e.note || '')}</td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
@@ -3371,13 +3521,13 @@ function renderLedgerModal() {
   document.getElementById('ledgerModalBody').innerHTML = rows.join('') +
     (tx.length ? `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300">
       <td class="p-2" colspan="2">মোট (${tx.length} টি লেনদেন)</td><td class="p-2 text-right">${st.soldQty}</td>
-      <td class="p-2 text-right text-blue-700">৳${st.saleAmt.toLocaleString()}</td><td class="p-2 text-right text-emerald-700">৳${st.cashPaid.toLocaleString()}</td>
+      <td class="p-2 text-right text-blue-700">৳${st.saleAmt.toLocaleString()}</td><td class="p-2 text-right text-emerald-700">৳${st.cashPaid.toLocaleString()}${discNote(st.discount)}</td>
       <td class="p-2 text-right ${st.due > 0 ? 'text-rose-600' : ''}">${balText(st.due)}</td><td colspan="2"></td></tr>`
       : '<tr><td colspan="8" class="p-4 text-center text-slate-400">এই রিটেইলারের কোনো লেনদেন নেই</td></tr>');
 }
 
 function dueReminderText(st) {
-  return `*মোহাম্মাদীয়া ডিজিটাল — বকেয়া ও অফার রিমাইন্ডার*\nদোকান: ${st.name} (${st.market})\nSR: ${st.dsr}\nমোট লিফটিং: ${st.soldQty} Pcs\nমোট বিল: ৳${st.saleAmt.toLocaleString()}\nমোট জমা: ৳${st.cashPaid.toLocaleString()}\n*বর্তমান বকেয়া: ৳${st.due.toLocaleString()}*${st.due > 0 && st.dueAge ? `\n(${st.dueAge} দিন ধরে বাকি)` : ''}\n\nঅনুগ্রহ করে দ্রুত বকেয়া পরিশোধ করুন। ধন্যবাদ।`;
+  return `*মোহাম্মাদীয়া ডিজিটাল — বকেয়া ও অফার রিমাইন্ডার*\nদোকান: ${st.name} (${st.market})\nSR: ${st.dsr}\nমোট লিফটিং: ${st.soldQty} Pcs\nমোট বিল: ৳${st.saleAmt.toLocaleString()}\nমোট জমা: ৳${st.cashPaid.toLocaleString()}${st.discount ? `\nমোট ছাড়: ৳${st.discount.toLocaleString()}` : ''}\n*বর্তমান বকেয়া: ৳${st.due.toLocaleString()}*${st.due > 0 && st.dueAge ? `\n(${st.dueAge} দিন ধরে বাকি)` : ''}\n\nঅনুগ্রহ করে দ্রুত বকেয়া পরিশোধ করুন। ধন্যবাদ।`;
 }
 function sendRetailerWA(lookupKey) {
   const st = getRetailerStats(lookupKey);
@@ -3633,10 +3783,11 @@ function renderSRLeaderboardAndRecovery() {
     const sold = srMonthSold(sr);
     const bill = app.reduce((s, e) => s + e.saleAmount, 0);
     const cash = app.reduce((s, e) => s + e.cashPaid, 0);
+    const disc = sumOf(app, discOf);
     const lotWins = lotteryWinners.filter(w => w.dsr === sr).length;
     const achPct = tgt ? (sold / tgt) * 100 : 0;
-    const colPct = bill > 0 ? Math.min((cash / bill) * 100, 100) : 100;
-    return { sr, tgt, sold, bill, cash, due: bill - cash, lotWins, achPct, colPct };
+    const colPct = bill > 0 ? Math.min(((cash + disc) / bill) * 100, 100) : 100;
+    return { sr, tgt, sold, bill, cash, due: bill - cash - disc, lotWins, achPct, colPct };
   }).sort((a, b) => b.achPct - a.achPct);
 
   const medals = ['🥇', '🥈', '🥉', '4️⃣'];
@@ -3678,6 +3829,7 @@ function renderSRSummary() {
     const sold = srMonthSold(sr);
     const bill = app.reduce((s, e) => s + e.saleAmount, 0);
     const cash = app.reduce((s, e) => s + e.cashPaid, 0);
+    const disc = sumOf(app, discOf);
     const pct = tgt ? Math.min((sold / tgt) * 100, 100) : 0;
     return `
       <div class="border border-slate-200 rounded-xl p-4 space-y-2">
@@ -3685,7 +3837,7 @@ function renderSRSummary() {
         <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
         <div class="grid grid-cols-3 gap-2 text-xs pt-1">
           <div>Target: <strong>${tgt}</strong></div><div>Sold: <strong class="text-emerald-700">${sold}</strong></div><div>Rem: <strong>${Math.max(tgt - sold, 0)}</strong></div>
-          <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong></div><div>Due: <strong class="text-rose-600">৳${(bill - cash).toLocaleString()}</strong></div>
+          <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong>${discNote(disc)}</div><div>Due: <strong class="text-rose-600">৳${(bill - cash - disc).toLocaleString()}</strong></div>
         </div>
       </div>
     `;
@@ -3714,17 +3866,18 @@ function renderClosingText() {
   const isCum = document.getElementById('closingCumulative').checked;
   const srs = admin ? FP_SRS : [u.dsr];
   let lines = [`*মোহাম্মাদীয়া ডিজিটাল — Daily Closing Summary*`, `তারিখ: ${selDate} (${isCum ? 'Cumulative Approved' : 'Selected Date'})`, `----------------------------------`];
-  let gQty = 0, gBill = 0, gCash = 0, gDue = 0;
+  let gQty = 0, gBill = 0, gCash = 0, gDisc = 0, gDue = 0;
   srs.forEach(sr => {
     const list = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (isCum || e.date === selDate));
     const qty = list.reduce((s, e) => s + e.qty, 0);
     const bill = list.reduce((s, e) => s + e.saleAmount, 0);
     const cash = list.reduce((s, e) => s + e.cashPaid, 0);
-    gQty += qty; gBill += bill; gCash += cash; gDue += (bill - cash);
-    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()} | বাকি: ৳${(bill - cash).toLocaleString()} | ইনসেনটিভ: ৳${(qty * 2).toLocaleString()}`);
+    const disc = sumOf(list, discOf);
+    gQty += qty; gBill += bill; gCash += cash; gDisc += disc; gDue += (bill - cash - disc);
+    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()}${disc ? ` | ছাড়: ৳${disc.toLocaleString()}` : ''} | বাকি: ৳${(bill - cash - disc).toLocaleString()} | ইনসেনটিভ: ৳${(qty * 2).toLocaleString()}`);
   });
   if (admin) {
-    lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)}`);
+    lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()}${gDisc ? ` | *ছাড়:* ৳${gDisc.toLocaleString()}` : ''} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)}`);
   }
   document.getElementById('closingTextArea').value = lines.join('\n');
   renderClosingImage();
@@ -3980,6 +4133,7 @@ function renderHome() {
     ['cash', '💵', 'SR ক্যাশ'],
     admin && ['msgs', '📨', 'আজকের মেসেজ'],
     ['offer', '🎁', 'অফার'],
+    ['disc', '💸', 'ক্যাশ ডিসকাউন্ট'],
     ['incentive', '💰', 'ইনসেনটিভ'],
     ['summary', '📊', 'সামারি']
   ].filter(Boolean);
@@ -4247,6 +4401,8 @@ function showMemo(entryId) {
     <div class="flex justify-between"><span>Sale Qty:</span><strong>${e.qty} Pcs</strong></div>
     <div class="flex justify-between"><span>Bill Amount:</span><strong>৳${e.saleAmount.toLocaleString()}</strong></div>
     <div class="flex justify-between"><span>Cash Paid:</span><strong class="text-emerald-700">৳${e.cashPaid.toLocaleString()}${e.cashPaid ? ` (${e.payMethod || 'Cash'})` : ''}</strong></div>
+    ${discOf(e) ? `<div class="flex justify-between"><span>Cash Discount (ছাড়):</span><strong class="text-fuchsia-700">৳${discOf(e).toLocaleString()}</strong></div>` : ''}
+    ${e.qty ? `<div class="flex justify-between"><span>Offer:</span><strong>${isDiscSale(e) ? '💸 ক্যাশ ডিসকাউন্ট' : '🛢️ তেল অফার'}</strong></div>` : ''}
     <div class="flex justify-between"><span>Total Due:</span><strong class="text-rose-600">৳${st.due.toLocaleString()}</strong></div>
   `;
   document.getElementById('memoModal').classList.remove('hidden');
@@ -4254,7 +4410,7 @@ function showMemo(entryId) {
 
 function memoText(e) {
   const st = getRetailerStats(e.lookupKey);
-  return `*মোহাম্মাদীয়া ডিজিটাল — মেমো*\nMemo: ${e.invoiceNo}\nদোকান: ${e.retailerName}\nপরিমাণ: ${e.qty} Pcs | বিল: ৳${e.saleAmount} | জমা: ৳${e.cashPaid}${e.cashPaid ? ` (${e.payMethod || 'Cash'})` : ''} | বাকি: ৳${st.due}`;
+  return `*মোহাম্মাদীয়া ডিজিটাল — মেমো*\nMemo: ${e.invoiceNo}\nদোকান: ${e.retailerName}\nপরিমাণ: ${e.qty} Pcs | বিল: ৳${e.saleAmount} | জমা: ৳${e.cashPaid}${e.cashPaid ? ` (${e.payMethod || 'Cash'})` : ''}${discOf(e) ? ` | ছাড়: ৳${discOf(e)}` : ''} | বাকি: ৳${st.due}`;
 }
 function shareMemoWhatsApp() {
   if (!activeMemoEntry) return;

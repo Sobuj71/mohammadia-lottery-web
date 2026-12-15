@@ -101,6 +101,10 @@ function isWeakPin(pin) {
   return '0123456789'.includes(p) || '9876543210'.includes(p);
 }
 
+// A sale is under the oil offer unless it was marked cash discount; a discount is never below 0
+const offerTypeOf = (v) => (String(v || '').toUpperCase() === 'DISC' ? 'DISC' : 'OIL');
+const discountOf = (v) => Math.max(0, Math.round((Number(v) || 0) * 100) / 100);
+
 // ---------- auth tables ----------
 let authReady = false;
 async function ensureAuthTables(db) {
@@ -132,6 +136,10 @@ async function ensureAuthTables(db) {
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
   // PIN status per user: '' = not known yet, 'default' = still a first/weak PIN, 'custom' = changed (shown in 🔑 PINs)
   try { await db.prepare("ALTER TABLE users ADD COLUMN pin_status TEXT DEFAULT ''").run(); } catch (_) {}
+  // Which offer a sale is under: 'OIL' (oil offer: slabs + lottery) or 'DISC' (cash discount, typed by hand per sale).
+  // Every sale made before this existed is an oil-offer sale with no discount, so no old number changes.
+  try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN offer_type TEXT DEFAULT 'OIL'").run(); } catch (_) {}
+  try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN discount REAL DEFAULT 0").run(); } catch (_) {}
   // Admins enter every sale themselves, so there is no approval step: older entries left Pending are approved once.
   try { await db.prepare("UPDATE daily_sales SET status = 'Approved' WHERE status IS NULL OR status = '' OR status = 'Pending'").run(); } catch (_) {}
   authReady = true;
@@ -203,7 +211,8 @@ async function buildState(db, user) {
     dsr: e.dsr || '', retailerName: e.retailer_name || '', market: e.market || '',
     qty: Number(e.sale_pcs) || 0, saleAmount: Number(e.sale_amount) || 0, cashPaid: Number(e.cash_paid) || 0,
     invoiceNo: e.invoice_no || '', status: e.status || 'Approved', enteredBy: e.entered_by || '',
-    approvedBy: e.approved_by || '', note: e.note || '', payMethod: e.pay_method || 'Cash'
+    approvedBy: e.approved_by || '', note: e.note || '', payMethod: e.pay_method || 'Cash',
+    offerType: offerTypeOf(e.offer_type), discount: Number(e.discount) || 0
   }));
 
   const gifts = {};
@@ -355,7 +364,7 @@ export default {
         const [winR, giftR, eligR] = await Promise.all([
           db.prepare('SELECT * FROM lottery_winners ORDER BY draw_date ASC').all(),
           db.prepare("SELECT * FROM lottery_gifts WHERE id LIKE 'DEC31-%'").all(),
-          db.prepare("SELECT COUNT(*) AS n FROM (SELECT retailer_key FROM daily_sales WHERE status = 'Approved'  AND sale_date BETWEEN ? AND ? GROUP BY retailer_key HAVING SUM(sale_pcs) >= ?)").bind(camp.start, camp.end, Number(camp.lotteryMinPcs) || 5).first()
+          db.prepare("SELECT COUNT(*) AS n FROM (SELECT retailer_key FROM daily_sales WHERE status = 'Approved' AND COALESCE(offer_type, 'OIL') != 'DISC' AND sale_date BETWEEN ? AND ? GROUP BY retailer_key HAVING SUM(sale_pcs) >= ?)").bind(camp.start, camp.end, Number(camp.lotteryMinPcs) || 5).first()
         ]);
         const winners = (winR.results || []).map(mapWinner).map(w => ({
           date: w.date, tier: w.tier, dsr: w.dsr, retailerName: w.retailerName, market: w.market,
@@ -541,14 +550,15 @@ export default {
         }
         if (Array.isArray(b.entries) && b.entries.length) {
           const eStmt = db.prepare(`
-            INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note, pay_method)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note, pay_method, offer_type, discount)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(entry_id) DO UPDATE SET status = excluded.status, approved_by = excluded.approved_by
           `);
           const eBatch = b.entries.map(e => eStmt.bind(
             e.id, e.date, e.lookupKey, e.retailerId || '', e.dsr || '', e.retailerName || '', e.market || '',
             Number(e.qty) || 0, Number(e.saleAmount) || 0, Number(e.cashPaid) || 0, e.invoiceNo || '',
-            e.status === 'Rejected' ? 'Rejected' : 'Approved', e.enteredBy || actor, e.approvedBy || actor, e.note || '', payMethodOf(e.payMethod)
+            e.status === 'Rejected' ? 'Rejected' : 'Approved', e.enteredBy || actor, e.approvedBy || actor, e.note || '', payMethodOf(e.payMethod),
+            offerTypeOf(e.offerType), discountOf(e.discount)
           ));
           for (let i = 0; i < eBatch.length; i += 50) await db.batch(eBatch.slice(i, i + 50));
         }
@@ -561,11 +571,12 @@ export default {
         const deny = adminOnly(); if (deny) return deny;
         const p = await request.json();
         await db.prepare(`
-          INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note, pay_method)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO daily_sales (entry_id, sale_date, retailer_key, retailer_id, dsr, retailer_name, market, sale_pcs, sale_amount, cash_paid, invoice_no, status, entered_by, approved_by, note, pay_method, offer_type, discount)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(p.id, p.date, p.lookupKey, p.retailerId || '', p.dsr, p.retailerName, p.market || '', Number(p.qty) || 0,
-                Number(p.saleAmount) || 0, Number(p.cashPaid) || 0, p.invoiceNo || '', 'Approved', actor, actor, p.note || '', payMethodOf(p.payMethod)).run();
-        await audit(actor, 'SALE_ENTRY', `${p.invoiceNo} - ${p.retailerName}`, `${p.qty} Pcs, ৳${p.saleAmount}`);
+                Number(p.saleAmount) || 0, Number(p.cashPaid) || 0, p.invoiceNo || '', 'Approved', actor, actor, p.note || '', payMethodOf(p.payMethod),
+                offerTypeOf(p.offerType), discountOf(p.discount)).run();
+        await audit(actor, 'SALE_ENTRY', `${p.invoiceNo} - ${p.retailerName}`, `${p.qty} Pcs, ৳${p.saleAmount}${offerTypeOf(p.offerType) === 'DISC' ? ' | Cash discount' : ''}${discountOf(p.discount) ? `, Discount ৳${discountOf(p.discount)}` : ''}`);
         return json({ success: true });
       }
 
@@ -582,7 +593,7 @@ export default {
         const b = await request.json();
         const old = await db.prepare('SELECT * FROM daily_sales WHERE entry_id = ?').bind(b.entryId).first();
         if (!old) return json({ error: 'Entry not found' }, 404);
-        const oldInfo = `${old.sale_date} | ${old.invoice_no} | ${old.sale_pcs} Pcs | Sale ${old.sale_amount} | Paid ${old.cash_paid} | ${old.status}`;
+        const oldInfo = `${old.sale_date} | ${old.invoice_no} | ${old.sale_pcs} Pcs | Sale ${old.sale_amount} | Paid ${old.cash_paid} | Disc ${Number(old.discount) || 0} | ${offerTypeOf(old.offer_type)} | ${old.status}`;
         if (path === '/api/entry/delete') {
           await db.prepare('DELETE FROM daily_sales WHERE entry_id = ?').bind(b.entryId).run();
           await audit(actor, 'ENTRY_DELETE', `${b.entryId} - ${old.retailer_name}`, `Deleted: ${oldInfo}`);
@@ -598,15 +609,15 @@ export default {
         }
         await db.prepare(`
           UPDATE daily_sales SET sale_date = ?, invoice_no = ?, sale_pcs = ?, sale_amount = ?, cash_paid = ?, status = ?, note = ?, approved_by = ?,
-            retailer_key = ?, retailer_id = ?, dsr = ?, retailer_name = ?, market = ?, pay_method = ?
+            retailer_key = ?, retailer_id = ?, dsr = ?, retailer_name = ?, market = ?, pay_method = ?, offer_type = ?, discount = ?
           WHERE entry_id = ?
         `).bind(b.date || old.sale_date, b.invoiceNo ?? old.invoice_no, Number(b.qty) || 0, Number(b.saleAmount) || 0,
                 Number(b.cashPaid) || 0, status, b.note ?? old.note, actor,
                 shop.retailer_key, shop.retailer_id, shop.dsr, shop.retailer_name, shop.market,
-                payMethodOf(b.payMethod || old.pay_method), b.entryId).run();
+                payMethodOf(b.payMethod || old.pay_method), offerTypeOf(b.offerType ?? old.offer_type), discountOf(b.discount ?? old.discount), b.entryId).run();
         const moved = shop.retailer_key !== old.retailer_key ? ` | Shop: ${old.retailer_name} -> ${shop.retailer_name}` : '';
         await audit(actor, 'ENTRY_EDIT', `${b.entryId} - ${shop.retailer_name}`,
-          `Before: ${oldInfo} -> After: ${b.date} | ${b.invoiceNo} | ${Number(b.qty) || 0} Pcs | Sale ${Number(b.saleAmount) || 0} | Paid ${Number(b.cashPaid) || 0} | ${status}${moved}`);
+          `Before: ${oldInfo} -> After: ${b.date} | ${b.invoiceNo} | ${Number(b.qty) || 0} Pcs | Sale ${Number(b.saleAmount) || 0} | Paid ${Number(b.cashPaid) || 0} | Disc ${discountOf(b.discount ?? old.discount)} | ${offerTypeOf(b.offerType ?? old.offer_type)} | ${status}${moved}`);
         return json({ success: true });
       }
 
@@ -877,7 +888,9 @@ export default {
     const wonRows = await db.prepare("SELECT lookup_key FROM lottery_winners WHERE (tier_label IS NULL OR tier_label = '') AND draw_date BETWEEN ? AND ?").bind(camp.start, camp.end).all();
     const wonSet = new Set((wonRows.results || []).map(r => r.lookup_key));
 
-    const salesRows = await db.prepare("SELECT retailer_key, sale_pcs FROM daily_sales WHERE status = 'Approved' AND sale_date BETWEEN ? AND ?").bind(camp.start, todayStr).all();
+    await ensureAuthTables(db);   // makes sure the offer_type column exists
+    // Only oil-offer sales count for the lottery (cash-discount sales do not)
+    const salesRows = await db.prepare("SELECT retailer_key, sale_pcs FROM daily_sales WHERE status = 'Approved' AND COALESCE(offer_type, 'OIL') != 'DISC' AND sale_date BETWEEN ? AND ?").bind(camp.start, todayStr).all();
     const qtyMap = {};
     (salesRows.results || []).forEach(s => { qtyMap[s.retailer_key] = (qtyMap[s.retailer_key] || 0) + (Number(s.sale_pcs) || 0); });
 
