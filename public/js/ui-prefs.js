@@ -6,8 +6,30 @@ const UI_THEMES = [
   { id: 'classic', name: 'ক্লাসিক নীল', note: 'আগের ডিজাইন',                 sw: ['#0E2A47', '#F3F6FA', '#FFFFFF', '#1E6FD9'], meta: '#0E2A47' },
   { id: 'sage',    name: 'সবুজ বাগান',  note: 'হালকা সবুজ, শান্ত',             sw: ['#1F3D2E', '#EEF3EE', '#FFFFFF', '#2F7A55'], meta: '#1F3D2E' },
   { id: 'dark',    name: 'রাতের মোড',   note: 'চোখের আরাম, অন্ধকারে',          sw: ['#0B1220', '#0F172A', '#182235', '#3B82F6'], meta: '#0B1220' },
-  { id: 'receipt', name: 'পরিষ্কার রসিদ', note: 'সাদা কাগজ, পাতলা রেখা, কালো লেখা', sw: ['#FFFFFF', '#F4F4F5', '#E4E4E7', '#18181B'], meta: '#FFFFFF' }
+  { id: 'receipt', name: 'পরিষ্কার রসিদ', note: 'সাদা কাগজ, পাতলা রেখা, কালো লেখা', sw: ['#FFFFFF', '#F4F4F5', '#E4E4E7', '#18181B'], meta: '#FFFFFF' },
+  { id: 'glass',   name: 'লিকুইড গ্লাস',  note: 'ছবির উপর ঘষা কাচ, নিজের ছবিও দেওয়া যায়',
+    sw: ['rgba(255,255,255,.45)', 'linear-gradient(180deg,#F3D9B8,#D9A27C 55%,#7A5E4C)', 'rgba(255,255,255,.6)', '#1C1917'], meta: '#C9A27E' }
 ];
+// Liquid glass: the picture behind the glass. A photo the user picks is made smaller and kept on this device only.
+const GLASS_BG_KEY = 'md_ui_bg';
+function applyGlassPhoto() {
+  const root = document.documentElement, img = uiPrefs.theme === 'glass' ? localStorage.getItem(GLASS_BG_KEY) : '';
+  if (img) root.style.setProperty('--glass-photo', `url("${img}")`); else root.style.removeProperty('--glass-photo');
+}
+function pickGlassPhoto(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const scale = Math.min(1, 1600 / Math.max(im.width, im.height));
+    const c = document.createElement('canvas'); c.width = Math.round(im.width * scale); c.height = Math.round(im.height * scale);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    try { localStorage.setItem(GLASS_BG_KEY, c.toDataURL('image/jpeg', 0.72)); } catch (e) { return alert('ছবিটা অনেক বড়, ছোট একটা ছবি দিন।'); }
+    applyGlassPhoto(); renderUiPanel();
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); alert('ছবিটা খোলা গেল না।'); };
+  im.src = url;
+}
+function resetGlassPhoto() { localStorage.removeItem(GLASS_BG_KEY); applyGlassPhoto(); renderUiPanel(); }
 const UI_ACCENTS = ['', '#2F6B4F', '#1E6FD9', '#0F766E', '#7C3AED', '#C2410C', '#BE123C', '#B45309', '#334155'];
 const UI_DEFAULTS = { theme: 'paper', accent: '', sound: true, volume: 60 };
 let uiPrefs = { ...UI_DEFAULTS, ...(() => { try { return JSON.parse(localStorage.getItem('md_ui') || '{}'); } catch (_) { return {}; } })() };
@@ -27,6 +49,7 @@ function applyUiPrefs() {
   const root = document.documentElement;
   const theme = UI_THEMES.find(t => t.id === uiPrefs.theme) || UI_THEMES[0];
   root.setAttribute('data-theme', theme.id);
+  applyGlassPhoto();
   ['--accent', '--accent-dark', '--accent-soft', '--accent-soft-2'].forEach(k => root.style.removeProperty(k));
   const vars = accentVars(uiPrefs.accent);
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
@@ -107,6 +130,13 @@ function renderUiPanel() {
   box.innerHTML = `
     <div class="text-xs font-bold text-slate-700 mb-1.5">থিম</div>
     <div class="grid grid-cols-2 gap-2">${UI_THEMES.map(themeCard).join('')}</div>
+    ${uiPrefs.theme === 'glass' ? `<div class="text-xs font-bold text-slate-700 mt-4 mb-1.5">কাচের পেছনের ছবি</div>
+    <div class="flex items-center gap-2">
+      <label class="flex-1 text-center bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-bold cursor-pointer">🖼️ নিজের ছবি বাছুন
+        <input type="file" accept="image/*" class="sr-only" onchange="pickGlassPhoto(this)"></label>
+      ${localStorage.getItem(GLASS_BG_KEY) ? '<button type="button" onclick="resetGlassPhoto()" class="flex-1 bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-bold">ডিফল্ট দৃশ্য</button>' : ''}
+    </div>
+    <div class="text-[10px] text-slate-500 mt-1">ছবি না দিলে সূর্যাস্তের একটা দৃশ্য থাকে। ছবিটা শুধু এই ফোন/কম্পিউটারে থাকে।</div>` : ''}
     <div class="text-xs font-bold text-slate-700 mt-4 mb-1.5">মূল রং (বোতাম ও হাইলাইট)</div>
     <div class="flex flex-wrap gap-2 items-center">${UI_ACCENTS.map(sw).join('')}
       <label class="w-8 h-8 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer text-sm" title="নিজের রং বাছুন">🎨

@@ -11,7 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Theme and accent chosen on this device (js/ui-prefs.js), put on the page before it draws -->
 <script>(function(){var r=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem('md_ui')||'{}')}catch(e){}
-r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var k in v)r.style.setProperty(k,v[k]);})();</script>
+r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var k in v)r.style.setProperty(k,v[k]);
+if(p.theme==='glass'){var b=localStorage.getItem('md_ui_bg');if(b)r.style.setProperty('--glass-photo','url("'+b+'")');}})();</script>
 <style>
   body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F3F6FA; color: #102033; }
   h1, h2, h3, .font-display { font-family: 'Baloo Da 2', 'Hind Siliguri', 'Inter', sans-serif; letter-spacing: 0; }

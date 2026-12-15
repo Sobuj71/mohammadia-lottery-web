@@ -247,3 +247,55 @@ html[data-theme="receipt"] #headerAvatar, html[data-theme="receipt"] .bg-\[\#F26
 /* dark tiles inside the page (the incentive figure) stay dark ink with light text; the live badge keeps its colour */
 html[data-theme="receipt"] main .bg-\[\#0E2A47\] { background-color: #18181B; }
 html[data-theme="receipt"] #syncBadge.bg-emerald-600 { background-color: #15803D; }
+
+/* ---- Liquid glass: frosted glass panels over a picture. The big panels (sidebar, header, page sections, dialogs) blur
+   what is behind them; small cards inside are plain see-through white, so slow phones only blur a few layers.
+   The picture is a sunset room scene drawn in CSS, or the user's own photo (--glass-photo, set by js/ui-prefs.js). ---- */
+html[data-theme="glass"] {
+  --page-bg: #D9BFA4; --ink: #1C1917; --accent: #1C1917; --accent-dark: #000000; --accent-soft: rgba(255,255,255,.55); --accent-soft-2: rgba(255,255,255,.72);
+  --nav-bg: rgba(255,255,255,.30); --nav-text: #292524; --nav-hover: rgba(255,255,255,.38); --nav-active-bg: rgba(255,255,255,.78); --nav-active-text: #0C0A09; --nav-active-bar: transparent;
+  --card-bg: rgba(255,255,255,.46); --card-border: rgba(255,255,255,.62); --muted-bg: rgba(255,255,255,.34); --muted-bg-2: rgba(255,255,255,.5);
+  --line: rgba(28,25,23,.10); --line-2: rgba(28,25,23,.18); --header-bg: rgba(255,255,255,.34); --warm: #C2410C; --good: #166534;
+  --row-hover: rgba(255,255,255,.4); --input-bg: rgba(255,255,255,.6);
+  --head-font: 'Inter', 'Hind Siliguri', sans-serif;
+  --sig-track: rgba(28,25,23,.12); --sig-from: #F59E0B; --sig-to: #EA580C; --sig-low: #B91C1C;
+  --glass-scene: radial-gradient(ellipse 60% 38% at 70% 58%, rgba(255,214,160,.85), transparent 70%),
+    linear-gradient(180deg, #EAD9C6 0%, #F1D2AE 30%, #E6B48A 48%, #D3A784 57%, #C29A7C 66%, #B08C72 82%, #A07F68 100%);
+}
+html[data-theme="glass"] body, html[data-theme="glass"] #loginGate {
+  background-color: var(--page-bg); background-image: var(--glass-photo, var(--glass-scene));
+  background-size: cover; background-position: center; background-attachment: fixed;
+}
+html[data-theme="glass"] #sideNav, html[data-theme="glass"] header.sticky, html[data-theme="glass"] main section.bg-white,
+html[data-theme="glass"] .fixed > .bg-white, html[data-theme="glass"] #loginGate > div,
+html[data-theme="glass"] main section.grid.bg-slate-200, html[data-theme="glass"] #homeQuick > button {
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 12px 32px rgba(28,25,23,.14);
+}
+html[data-theme="glass"] .fixed > .bg-white, html[data-theme="glass"] #loginGate > div { background-color: rgba(255,255,255,.62); }
+html[data-theme="glass"] #sideNav { color: var(--ink); }
+html[data-theme="glass"] #sideNav .text-slate-300 { color: #57534E; }
+html[data-theme="glass"] #sideNav .border-white\/10 { border-color: rgba(28,25,23,.10); }
+html[data-theme="glass"] .side-item.active { box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(28,25,23,.10); }
+@media (min-width: 1024px) {
+  html[data-theme="glass"] #sideNav { top: 12px; left: 12px; height: calc(100% - 24px); width: 15rem; border-radius: 22px; }
+  html[data-theme="glass"] header.sticky { margin: 10px 14px 0 10px; border-radius: 18px; }
+}
+html[data-theme="glass"] main section.bg-white { border-radius: 22px; }
+html[data-theme="glass"] main .shadow, html[data-theme="glass"] main .shadow-sm, html[data-theme="glass"] main .shadow-md { box-shadow: none; }
+html[data-theme="glass"] table thead tr { background: rgba(255,255,255,.35) !important; }
+html[data-theme="glass"] h2, html[data-theme="glass"] h3 { font-weight: 600; }
+/* buttons: black like the video's main button; dark tiles stay dark glass */
+html[data-theme="glass"] .bg-emerald-600, html[data-theme="glass"] .bg-emerald-700, html[data-theme="glass"] .bg-blue-700 { background-color: var(--accent); }
+html[data-theme="glass"] .hover\:bg-emerald-500:hover, html[data-theme="glass"] .hover\:bg-emerald-600:hover { background-color: #000; }
+html[data-theme="glass"] #syncBadge.bg-emerald-600 { background-color: #15803D; }
+html[data-theme="glass"] main .bg-\[\#0E2A47\] { background-color: rgba(28,25,23,.78); }
+html[data-theme="glass"] #headerAvatar, html[data-theme="glass"] .bg-\[\#F26B1D\] { background: rgba(255,255,255,.8); color: #1C1917; }
+html[data-theme="glass"] .bg-black\/60 { background-color: rgba(28,25,23,.35); }
+/* phones that turn transparency down get solid panels */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="glass"] #sideNav, html[data-theme="glass"] header.sticky, html[data-theme="glass"] main section.bg-white, html[data-theme="glass"] .fixed > .bg-white {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #F7F2EC; }
+}
+html[data-theme="glass"] main section.grid.bg-slate-200 { background-color: rgba(255,255,255,.3); }
+html[data-theme="glass"] #homeQuick > button:not(.bg-\[\#1E6FD9\]) { background-color: rgba(255,255,255,.5); }
