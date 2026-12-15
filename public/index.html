@@ -166,6 +166,7 @@
             <h3 class="font-display text-base font-bold text-[#0E2A47]">এই মাসের টার্গেট সিগন্যাল</h3>
             <span id="homeFpNote" class="text-[11px] text-slate-500"></span>
           </div>
+          <div id="homeFpAdmin" class="hidden flex flex-wrap items-center gap-2 mb-2 text-xs"></div>
           <div id="homeFpTable" class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-2.5"></div>
         </div>
       </section>
@@ -1035,7 +1036,7 @@
     <div class="border-t pt-3 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 class="text-xs font-extrabold text-[#0E2A47]">🖼️ টার্গেট বনাম অর্জন — ছবি (WhatsApp গ্রুপের জন্য)</h4>
-        <button id="btnFpTargets" onclick="editFpTargets()" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">🎯 মাসের টার্গেট সেট</button>
+        <button id="btnFpTargets" onclick="editFpTargets((document.getElementById('closingDate').value || todayBD()).slice(0, 7))" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">🎯 মাসের টার্গেট সেট</button>
       </div>
       <img id="closingImgPreview" alt="Closing image" class="w-full rounded-lg border border-slate-300 bg-slate-100" />
       <div class="flex flex-wrap gap-2">
@@ -1047,6 +1048,27 @@
 </div>
 
 <!-- PIN MANAGER MODAL -->
+<div id="fpTargetModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+  <form onsubmit="saveFpTargetForm(event)" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#0E2A47]">🎯 SR মাসিক টার্গেট</h3>
+      <button type="button" onclick="document.getElementById('fpTargetModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <div>
+      <label class="block font-bold mb-1">কোন মাসের টার্গেট</label>
+      <input type="month" id="fpMonth" required onchange="fillFpTargetForm()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
+      <div id="fpMonthNote" class="text-[11px] mt-1"></div>
+    </div>
+    <div id="fpRows" class="space-y-2"></div>
+    <div class="flex items-center justify-between bg-[#EAF1FB] rounded-lg px-3 py-2 font-bold text-[#0E2A47]"><span>মোট টার্গেট</span><span id="fpTotal" class="tnum">0 পিস</span></div>
+    <div class="flex gap-2 pt-1">
+      <button type="button" onclick="document.getElementById('fpTargetModal').classList.add('hidden')" class="flex-1 bg-slate-200 font-bold py-2 rounded-lg">বাতিল</button>
+      <button type="submit" class="flex-[2] bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg">💾 টার্গেট সেভ</button>
+    </div>
+    <div id="fpSavedList" class="border-t pt-2 text-[11px] text-slate-600 space-y-1"></div>
+  </form>
+</div>
+
 <div id="recycleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
@@ -1530,7 +1552,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['fpTargetModal', 'recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -3978,6 +4000,16 @@ function renderHome() {
     </div>`).join('');
   if (!D.total.target && admin) box.innerHTML = `<div class="col-span-2 xl:col-span-4 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-600">${D.label}-এর টার্গেট এখনো সেট করা হয়নি। <button type="button" onclick="editFpTargets('${D.month}')" class="ml-1 bg-[#1E6FD9] text-white font-bold px-3 py-1.5 rounded-lg">🎯 টার্গেট সেট করুন</button></div>`;
   else if (!D.total.target) box.innerHTML = `<div class="col-span-2 xl:col-span-4 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-500">${D.label}-এর টার্গেট এখনো সেট করা হয়নি।</div>`;
+  const fa = document.getElementById('homeFpAdmin');
+  if (fa) {
+    fa.classList.toggle('hidden', !admin);
+    if (admin) {
+      const nm = nextMonthOf(D.month), nset = fpTargets[nm];
+      const nTot = nset ? FP_SRS.reduce((a, sr) => a + (Number(nset[sr]) || 0), 0) : 0;
+      fa.innerHTML = `<button type="button" onclick="editFpTargets('${D.month}')" class="bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] font-bold px-3 py-1.5 rounded-lg">🎯 ${monthNameBn(D.month).split(' ')[0]} মাসের টার্গেট বদলান</button>
+        <button type="button" onclick="editFpTargets('${nm}')" class="${nset ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-[#1E6FD9] hover:bg-[#185CB5] text-white'} font-bold px-3 py-1.5 rounded-lg">${nset ? `✓ ${monthNameBn(nm).split(' ')[0]} মাসের টার্গেট সেট আছে (${nTot.toLocaleString()} পিস)` : `➕ ${monthNameBn(nm).split(' ')[0]} মাসের টার্গেট সেট করুন`}</button>`;
+    }
+  }
   const rem = admin ? D.total.rem : rows.reduce((s, r) => s + r.rem, 0);
   const note = document.getElementById('homeFpNote');
   if (note) note.innerHTML = `${D.label}${admin ? ` • মোট <b class="text-[#0E2A47] tnum">${D.total.ach.toLocaleString()} / ${D.total.target.toLocaleString()}</b> পিস (${D.total.pct.toFixed(1)}%)` : ''} • মাস শেষ হতে ${D.daysLeft} দিন${D.daysLeft > 0 && rem > 0 ? ` • প্রতিদিন দরকার ${Math.ceil(rem / D.daysLeft).toLocaleString()} পিস` : ''}`;
@@ -4145,19 +4177,50 @@ function downloadClosingImage() {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
-async function editFpTargets(forMonth) {
+const nextMonthOf = (m) => { const [y, mo] = m.split('-').map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; };
+const monthNameBn = (m) => new Date(m + '-01T00:00:00').toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
+
+// Opens the monthly SR target form; with no month it picks this month if unset, else next month
+function editFpTargets(forMonth) {
   if (!isAdminUser()) return;
-  const month = forMonth || (document.getElementById('closingDate').value || todayBD()).slice(0, 7);
-  const cur = fpTargets[month] || fpTargets[Object.keys(fpTargets).sort().pop()] || {};
-  const next = {};
-  for (const sr of FP_SRS) {
-    const v = prompt(`${month} মাসে ${sr}-এর FeaturePhone টার্গেট (Pcs):`, cur[sr] ?? '');
-    if (v === null) return;
-    if (!/^\d+$/.test(v.trim())) return alert('শুধু সংখ্যা লিখুন।');
-    next[sr] = Number(v.trim());
-  }
-  const all = { ...fpTargets, [month]: next };
-  if (await saveSharedSetting('fp_targets', all)) { fpTargets = all; renderClosingImage(); renderHome(); }
+  const cur = todayBD().slice(0, 7);
+  document.getElementById('fpMonth').value = forMonth || (fpTargets[cur] ? nextMonthOf(cur) : cur);
+  fillFpTargetForm();
+  document.getElementById('fpTargetModal').classList.remove('hidden');
+}
+function fillFpTargetForm() {
+  const m = document.getElementById('fpMonth').value; if (!m) return;
+  const set = fpTargets[m];
+  const prevKey = Object.keys(fpTargets).filter(k => k < m).sort().pop();
+  const base = set || (prevKey ? fpTargets[prevKey] : {});
+  const note = document.getElementById('fpMonthNote');
+  note.innerHTML = set ? `<span class="text-emerald-700 font-bold">✓ ${monthNameBn(m)}-এর টার্গেট সেট আছে — বদলে সেভ করতে পারেন</span>`
+    : `<span class="text-amber-700 font-bold">${monthNameBn(m)}-এর টার্গেট এখনো সেট হয়নি</span>${prevKey ? ` — ${monthNameBn(prevKey)}-এর সংখ্যা বসানো আছে, দরকারমতো বদলান` : ''}`;
+  document.getElementById('fpRows').innerHTML = FP_SRS.map(sr => {
+    const shop = retailers.filter(r => r.dsr === sr).reduce((a, r) => a + r.target, 0);
+    return `<div class="grid grid-cols-[1fr_8rem] items-center gap-2">
+      <div><div class="font-bold text-sm text-[#0E2A47]">${sr}</div><div class="text-[10px] text-slate-500">দোকানের টার্গেট যোগফল: ${shop.toLocaleString()}</div></div>
+      <input type="number" min="0" inputmode="numeric" required id="fpIn-${sr}" value="${base[sr] ?? ''}" oninput="fpSumUpdate()" class="border border-slate-300 rounded-lg px-2.5 py-2 font-extrabold text-right text-[#0E2A47]" />
+    </div>`; }).join('');
+  fpSumUpdate();
+  document.getElementById('fpSavedList').innerHTML = Object.keys(fpTargets).length
+    ? '<div class="font-bold text-[#0E2A47]">সেট করা মাসগুলো:</div>' + Object.keys(fpTargets).sort().reverse().map(k => `<div>• ${monthNameBn(k)}: ${FP_SRS.map(sr => `${sr} ${Number(fpTargets[k][sr]) || 0}`).join(', ')}</div>`).join('') : '';
+}
+function fpSumUpdate() {
+  const t = FP_SRS.reduce((a, sr) => a + (Number(document.getElementById('fpIn-' + sr).value) || 0), 0);
+  document.getElementById('fpTotal').textContent = `${t.toLocaleString()} পিস`;
+}
+async function saveFpTargetForm(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  const m = document.getElementById('fpMonth').value;
+  const next = {}; FP_SRS.forEach(sr => { next[sr] = Number(document.getElementById('fpIn-' + sr).value) || 0; });
+  const all = { ...fpTargets, [m]: next };
+  if (!(await saveSharedSetting('fp_targets', all))) return;
+  fpTargets = all;
+  document.getElementById('fpTargetModal').classList.add('hidden');
+  renderClosingImage(); refreshAllUI(); renderHome();
+  alert(`✅ ${monthNameBn(m)}-এর টার্গেট সেভ হয়েছে।`);
 }
 
 function copyClosingText() {
