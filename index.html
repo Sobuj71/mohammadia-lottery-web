@@ -623,15 +623,15 @@ r.setAttribute('data-theme',p.theme||'paper');var v=p.accent&&p.vars||{};for(var
       <div id="plWarn" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-3.5 py-2.5 text-xs font-bold"></div>
       <div id="plCards" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></div>
       <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-        <strong>হিসাবের নিয়ম:</strong> লাভ (মার্জিন) = অফারের সময়ে মোট বিক্রির টাকা × মার্জিন %। খরচ = দোকান স্ল্যাব অনুযায়ী যত তেল পাবে × তেলের দাম, আর ক্যাশ ডিসকাউন্টে দেওয়া ছাড়।
-        নিট = মার্জিন − খরচ। তেলের খরচ ধরা হয় দোকান স্ল্যাবে পৌঁছালেই (ডেলিভারি হোক বা না হোক); ডেলিভারি হয়েছে কিনা পাশে দেখানো আছে।
+        <strong>হিসাবের নিয়ম:</strong> লাভ (মার্জিন) = অফারের সময়ে মোট বিক্রির টাকা × মার্জিন %। খরচ = দোকানকে যত তেল ডেলিভারি দেওয়া হয়েছে × তেলের দাম, আর ক্যাশ ডিসকাউন্টে দেওয়া ছাড়।
+        নিট = মার্জিন − খরচ। তেলের খরচ ধরা হয় শুধু ডেলিভারি হওয়ার পর ("অফার ও গিফট স্টক" পেজে Deliver চাপলে); যে তেল এখনো দেওয়া বাকি, তার আনুমানিক খরচ পাশে আলাদা দেখানো আছে, হিসাবে যোগ হয় না।
       </div>
       <h3 class="text-sm font-bold text-slate-700">SR অনুযায়ী</h3>
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead><tr class="bg-[#EAF1FB] text-[#0E2A47]">
             <th class="p-2 text-left">SR</th><th class="p-2 text-right">পিস</th><th class="p-2 text-right">বিক্রি (৳)</th><th class="p-2 text-right">মার্জিন লাভ (৳)</th>
-            <th class="p-2 text-right">তেল</th><th class="p-2 text-right">তেল খরচ (৳)</th><th class="p-2 text-right">ক্যাশ ছাড় (৳)</th><th class="p-2 text-right">নিট লাভ / ক্ষতি (৳)</th>
+            <th class="p-2 text-right">তেল (দেওয়া)</th><th class="p-2 text-right">তেল খরচ (৳)</th><th class="p-2 text-right">ক্যাশ ছাড় (৳)</th><th class="p-2 text-right">নিট লাভ / ক্ষতি (৳)</th>
           </tr></thead>
           <tbody id="plSrBody"></tbody>
         </table>

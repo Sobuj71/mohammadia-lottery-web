@@ -90,7 +90,7 @@ function renderOfferTable() {
   document.getElementById('oilDueHold').textContent = `${dueHoldOil} ${campaign.giftUnit || ''}`;
   document.getElementById('oilStockLeft').textContent = `${Math.max(oilStockTotal - deliveredOil, 0)} ${campaign.giftUnit || ''}`;
   document.getElementById('oilStockNote').textContent = `Total Stock: ${oilStockTotal} ${campaign.giftUnit || ''} • Ready Gift: ${readyPendingOil} ${campaign.giftUnit || ''}` +
-    (admin && plOilPrice() ? ` • তেল খরচ: ৳${Math.round(totalEligibleOil * plOilPrice()).toLocaleString()}` : '');
+    (admin && plOilPrice() ? ` • তেল খরচ (ডেলিভারি হওয়া): ৳${Math.round(deliveredOil * plOilPrice()).toLocaleString()}` : '');
 
   const rows = scoped.filter(x => {
     if (offerFilter === 'GIFT_PENDING') return x.statusCode === 'GIFT_PENDING';
@@ -126,4 +126,5 @@ function toggleGiftDelivery(lookupKey) {
   localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
   cfPost('/api/gift/status', { lookupKey: gk, delivered: nextState, date: dt, note, updatedBy: currentUser });
   renderOfferTable();
+  if (typeof renderProfitLoss === 'function') renderProfitLoss();
 }

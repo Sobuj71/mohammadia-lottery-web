@@ -2,7 +2,8 @@
 // Part of the portal page (index.html); the files load in order and share one set of names.
 //
 //  Margin (profit) = sales in the offer period × margin % (2.3% unless the admin changes it)
-//  Oil cost        = oil the shop earned by its slab (liters) × oil price per liter (set by the admin, per offer)
+//  Oil cost        = oil already DELIVERED to the shop (liters) × oil price per liter (set by the admin, per offer).
+//                    Oil a shop has earned but not yet received is shown as "pending" and is not counted until delivery.
 //  Discount cost   = cash discounts given in the offer period
 //  Net             = margin − oil cost − discount cost  (below 0 = loss)
 
@@ -25,16 +26,18 @@ function shopProfitLoss(r) {
   const margin = sale * plMarginPct() / 100;
   const oil = st.oil || 0;
   const delivered = oil > 0 && !!(gifts[giftKey(r.lookupKey)] || {}).delivered;
-  const oilCost = oil * plOilPrice();
+  const oilDone = delivered ? oil : 0, oilPending = oil - oilDone;
+  const oilCost = oilDone * plOilPrice();
   return { key: r.lookupKey, dsr: r.dsr, name: r.name, market: r.market || '', pcs, oilPcs, discPcs: pcs - oilPcs, sale, margin,
-    oil, delivered, oilCost, disc, cost: oilCost + disc, net: margin - oilCost - disc, slab: st.slab };
+    oil, delivered, oilDone, oilPending, pendingCost: oilPending * plOilPrice(), oilCost, disc, cost: oilCost + disc, net: margin - oilCost - disc, slab: st.slab };
 }
 function profitLossRows() {
   return getScopedRetailers().map(shopProfitLoss).filter(x => x.pcs > 0 || x.sale > 0 || x.oil > 0 || x.disc > 0);
 }
 function plTotals(rows) {
-  const t = { pcs: 0, sale: 0, margin: 0, oil: 0, oilDelivered: 0, oilCost: 0, disc: 0, cost: 0, net: 0 };
-  rows.forEach(x => { t.pcs += x.pcs; t.sale += x.sale; t.margin += x.margin; t.oil += x.oil; t.oilDelivered += x.delivered ? x.oil : 0;
+  const t = { pcs: 0, sale: 0, margin: 0, oil: 0, oilDelivered: 0, oilPending: 0, pendingCost: 0, oilCost: 0, disc: 0, cost: 0, net: 0 };
+  rows.forEach(x => { t.pcs += x.pcs; t.sale += x.sale; t.margin += x.margin; t.oil += x.oil; t.oilDelivered += x.oilDone;
+    t.oilPending += x.oilPending; t.pendingCost += x.pendingCost;
     t.oilCost += x.oilCost; t.disc += x.disc; t.cost += x.cost; t.net += x.net; });
   return t;
 }
@@ -47,14 +50,14 @@ function renderProfitLoss() {
   document.getElementById('plPeriod').textContent = `${campaign.name || 'অফার'} • ${campaign.start} থেকে ${campaign.end} • মার্জিন ${plMarginPct()}% • তেলের দাম ${price ? `৳${price.toLocaleString()}/${u}` : 'সেট করা নেই'}`;
   const warn = document.getElementById('plWarn');
   warn.classList.toggle('hidden', !!price || !T.oil);
-  warn.innerHTML = `⚠️ তেলের দাম সেট করা নেই, তাই তেলের খরচ ৳০ ধরা হচ্ছে (দোকানগুলো ${T.oil.toLocaleString()} ${u} তেল পাবে)। উপরের "⚙️ মার্জিন ও তেলের দাম" থেকে দাম দিন।`;
+  warn.innerHTML = `⚠️ তেলের দাম সেট করা নেই, তাই তেলের খরচ ৳০ ধরা হচ্ছে (ডেলিভারি হয়েছে ${T.oilDelivered.toLocaleString()} ${u}, বাকি ${T.oilPending.toLocaleString()} ${u})। উপরের "⚙️ মার্জিন ও তেলের দাম" থেকে দাম দিন।`;
 
   const card = (label, val, sub, cls) => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-[11px] text-slate-500 font-semibold">${label}</div><div class="text-base font-extrabold ${cls}">${val}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
   const lossShops = all.filter(x => x.net < 0).length;
   document.getElementById('plCards').innerHTML =
     card('অফারে মোট বিক্রি', plMoney(T.sale), `${T.pcs.toLocaleString()} পিস • ${all.length} দোকান`, 'text-blue-700') +
     card(`মার্জিন লাভ (${plMarginPct()}%)`, plMoney(T.margin), 'মোট বিক্রির উপর', 'text-emerald-700') +
-    card('তেল খরচ', plMoney(T.oilCost), `${T.oil.toLocaleString()} ${u} (ডেলিভারি ${T.oilDelivered.toLocaleString()} ${u})`, 'text-amber-700') +
+    card('তেল খরচ (ডেলিভারি হয়েছে)', plMoney(T.oilCost), `দেওয়া ${T.oilDelivered.toLocaleString()} ${u} • বাকি ${T.oilPending.toLocaleString()} ${u}${T.pendingCost ? ` (আরও ~${plMoney(T.pendingCost)})` : ''}`, 'text-amber-700') +
     card('ক্যাশ ডিসকাউন্ট খরচ', plMoney(T.disc), 'দোকানকে দেওয়া ছাড়', 'text-fuchsia-700') +
     card('মোট খরচ (লস)', plMoney(T.cost), 'তেল + ছাড়', 'text-rose-600') +
     card(T.net >= 0 ? 'নিট লাভ' : 'নিট ক্ষতি', plMoney(T.net), `ক্ষতির দোকান: ${lossShops} টি`, T.net >= 0 ? 'text-emerald-700' : 'text-rose-600');
@@ -62,14 +65,15 @@ function renderProfitLoss() {
   // Per SR
   const bySr = {};
   all.forEach(x => { (bySr[x.dsr] || (bySr[x.dsr] = [])).push(x); });
+  const oilCell = (t) => `${t.oilDelivered.toLocaleString()} ${u}` + (t.oilPending ? `<div class="text-[10px] font-normal text-amber-700">বাকি ${t.oilPending.toLocaleString()} ${u}</div>` : '');
   const netCell = (n) => `<td class="p-2 text-right font-extrabold ${n >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${plMoney(n)}</td>`;
   const srRows = FP_SRS.filter(sr => bySr[sr]).concat(Object.keys(bySr).filter(sr => !FP_SRS.includes(sr)));
   document.getElementById('plSrBody').innerHTML = srRows.map(sr => { const t = plTotals(bySr[sr]); return `<tr class="border-b">
       <td class="p-2 font-bold">${esc(sr)}</td><td class="p-2 text-right">${t.pcs.toLocaleString()}</td><td class="p-2 text-right">${plMoney(t.sale)}</td>
-      <td class="p-2 text-right text-emerald-700 font-bold">${plMoney(t.margin)}</td><td class="p-2 text-right">${t.oil.toLocaleString()} ${u}</td>
+      <td class="p-2 text-right text-emerald-700 font-bold">${plMoney(t.margin)}</td><td class="p-2 text-right">${oilCell(t)}</td>
       <td class="p-2 text-right text-amber-700">${plMoney(t.oilCost)}</td><td class="p-2 text-right text-fuchsia-700">${plMoney(t.disc)}</td>${netCell(t.net)}</tr>`; }).join('') +
     (srRows.length ? `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300"><td class="p-2">মোট</td><td class="p-2 text-right">${T.pcs.toLocaleString()}</td><td class="p-2 text-right">${plMoney(T.sale)}</td>
-      <td class="p-2 text-right text-emerald-700">${plMoney(T.margin)}</td><td class="p-2 text-right">${T.oil.toLocaleString()} ${u}</td><td class="p-2 text-right text-amber-700">${plMoney(T.oilCost)}</td>
+      <td class="p-2 text-right text-emerald-700">${plMoney(T.margin)}</td><td class="p-2 text-right">${oilCell(T)}</td><td class="p-2 text-right text-amber-700">${plMoney(T.oilCost)}</td>
       <td class="p-2 text-right text-fuchsia-700">${plMoney(T.disc)}</td>${netCell(T.net)}</tr>` : '<tr><td colspan="8" class="p-4 text-center text-slate-400">অফারের সময়ে এখনো কোনো বিক্রি নেই</td></tr>');
 
   // Per retailer: biggest loss first
@@ -82,7 +86,7 @@ function renderProfitLoss() {
       <td class="p-2 text-right">${x.pcs}${x.discPcs ? `<div class="text-[10px] text-fuchsia-700">ছাড়ে ${x.discPcs}</div>` : ''}</td><td class="p-2 text-right">${plMoney(x.sale)}</td>
       <td class="p-2 text-right text-emerald-700 font-bold">${plMoney(x.margin)}</td>
       <td class="p-2">${x.oil ? `${x.oil} ${u} <span class="text-[10px] font-bold ${x.delivered ? 'text-emerald-700' : 'text-amber-700'}">${x.delivered ? '✓ দেওয়া হয়েছে' : 'দেওয়া বাকি'}</span>` : '-'}</td>
-      <td class="p-2 text-right text-amber-700">${x.oilCost ? plMoney(x.oilCost) : '-'}</td><td class="p-2 text-right text-fuchsia-700">${x.disc ? plMoney(x.disc) : '-'}</td>${netCell(x.net)}
+      <td class="p-2 text-right text-amber-700">${x.oilCost ? plMoney(x.oilCost) : (x.pendingCost ? `<span class="text-[10px] text-slate-500">ডেলিভারির পর ~${plMoney(x.pendingCost)}</span>` : '-')}</td><td class="p-2 text-right text-fuchsia-700">${x.disc ? plMoney(x.disc) : '-'}</td>${netCell(x.net)}
       <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">📒</button></td></tr>`).join('')
     || '<tr><td colspan="10" class="p-4 text-center text-slate-400">কোনো দোকান পাওয়া যায়নি</td></tr>';
 }
@@ -111,9 +115,9 @@ async function savePlSettings(ev) {
 function exportPlCSV() {
   const rows = profitLossRows().sort((a, b) => a.net - b.net);
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['SR', 'Retailer', 'Market', 'Pcs', 'Discount Pcs', 'Sale', `Margin ${plMarginPct()}%`, `Oil (${plUnit()})`, 'Oil Delivered', 'Oil Cost', 'Cash Discount', 'Net Profit/Loss'];
+  const head = ['SR', 'Retailer', 'Market', 'Pcs', 'Discount Pcs', 'Sale', `Margin ${plMarginPct()}%`, `Oil (${plUnit()})`, 'Oil Delivered', 'Oil Cost (delivered)', 'Pending Oil Cost', 'Cash Discount', 'Net Profit/Loss'];
   const r2 = n => Math.round(n * 100) / 100;
-  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.market, x.pcs, x.discPcs, x.sale, r2(x.margin), x.oil, x.delivered ? 'Yes' : (x.oil ? 'No' : ''), r2(x.oilCost), x.disc, r2(x.net)].map(q).join(','))];
+  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.market, x.pcs, x.discPcs, x.sale, r2(x.margin), x.oil, x.delivered ? 'Yes' : (x.oil ? 'No' : ''), r2(x.oilCost), r2(x.pendingCost), x.disc, r2(x.net)].map(q).join(','))];
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `Offer-Profit-Loss-${campaign.id}-${todayBD()}.csv`;
