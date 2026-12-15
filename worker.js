@@ -224,7 +224,9 @@ async function buildState(db, user) {
   if (sr && settings.cash_handovers) settings.cash_handovers = { [sr]: settings.cash_handovers[sr] || 0 };
 
   const handovers = (hoR.results || []).map(mapHandover);
-  return { retailers, entries, gifts, winners, giftItems, dec31Gifts, payouts, audits, settings, handovers };
+  // SR names for every list on the page: SR logins plus any SR a shop is under (an SR sees only their own)
+  const srs = sr ? [sr] : [...new Set([...names, ...retailers.map(r => r.dsr).filter(Boolean)])].sort();
+  return { retailers, entries, gifts, winners, giftItems, dec31Gifts, payouts, audits, settings, handovers, srs };
 }
 
 function splitGifts(rows) {
@@ -327,8 +329,9 @@ export default {
           stmts.push(db.prepare("UPDATE users SET pin_hash = ?, pin_status = 'custom' WHERE user_id = ?").bind(await hashPin(newPin), uid));
           stmts.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid));
           await audit(uid, 'PIN_CHANGE', uid, 'PIN changed by user');
-        } else if (isWeakPin(pin)) {
-          await db.prepare("UPDATE users SET failed_count = 0, locked_until = '', pin_status = 'default' WHERE user_id = ?").bind(uid).run();
+        } else if (isWeakPin(pin) || u.pin_status === 'temp') {
+          // A weak PIN, or the starting PIN an admin gave a new SR: the user must choose their own first
+          await db.prepare("UPDATE users SET failed_count = 0, locked_until = '', pin_status = ? WHERE user_id = ?").bind(u.pin_status === 'temp' ? 'temp' : 'default', uid).run();
           return json({ mustChangePin: true, user: { id: u.user_id, label: u.label } });
         } else if (u.pin_status !== 'custom') {
           stmts.push(db.prepare("UPDATE users SET pin_status = 'custom' WHERE user_id = ?").bind(uid));
@@ -410,6 +413,49 @@ export default {
           db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(uid, await sha256Hex((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')))
         ]);
         await audit(actor, 'PIN_CHANGE', uid, 'PIN changed');
+        return json({ success: true });
+      }
+
+      // ----- SRs (admin): add a new SR login, or close one that has no shops -----
+      if (path === '/api/sr/add' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json().catch(() => ({}));
+        const name = normSr(b.name).replace(/\s+/g, ' ');
+        const pin = String(b.pin || '').trim();
+        if (!/^[A-Z][A-Z0-9 .]{1,19}$/.test(name)) return json({ error: 'SR_NAME' }, 400);
+        if (!/^\d{4,8}$/.test(pin)) return json({ error: 'PIN must be 4 to 8 digits.' }, 400);
+        const uid = 'SR-' + name.replace(/[ .]+/g, '-');
+        const { names } = await srCanon(db);
+        const old = await db.prepare('SELECT user_id, active FROM users WHERE user_id = ?').bind(uid).first();
+        if (names.includes(name) || (old && old.active)) return json({ error: 'SR_EXISTS' }, 400);
+        const phone = String(b.phone || '').trim().slice(0, 20);
+        const label = `${name} (SR)` + (phone ? ` ${phone}` : '');
+        if (old) {
+          await db.prepare("UPDATE users SET role = 'SR', dsr = ?, label = ?, pin_hash = ?, failed_count = 0, locked_until = '', active = 1, pin_status = 'temp' WHERE user_id = ?")
+            .bind(name, label, await hashPin(pin), uid).run();
+        } else {
+          await db.prepare("INSERT INTO users (user_id, role, dsr, label, pin_hash, pin_status) VALUES (?, 'SR', ?, ?, ?, 'temp')")
+            .bind(uid, name, label, await hashPin(pin)).run();
+        }
+        await audit(actor, 'SR_ADD', uid, label);
+        return json({ success: true, userId: uid, name });
+      }
+      if (path === '/api/sr/remove' && isPost) {
+        const deny = adminOnly(); if (deny) return deny;
+        const b = await request.json().catch(() => ({}));
+        const uid = String(b.userId || '').trim().toUpperCase();
+        const u = await db.prepare("SELECT * FROM users WHERE user_id = ? AND role != 'ADMIN' AND active = 1").bind(uid).first();
+        if (!u) return json({ error: 'User not found' }, 404);
+        const { canon } = await srCanon(db);
+        const sr = normSr(u.dsr);
+        const shops = (await db.prepare('SELECT dsr, lookup_key FROM retailers').all()).results || [];
+        const n = shops.filter(r => canon(r.dsr || keySr(r.lookup_key)) === sr).length;
+        if (n) return json({ error: 'SR_HAS_SHOPS', count: n }, 400);
+        await db.batch([
+          db.prepare('UPDATE users SET active = 0 WHERE user_id = ?').bind(uid),
+          db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid)
+        ]);
+        await audit(actor, 'SR_REMOVE', uid, u.label || '');
         return json({ success: true });
       }
 

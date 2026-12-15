@@ -71,7 +71,7 @@
 
     <form id="newPinForm" onsubmit="handleNewPin(event)" class="hidden space-y-3 pt-3 border-t">
       <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs leading-relaxed">
-        🔒 <strong id="newPinWho"></strong> — আপনার PIN টি পুরনো/সহজ PIN। নিরাপত্তার জন্য নিজের একটি নতুন PIN সেট করুন, তারপর লগইন হবে।
+        🔒 <strong id="newPinWho"></strong> — আপনার PIN টি শুরুর বা সহজ PIN। নিরাপত্তার জন্য নিজের একটি নতুন PIN সেট করুন, তারপর লগইন হবে।
         <div class="mt-1 text-amber-800">৪–৮ সংখ্যা। 1111, 1234 বা আগের দেওয়া PIN চলবে না। নতুন PIN কাউকে বলবেন না।</div>
       </div>
       <div>
@@ -244,10 +244,6 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">SR ফিল্টার</label>
           <select id="inpSrFilter" onchange="populateRetailerDropdown()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-slate-50">
             <option value="ALL">All SRs (সব SR)</option>
-            <option value="MILON">MILON</option>
-            <option value="HABIB">HABIB</option>
-            <option value="RANA">RANA</option>
-            <option value="RUHUL">RUHUL</option>
           </select>
         </div>
 
@@ -324,7 +320,7 @@
           <div class="flex flex-wrap gap-2 text-xs">
             <input type="text" id="recentSearch" oninput="resetRecentPaging()" placeholder="দোকান / মেমো / বাজার খুঁজুন..." class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <select id="recentSr" onchange="resetRecentPaging()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold">
-              <option value="ALL">All SR</option><option value="MILON">MILON</option><option value="HABIB">HABIB</option><option value="RANA">RANA</option><option value="RUHUL">RUHUL</option>
+              <option value="ALL">All SR</option>
             </select>
             <label class="inline-flex items-center gap-1 text-slate-600">From <input type="date" id="recentFrom" onchange="resetRecentPaging()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
             <label class="inline-flex items-center gap-1 text-slate-600">To <input type="date" id="recentTo" onchange="resetRecentPaging()" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
@@ -952,12 +948,7 @@
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="block font-bold mb-1">DSR / SR *</label>
-          <select id="retDsr" required class="w-full border rounded-lg px-2.5 py-2 font-bold">
-            <option value="MILON">MILON</option>
-            <option value="HABIB">HABIB</option>
-            <option value="RANA">RANA</option>
-            <option value="RUHUL">RUHUL</option>
-          </select>
+          <select id="retDsr" required class="w-full border rounded-lg px-2.5 py-2 font-bold"></select>
         </div>
         <div>
           <label class="block font-bold mb-1">Retailer ID</label>
@@ -1348,6 +1339,18 @@ window.onload = function() {
   }
 };
 
+// Every SR, from the server (new SRs added in 🔑 PINs show up everywhere); these four until the first load
+let FP_SRS = JSON.parse(localStorage.getItem('md_cache_srs') || 'null') || ['HABIB', 'MILON', 'RANA', 'RUHUL'];
+// Fill every SR drop-down from FP_SRS, keeping each one's current choice
+function fillSrSelects() {
+  const o = (v) => `<option value="${esc(v)}">${esc(v)}</option>`;
+  [['inpSrFilter', '<option value="ALL">All SRs (সব SR)</option>'], ['recentSr', '<option value="ALL">All SR</option>'], ['retDsr', '']].forEach(([id, first]) => {
+    const el = document.getElementById(id); if (!el) return;
+    const keep = el.value;
+    el.innerHTML = first + FP_SRS.map(o).join('');
+    if ([...el.options].some(x => x.value === keep)) el.value = keep;
+  });
+}
 async function loadPortalState() {
   setSyncStatus('Loading...', 'bg-amber-500');
   const res = await cfGet('/api/portal/state');
@@ -1370,6 +1373,8 @@ async function loadPortalState() {
     if (st.fp_targets) fpTargets = st.fp_targets;
     if (st.campaign) { campaign = { ...DEFAULT_CAMPAIGN, ...st.campaign }; localStorage.setItem('md_campaign', JSON.stringify(campaign)); renderDeadlineCountdown(); }
     handovers = res.handovers || [];
+    if (Array.isArray(res.srs) && res.srs.length) { FP_SRS = res.srs.map(normSr); localStorage.setItem('md_cache_srs', JSON.stringify(FP_SRS)); }
+    fillSrSelects();
     localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
     localStorage.setItem('md_cache_entries', JSON.stringify(entries));
     setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
@@ -1731,7 +1736,7 @@ function applyUserPermissions() {
 function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
-  [populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
+  [fillSrSelects, populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
    renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages, renderHome].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
@@ -2001,7 +2006,7 @@ function setSrPhone(sr) {
 function handoverSrList() {
   const u = getUserObj();
   if (!isAdminUser()) return [u.dsr];
-  const set = new Set(['MILON', 'HABIB', 'RANA', 'RUHUL']);
+  const set = new Set(FP_SRS);
   retailers.forEach(r => r.dsr && set.add(r.dsr));
   handovers.forEach(h => h.sr && set.add(h.sr));
   return [...set];
@@ -3409,7 +3414,7 @@ function openRetailerModal(lookupKey) {
     document.getElementById('retAdminActions').classList.add('hidden');
     document.getElementById('retailerModalTitle').textContent = 'নতুন রিটেইলার যুক্ত করুন';
     document.getElementById('retRowIndex').value = ''; document.getElementById('retSl').value = '';
-    document.getElementById('retDsr').value = 'MILON'; document.getElementById('retCode').value = '';
+    fillSrSelects(); document.getElementById('retDsr').value = FP_SRS[0] || ''; document.getElementById('retCode').value = '';
     document.getElementById('retName').value = ''; document.getElementById('retMarket').value = '';
     document.getElementById('retTarget').value = 25; document.getElementById('retOwner').value = '';
     document.getElementById('retBkash').value = ''; document.getElementById('retPhotoUrl').value = '';
@@ -3554,7 +3559,7 @@ function renderIncentives() {
     }).join('');
   }
 
-  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  const srs = admin ? FP_SRS : [u.dsr];
   document.getElementById('incentiveLedgerBody').innerHTML = srs.map(sr => {
     const sold = entries.filter(e => e.dsr === sr && e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
     const earned = sold * 2;
@@ -3620,7 +3625,7 @@ function exportCSVReport() {
 function renderSRLeaderboardAndRecovery() {
   const admin = isAdminUser();
   const u = getUserObj();
-  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  const srs = admin ? FP_SRS : [u.dsr];
 
   const ranked = srs.map(sr => {
     const tgt = srMonthTarget(sr);
@@ -3666,7 +3671,7 @@ function renderSRLeaderboardAndRecovery() {
 function renderSRSummary() {
   const admin = isAdminUser();
   const u = getUserObj();
-  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  const srs = admin ? FP_SRS : [u.dsr];
   document.getElementById('srSummaryCards').innerHTML = srs.map(sr => {
     const tgt = srMonthTarget(sr);
     const app = entries.filter(e => e.dsr === sr && e.status === 'Approved');
@@ -3707,7 +3712,7 @@ function renderClosingText() {
   const u = getUserObj();
   const selDate = document.getElementById('closingDate').value || todayBD();
   const isCum = document.getElementById('closingCumulative').checked;
-  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  const srs = admin ? FP_SRS : [u.dsr];
   let lines = [`*মোহাম্মাদীয়া ডিজিটাল — Daily Closing Summary*`, `তারিখ: ${selDate} (${isCum ? 'Cumulative Approved' : 'Selected Date'})`, `----------------------------------`];
   let gQty = 0, gBill = 0, gCash = 0, gDue = 0;
   srs.forEach(sr => {
@@ -4028,7 +4033,6 @@ document.addEventListener('click', e => {
 });
 
 // ---------- Target vs Achievement image (for the SR WhatsApp group) ----------
-const FP_SRS = ['HABIB', 'MILON', 'RANA', 'RUHUL'];
 // Monthly FeaturePhone targets per SR, by month ('2026-12': { HABIB: 1395, ... }); admin sets them
 let fpTargets = { '2026-12': { HABIB: 1395, MILON: 1710, RANA: 3140, RUHUL: 1200 } };
 
@@ -4279,14 +4283,26 @@ async function openPinModal() {
       </div>`).join('')}
       <button onclick="saveSrAlias()" class="mt-2 w-full bg-[#1E6FD9] text-white font-bold py-1.5 rounded-lg text-xs">SR মিলানো সেভ</button>
     </div>` : '';
-  box.innerHTML = srBox + '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
+  const addBox = `
+    <div class="border-2 border-emerald-300 bg-emerald-50 rounded-xl p-3 mb-3">
+      <div class="font-bold text-emerald-900 text-sm">➕ নতুন SR যোগ করুন</div>
+      <div class="text-[11px] text-slate-600 mb-2">নাম ইংরেজিতে (যেমন KARIM)। একটা শুরুর PIN দিন — SR প্রথমবার লগইন করলে নিজের নতুন PIN বানাতে হবে। এরপর "নতুন রিটেইলার" ফর্মে এই SR বেছে তার দোকান যোগ করা যাবে।</div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <input id="newSrName" placeholder="SR নাম" maxlength="20" class="border rounded px-2 py-1.5 font-bold uppercase text-xs" />
+        <input id="newSrPhone" placeholder="মোবাইল (ঐচ্ছিক)" inputmode="tel" class="border rounded px-2 py-1.5 text-xs" />
+        <input id="newSrPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="শুরুর PIN" class="border rounded px-2 py-1.5 font-bold text-center text-xs" />
+      </div>
+      <button onclick="addNewSr()" class="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 rounded-lg text-xs">➕ SR যোগ করুন</button>
+    </div>`;
+  box.innerHTML = addBox + srBox + '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
     res.users.map(u => `
     <div class="flex items-center justify-between border p-2 rounded-lg">
       <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}
-        <div class="text-[10px] font-bold ${u.pinStatus === 'custom' ? 'text-emerald-700' : u.pinStatus === 'default' ? 'text-rose-600' : 'text-slate-500'}">${u.pinStatus === 'custom' ? '✅ নতুন PIN সেট করা' : u.pinStatus === 'default' ? '⚠️ পুরনো PIN — পরের লগইনে বদলাতে হবে' : '❔ এখনো যাচাই হয়নি (লগইন করলে জানা যাবে)'}</div></div>
+        <div class="text-[10px] font-bold ${u.pinStatus === 'custom' ? 'text-emerald-700' : u.pinStatus === 'default' ? 'text-rose-600' : 'text-slate-500'}">${u.pinStatus === 'custom' ? '✅ নতুন PIN সেট করা' : u.pinStatus === 'temp' ? '🆕 নতুন SR — প্রথম লগইনে নিজের PIN বানাবে' : u.pinStatus === 'default' ? '⚠️ পুরনো PIN — পরের লগইনে বদলাতে হবে' : '❔ এখনো যাচাই হয়নি (লগইন করলে জানা যাবে)'}</div></div>
       <div class="flex items-center gap-1.5">
         <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
         <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1E6FD9] text-white px-2.5 py-1 rounded font-bold">Save</button>
+        ${u.role !== 'ADMIN' ? `<button onclick="removeSr('${jq(u.id)}')" title="এই SR বন্ধ করুন" class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded font-bold">🚫</button>` : ''}
       </div>
     </div>
   `).join('');
@@ -4299,6 +4315,30 @@ async function saveSrAlias() {
   if (!res || res.error) return alert('সেভ হয়নি: ' + ((res && res.error) || 'Error'));
   alert('✅ SR মিলানো সেভ হয়েছে। SR-রা অ্যাপ রিফ্রেশ করলেই নিজের দোকান দেখবে।');
   openPinModal(); loadPortalState();
+}
+
+async function addNewSr() {
+  const name = document.getElementById('newSrName').value.trim().toUpperCase().replace(/\s+/g, ' ');
+  const pin = document.getElementById('newSrPin').value.trim();
+  const phone = document.getElementById('newSrPhone').value.trim();
+  if (!/^[A-Z][A-Z0-9 .]{1,19}$/.test(name)) return alert('SR-এর নাম ইংরেজি অক্ষরে লিখুন (২–২০ অক্ষর, যেমন KARIM)।');
+  if (!/^\d{4,8}$/.test(pin)) return alert('শুরুর PIN ৪ থেকে ৮ সংখ্যার হতে হবে।');
+  if (!confirm(`নতুন SR "${name}" যোগ করবেন?\nলগইন আইডি হবে: SR-${name.replace(/[ .]+/g, '-')}`)) return;
+  const res = await cfPost('/api/sr/add', { name, pin, phone });
+  if (res && res.error === 'SR_EXISTS') return alert(`"${name}" নামে SR আগে থেকেই আছে।`);
+  if (res && res.error === 'SR_NAME') return alert('SR-এর নাম ঠিক নেই। ইংরেজি অক্ষরে লিখুন।');
+  if (!res || res.error) return alert('SR যোগ হয়নি: ' + ((res && res.error) || 'Error'));
+  alert(`✅ SR ${res.name} যোগ হয়েছে।\nলগইন আইডি: ${res.userId}\nশুরুর PIN SR-কে জানিয়ে দিন — প্রথম লগইনে সে নিজের PIN বানাবে।`);
+  await loadPortalState(); openPinModal();
+}
+
+async function removeSr(uid) {
+  if (!confirm(`${uid} বন্ধ করবেন? সে আর লগইন করতে পারবে না।\n(যার নামে দোকান আছে তাকে বন্ধ করা যায় না — আগে দোকানগুলো অন্য SR-এ ট্রান্সফার করুন।)`)) return;
+  const res = await cfPost('/api/sr/remove', { userId: uid });
+  if (res && res.error === 'SR_HAS_SHOPS') return alert(`এই SR-এর নামে ${res.count}টি দোকান আছে। আগে দোকানগুলো অন্য SR-এ ট্রান্সফার করুন (রিটেইলার এডিট → ট্রান্সফার)।`);
+  if (!res || res.error) return alert('বন্ধ হয়নি: ' + ((res && res.error) || 'Error'));
+  alert(`${uid} বন্ধ করা হয়েছে।`);
+  await loadPortalState(); openPinModal();
 }
 
 async function saveUserPin(uid) {
