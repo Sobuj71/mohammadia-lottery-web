@@ -117,7 +117,7 @@ function handoverSrList() {
 // Who typed an entry: an SR login (user id "SR-...") or an admin. When an admin types the entry, the cash is
 // taken to be already in the office (the SR handed it over at the time); when an SR types it, the cash stays
 // in the SR's hand until the admin records a handover.
-function isSrEntered(e) { return /^SR-/i.test(e.enteredBy || ''); }
+function isSrEntered(e) { const by = String(e.enteredBy || '').trim().toUpperCase(); return !!by && (/^SR-/.test(by) || !adminIds.includes(by)); }
 // Cash in an SR's hand = cash (not bKash/Nagad/Bank) on approved entries the SR typed, minus what they handed over
 function srCashPosition(sr) {
   const cashList = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (e.payMethod || 'Cash') === 'Cash');

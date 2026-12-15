@@ -1,15 +1,11 @@
-// Open to everyone: login names, login / PIN change, the public lottery page
+// Open to everyone: login / PIN change, the public lottery page
 import { SESSION_DAYS, MAX_FAILED_LOGINS, LOCK_MINUTES, lotteryPaused, loadCampaign } from '../config.js';
 import { normSr } from '../sr-names.js';
 import { toHex, hashPin, verifyPin, sha256Hex, isWeakPin } from '../security.js';
 import { splitGifts, mapWinner } from '../state.js';
 
 export async function handlePublicRoutes({ request, path, isPost, db, json, audit, nowTs, user, actor, adminOnly }) {
-  // ===== Public: names for the login screen (no PINs) =====
-  if (path === '/api/auth/users' && request.method === 'GET') {
-    const r = await db.prepare('SELECT user_id, label FROM users WHERE active = 1 ORDER BY role, user_id').all();
-    return json({ users: (r.results || []).map(u => ({ id: u.user_id, label: u.label })) });
-  }
+  // (The login screen no longer lists accounts, so User IDs are not handed out to anyone who asks.)
 
   // ===== Public: login =====
   if ((path === '/api/auth/login' || path === '/api/auth/change-pin') && isPost) {

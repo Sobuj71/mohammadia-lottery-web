@@ -72,6 +72,7 @@ async function openPinModal() {
       <div class="flex items-center gap-1.5">
         <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
         <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1E6FD9] text-white px-2.5 py-1 rounded font-bold">Save</button>
+        ${u.role !== 'ADMIN' ? `<button onclick="renameUserId('${jq(u.id)}')" title="লগইন User ID বদলান" class="whitespace-nowrap bg-slate-50 text-slate-700 border border-slate-300 px-2 py-1 rounded font-bold">✏️ ID</button>` : ''}
         ${u.role !== 'ADMIN' ? `<button onclick="removeSr('${jq(u.id)}')" title="এই SR বন্ধ করুন" class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded font-bold">🚫</button>` : ''}
       </div>
     </div>
@@ -108,6 +109,23 @@ async function removeSr(uid) {
   if (res && res.error === 'SR_HAS_SHOPS') return alert(`এই SR-এর নামে ${res.count}টি দোকান আছে। আগে দোকানগুলো অন্য SR-এ ট্রান্সফার করুন (রিটেইলার এডিট → ট্রান্সফার)।`);
   if (!res || res.error) return alert('বন্ধ হয়নি: ' + ((res && res.error) || 'Error'));
   alert(`${uid} বন্ধ করা হয়েছে।`);
+  await loadPortalState(); openPinModal();
+}
+
+// Change an SR's login User ID. Their name, shops, sales and PIN stay as they are; they log in again with the new ID.
+async function renameUserId(uid) {
+  const raw = prompt(`${uid}-এর নতুন লগইন User ID লিখুন:\n(ইংরেজি অক্ষর/সংখ্যা, - _ . চলবে, ৩–২৪ অক্ষর। যেমন SR-HABIB2 বা HABIB01)`, uid);
+  if (raw == null) return;
+  const newId = raw.trim().toUpperCase().replace(/\s+/g, '-');
+  if (!newId || newId === uid) return;
+  if (!/^[A-Z0-9][A-Z0-9_.-]{2,23}$/.test(newId)) return alert('User ID ঠিক নেই। ইংরেজি অক্ষর বা সংখ্যা দিয়ে ৩–২৪ অক্ষরের ID দিন (- _ . চলবে)।');
+  if (!confirm(`${uid} → ${newId}\n\nএই SR এখনকার লগইন থেকে বের হয়ে যাবে, নতুন ID আর আগের PIN দিয়ে আবার লগইন করবে। দোকান, সেল ও হিসাব আগের মতোই থাকবে।`)) return;
+  const res = await cfPost('/api/users/rename', { userId: uid, newId });
+  if (res && res.error === 'ID_TAKEN') return alert(`"${newId}" ID আগে থেকেই আছে (বা আগে কেউ ব্যবহার করেছে)। অন্য ID দিন।`);
+  if (res && res.error === 'BAD_ID') return alert('User ID ঠিক নেই।');
+  if (res && res.error === 'ADMIN_ID') return alert('অ্যাডমিনের ID এখান থেকে বদলানো যায় না।');
+  if (!res || res.error) return alert('ID বদলানো হয়নি: ' + ((res && res.error) || 'Error'));
+  alert(`✅ নতুন লগইন ID: ${res.userId}\nSR-কে জানিয়ে দিন। PIN আগেরটাই থাকবে।`);
   await loadPortalState(); openPinModal();
 }
 

@@ -31,7 +31,7 @@ function pickGlassPhoto(input) {
 }
 function resetGlassPhoto() { localStorage.removeItem(GLASS_BG_KEY); applyGlassPhoto(); renderUiPanel(); }
 const UI_ACCENTS = ['', '#2F6B4F', '#1E6FD9', '#0F766E', '#7C3AED', '#C2410C', '#BE123C', '#B45309', '#334155'];
-const UI_DEFAULTS = { theme: 'paper', accent: '', sound: true, volume: 60 };
+const UI_DEFAULTS = { theme: 'paper', accent: '', sound: true, volume: 60, login: 'liquid' };
 let uiPrefs = { ...UI_DEFAULTS, ...(() => { try { return JSON.parse(localStorage.getItem('md_ui') || '{}'); } catch (_) { return {}; } })() };
 
 // ---------- colours ----------
@@ -49,6 +49,7 @@ function applyUiPrefs() {
   const root = document.documentElement;
   const theme = UI_THEMES.find(t => t.id === uiPrefs.theme) || UI_THEMES[0];
   root.setAttribute('data-theme', theme.id);
+  root.setAttribute('data-login', uiPrefs.login === 'plain' ? 'plain' : 'liquid');
   applyGlassPhoto();
   ['--accent', '--accent-dark', '--accent-soft', '--accent-soft-2'].forEach(k => root.style.removeProperty(k));
   const vars = accentVars(uiPrefs.accent);
@@ -137,6 +138,15 @@ function renderUiPanel() {
       ${localStorage.getItem(GLASS_BG_KEY) ? '<button type="button" onclick="resetGlassPhoto()" class="flex-1 bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-bold">ডিফল্ট দৃশ্য</button>' : ''}
     </div>
     <div class="text-[10px] text-slate-500 mt-1">ছবি না দিলে সূর্যাস্তের একটা দৃশ্য থাকে। ছবিটা শুধু এই ফোন/কম্পিউটারে থাকে।</div>` : ''}
+    <div class="text-xs font-bold text-slate-700 mt-4 mb-1.5">লগইন স্ক্রিন</div>
+    <div class="grid grid-cols-2 gap-2">
+      ${[['liquid', 'লিকুইড অ্যানিমেশন', 'নড়াচড়া করা রঙিন আলো, কাচের কার্ড, লগইনে টিক চিহ্ন', 'radial-gradient(circle at 25% 30%,#22D3EE 0 22%,transparent 23%),radial-gradient(circle at 78% 72%,#D946EF 0 20%,transparent 21%),radial-gradient(circle at 70% 25%,#34D399 0 14%,transparent 15%),#070B1A'],
+         ['plain', 'সাধারণ', 'থিমের রঙে সাদা কার্ড, কোনো অ্যানিমেশন নেই', '#0E2A47']].map(([id, name, note, bg]) => `
+      <button type="button" onclick="setUiPref('login','${id}')" class="text-left rounded-xl border-2 p-2 ${uiPrefs.login === id ? 'border-[#1E6FD9] ring-2 ring-[#1E6FD9]' : 'border-slate-200'}">
+        <div class="h-10 rounded-lg border border-black/10 flex items-center justify-center" style="background:${bg}"><div class="w-8 h-6 rounded ${id === 'liquid' ? 'bg-white/20 border border-white/40' : 'bg-white'}"></div></div>
+        <div class="font-bold text-xs mt-1.5 text-[#0E2A47]">${uiPrefs.login === id ? '✓ ' : ''}${name}</div><div class="text-[10px] text-slate-500">${note}</div></button>`).join('')}
+    </div>
+    <div class="text-[10px] text-slate-500 mt-1">লগআউট করলে লগইন স্ক্রিনে দেখা যাবে।</div>
     <div class="text-xs font-bold text-slate-700 mt-4 mb-1.5">মূল রং (বোতাম ও হাইলাইট)</div>
     <div class="flex flex-wrap gap-2 items-center">${UI_ACCENTS.map(sw).join('')}
       <label class="w-8 h-8 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer text-sm" title="নিজের রং বাছুন">🎨

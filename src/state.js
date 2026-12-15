@@ -64,9 +64,11 @@ export async function buildState(db, user) {
   if (sr) delete settings.pl_settings;   // margin and oil price are for admins only
 
   const handovers = (hoR.results || []).map(mapHandover);
+  // Admin login IDs: a sale typed by anyone else was typed by an SR (SR IDs can be renamed, so no "SR-" prefix check)
+  const adminIds = ((await db.prepare("SELECT user_id FROM users WHERE role = 'ADMIN'").all().catch(() => ({ results: [] }))).results || []).map(u => String(u.user_id).toUpperCase());
   // SR names for every list on the page: SR logins plus any SR a shop is under (an SR sees only their own)
   const srs = sr ? [sr] : [...new Set([...names, ...retailers.map(r => r.dsr).filter(Boolean)])].sort();
-  return { retailers, entries, gifts, winners, giftItems, dec31Gifts, payouts, audits, settings, handovers, srs };
+  return { retailers, entries, gifts, winners, giftItems, dec31Gifts, payouts, audits, settings, handovers, srs, adminIds };
 }
 
 export function splitGifts(rows) {

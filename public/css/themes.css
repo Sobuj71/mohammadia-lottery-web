@@ -299,3 +299,96 @@ html[data-theme="glass"] .bg-black\/60 { background-color: rgba(28,25,23,.35); }
 }
 html[data-theme="glass"] main section.grid.bg-slate-200 { background-color: rgba(255,255,255,.3); }
 html[data-theme="glass"] #homeQuick > button:not(.bg-\[\#1E6FD9\]) { background-color: rgba(255,255,255,.5); }
+
+/* ================= Login screen ================= */
+/* Each field is written input-then-label; the plain screen shows the label on top */
+#loginGate .fld { display: flex; flex-direction: column-reverse; }
+#loginGate .lq-blob, #loginGate .gate-success { display: none; }
+#loginGate .gate-logo img { display: block; }
+
+/* ---- Liquid animation login (the default; Settings → লগইন স্ক্রিন → সাধারণ turns it off) ---- */
+html[data-login="liquid"] #loginGate { background: #070B1A !important; color-scheme: dark; }
+html[data-login="liquid"] #loginGate .gate-arc { display: none; }
+html[data-login="liquid"] #loginGate .lq-blob { display: block; position: absolute; pointer-events: none; filter: blur(2px); opacity: .9;
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; will-change: transform, border-radius; }
+html[data-login="liquid"] .lq-b1 { width: 22rem; height: 22rem; left: -7rem; top: -5rem; background: radial-gradient(circle at 35% 35%, #22D3EE, #2563EB 70%); animation: lq-move-a 14s ease-in-out infinite alternate, lq-morph 9s ease-in-out infinite; }
+html[data-login="liquid"] .lq-b2 { width: 13rem; height: 13rem; right: 8%; top: 6%; background: radial-gradient(circle at 40% 40%, #6EE7B7, #10B981 72%); opacity: .75; animation: lq-move-b 11s ease-in-out infinite alternate, lq-morph 8s ease-in-out infinite reverse; }
+html[data-login="liquid"] .lq-b3 { width: 20rem; height: 20rem; right: -6rem; bottom: -5rem; background: radial-gradient(circle at 40% 40%, #F0ABFC, #C026D3 70%); animation: lq-move-c 16s ease-in-out infinite alternate, lq-morph 10s ease-in-out infinite; }
+html[data-login="liquid"] .lq-b4 { width: 9rem; height: 9rem; left: 12%; bottom: 8%; background: radial-gradient(circle at 40% 40%, #93C5FD, #6366F1 72%); opacity: .55; animation: lq-move-b 13s ease-in-out infinite alternate-reverse, lq-morph 7s ease-in-out infinite; }
+@keyframes lq-morph {
+  0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+  33% { border-radius: 63% 37% 41% 59% / 58% 62% 38% 42%; }
+  66% { border-radius: 37% 63% 52% 48% / 36% 55% 45% 64%; }
+}
+@keyframes lq-move-a { to { transform: translate(5rem, 4rem) rotate(40deg) scale(1.08); } }
+@keyframes lq-move-b { to { transform: translate(-4rem, 5rem) rotate(-30deg) scale(.9); } }
+@keyframes lq-move-c { to { transform: translate(-5rem, -4rem) rotate(25deg) scale(1.1); } }
+
+html[data-login="liquid"] #loginGate > .gate-card {
+  background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.18) !important; border-radius: 1.5rem;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25) !important;
+  color: #E2E8F0; max-width: 24rem; padding: 1.75rem 1.5rem; animation: lq-card-in .6s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes lq-card-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+html[data-login="liquid"] #loginGate .gate-head { border-color: rgba(255,255,255,.12) !important; }
+html[data-login="liquid"] #loginGate .gate-logo { background: #fff; border-radius: 1rem; padding: .35rem .75rem; display: block; width: max-content; margin: 0 auto;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 0 28px rgba(34,211,238,.45); }
+html[data-login="liquid"] #loginGate .gate-logo img { height: 4.5rem; }
+html[data-login="liquid"] #loginGate .gate-sub { color: #94A3B8 !important; margin-top: .4rem; }
+
+/* Floating-label fields: the label sits inside the box and moves onto its top edge when the box is used */
+html[data-login="liquid"] #loginGate .fld { position: relative; display: block; }
+html[data-login="liquid"] #loginGate .fld input {
+  background: rgba(255,255,255,.06) !important; border: 1.5px solid rgba(255,255,255,.18) !important; color: #F8FAFC !important;
+  border-radius: .8rem; padding: .85rem .9rem .7rem; font-size: .95rem; outline: none; transition: border-color .2s, box-shadow .2s, background .2s;
+}
+html[data-login="liquid"] #loginGate .fld input:focus { border-color: #22D3EE !important; background: rgba(34,211,238,.06) !important; box-shadow: 0 0 0 4px rgba(34,211,238,.15), 0 0 22px rgba(34,211,238,.25); }
+html[data-login="liquid"] #loginGate .fld label {
+  position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); margin: 0; padding: 0 .35rem; border-radius: .35rem;
+  color: #94A3B8 !important; font-weight: 500; font-size: .85rem; pointer-events: none; transition: all .18s ease;
+}
+html[data-login="liquid"] #loginGate .fld input:focus + label,
+html[data-login="liquid"] #loginGate .fld input:not(:placeholder-shown) + label {
+  top: 0; font-size: .68rem; font-weight: 600; color: #67E8F9 !important; background: #0F1A33;
+}
+html[data-login="liquid"] #loginGate #newPinForm label { color: #CBD5E1 !important; }
+html[data-login="liquid"] #loginGate #newPinForm input { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.2) !important; color: #F8FAFC !important; }
+
+/* Login button: blue-to-violet with a slow liquid shine moving across */
+html[data-login="liquid"] #loginGate .gate-btn {
+  position: relative; overflow: hidden; border-radius: .9rem; letter-spacing: .02em;
+  background: linear-gradient(90deg, #38BDF8, #2563EB 45%, #7C3AED 80%, #C026D3) !important; background-size: 160% 100% !important;
+  box-shadow: 0 10px 30px -8px rgba(37,99,235,.7) !important; animation: lq-btn 6s ease-in-out infinite alternate;
+}
+html[data-login="liquid"] #loginGate .gate-btn::after {
+  content: ""; position: absolute; top: -40%; left: -30%; width: 40%; height: 180%; border-radius: 50%;
+  background: rgba(255,255,255,.22); filter: blur(6px); transform: rotate(20deg); animation: lq-shine 3.8s ease-in-out infinite;
+}
+html[data-login="liquid"] #loginGate .gate-btn:active { transform: scale(.98); }
+html[data-login="liquid"] #loginGate .gate-btn:disabled { opacity: .7; }
+@keyframes lq-btn { to { background-position: 100% 0; } }
+@keyframes lq-shine { 0% { left: -45%; } 55%, 100% { left: 115%; } }
+
+/* Success: a ring and tick drawn in, then the dashboard opens */
+html[data-login="liquid"] #loginGate .gate-success:not(.hidden) { display: block; text-align: center; padding: 1.25rem 0 .5rem; animation: lq-card-in .4s ease both; }
+#loginGate .gs-check { width: 5.5rem; height: 5.5rem; margin: 0 auto; filter: drop-shadow(0 0 14px rgba(52,211,153,.6)); }
+#loginGate .gs-check circle, #loginGate .gs-check path { fill: none; stroke: #34D399; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#loginGate .gs-check circle { stroke-dasharray: 145; stroke-dashoffset: 145; animation: lq-draw .55s ease-out forwards; }
+#loginGate .gs-check path { stroke-width: 4; stroke-dasharray: 40; stroke-dashoffset: 40; animation: lq-draw .35s .45s ease-out forwards; }
+@keyframes lq-draw { to { stroke-dashoffset: 0; } }
+#loginGate .gs-title { margin-top: .9rem; font-size: 1.35rem; font-weight: 700; color: #34D399; }
+#loginGate .gs-sub { margin-top: .2rem; font-size: .8rem; color: #94A3B8; }
+#loginGate .gs-dots { display: flex; gap: .35rem; justify-content: center; margin-top: .9rem; }
+#loginGate .gs-dots i { width: .4rem; height: .4rem; border-radius: 50%; background: #67E8F9; animation: lq-dot 1s ease-in-out infinite; }
+#loginGate .gs-dots i:nth-child(2) { animation-delay: .15s; } #loginGate .gs-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes lq-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-login="liquid"] #loginGate .lq-blob, html[data-login="liquid"] #loginGate .gate-btn, html[data-login="liquid"] #loginGate .gate-btn::after,
+  html[data-login="liquid"] #loginGate > .gate-card { animation: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-login="liquid"] #loginGate > .gate-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: #111A33 !important; }
+}

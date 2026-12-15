@@ -1,7 +1,7 @@
 // Mohammadia Digital — Cloudflare Worker API
 // Security model:
 //  * Login is checked here on the server (PINs are stored hashed in D1, never sent to the page).
-//  * Every API call except login, the user list for the login screen and the public lottery feed
+//  * Every API call except login and the public lottery feed
 //    must carry "Authorization: Bearer <token>". Who is acting comes from that token, never from the request body.
 //  * SR accounts only ever receive their own retailers, entries, winners and payouts.
 //

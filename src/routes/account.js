@@ -47,6 +47,31 @@ export async function handleAccountRoutes({ request, path, isPost, db, json, aud
     return json({ success: true });
   }
 
+  // ----- Change an SR's login User ID (admin). The SR name, shops, sales and PIN stay the same. -----
+  if (path === '/api/users/rename' && isPost) {
+    const deny = adminOnly(); if (deny) return deny;
+    const b = await request.json().catch(() => ({}));
+    const uid = String(b.userId || '').trim().toUpperCase();
+    const nid = String(b.newId || '').trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_.-]{2,23}$/.test(nid)) return json({ error: 'BAD_ID' }, 400);
+    if (nid === uid) return json({ error: 'SAME_ID' }, 400);
+    const u = await db.prepare("SELECT user_id, role FROM users WHERE user_id = ? AND active = 1").bind(uid).first();
+    if (!u) return json({ error: 'User not found' }, 404);
+    if (u.role === 'ADMIN') return json({ error: 'ADMIN_ID' }, 400);
+    // Any row with that ID, even a closed SR's, blocks it: one ID must never point at two people
+    const taken = await db.prepare('SELECT user_id FROM users WHERE UPPER(user_id) = ?').bind(nid).first();
+    if (taken) return json({ error: 'ID_TAKEN' }, 400);
+    await db.batch([
+      db.prepare('UPDATE users SET user_id = ? WHERE user_id = ?').bind(nid, uid),
+      // The SR is signed out and logs in again with the new ID
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid),
+      // Entries this SR typed keep pointing at them, so "SR-entered cash" still counts right
+      db.prepare('UPDATE daily_sales SET entered_by = ? WHERE entered_by = ?').bind(nid, uid)
+    ]);
+    await audit(actor, 'USER_ID_CHANGE', nid, `${uid} → ${nid}`);
+    return json({ success: true, userId: nid });
+  }
+
   // ----- SRs (admin): add a new SR login, or close one that has no shops -----
   if (path === '/api/sr/add' && isPost) {
     const deny = adminOnly(); if (deny) return deny;

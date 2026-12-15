@@ -48,6 +48,7 @@ let dec31ExclusiveGifts = JSON.parse(localStorage.getItem('md_dec31_exclusive_gi
 };
 let payouts = JSON.parse(localStorage.getItem('md_cache_payouts') || '[]');
 let audits = JSON.parse(localStorage.getItem('md_cache_audits') || '[]');
+let adminIds = ['ADMIN', 'MAMUN', 'CHANDAN']; // admin login IDs, from the server (SR IDs can be renamed)
 let handovers = []; // SR cash handed over to the office, one row per handover (from the server)
 let oilStockTotal = Number(localStorage.getItem('md_oil_stock_total') || '0');
 let offerSlabPhotos = JSON.parse(localStorage.getItem('md_offer_slab_photos') || '{}');
@@ -115,6 +116,7 @@ async function loadPortalState() {
     if (st.pl_settings) { plSettings = { ...PL_DEFAULTS, ...st.pl_settings }; localStorage.setItem('md_pl_settings', JSON.stringify(plSettings)); }
     if (st.campaign) { campaign = { ...DEFAULT_CAMPAIGN, ...st.campaign }; localStorage.setItem('md_campaign', JSON.stringify(campaign)); renderDeadlineCountdown(); }
     handovers = res.handovers || [];
+    if (Array.isArray(res.adminIds) && res.adminIds.length) adminIds = res.adminIds;
     if (Array.isArray(res.srs) && res.srs.length) { FP_SRS = res.srs.map(normSr); localStorage.setItem('md_cache_srs', JSON.stringify(FP_SRS)); }
     fillSrSelects();
     localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
@@ -179,31 +181,15 @@ function renderDeadlineCountdown() {
   applyCampaignUI();
 }
 
-async function renderLoginGate() {
+// The login screen: User ID + PIN only (no list of accounts on the screen). The last ID used on this device is filled in.
+function renderLoginGate() {
   document.getElementById('loginGate').classList.remove('hidden');
   document.getElementById('mainPortal').classList.add('hidden');
-  if (!Object.keys(users).length) {
-    try {
-      const r = await fetch(CF_API + '/api/auth/users', { cache: 'no-store' });
-      const d = await r.json();
-      (d.users || []).forEach(u => { users[u.id] = { label: u.label }; });
-    } catch (_) {}
-  }
-  const activeId = document.getElementById('gateUserId').value || 'ADMIN';
-  document.getElementById('gateUserId').value = activeId;
-  document.getElementById('gateUserGrid').innerHTML = Object.keys(users).map(uid => `
-    <button type="button" onclick="pickGateUser('${jq(uid)}')" class="border rounded-lg p-2 text-left text-xs hover:bg-blue-50 ${activeId === uid ? 'border-[#0E2A47] bg-blue-50 font-bold' : 'border-slate-200'}">
-      <div class="font-extrabold text-[#0E2A47]">${uid}</div>
-      <div class="text-[10px] text-slate-500">${users[uid].label || ''}</div>
-    </button>
-  `).join('');
-}
-
-function pickGateUser(uid) {
-  document.getElementById('gateUserId').value = uid;
-  document.getElementById('gatePin').value = '';
-  document.getElementById('gatePin').focus();
-  renderLoginGate();
+  document.getElementById('gateSuccess').classList.add('hidden');
+  document.getElementById('gateLoginForm').classList.remove('hidden');
+  const idBox = document.getElementById('gateUserId');
+  if (!idBox.value) idBox.value = localStorage.getItem('md_last_uid') || '';
+  setTimeout(() => (idBox.value ? document.getElementById('gatePin') : idBox).focus(), 60);
 }
 
 async function handleGateLogin(ev) {
@@ -268,6 +254,23 @@ async function handleNewPin(ev) {
 }
 
 function finishLogin(data) {
+  localStorage.setItem('md_last_uid', data.user.id);
+  // Liquid login screen: a short tick-mark before the dashboard opens
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.documentElement.getAttribute('data-login') === 'liquid' && !calm && !document.getElementById('loginGate').classList.contains('hidden')) {
+    document.getElementById('gateLoginForm').classList.add('hidden');
+    document.getElementById('newPinForm').classList.add('hidden');
+    document.getElementById('gateSuccessWho').textContent = 'স্বাগতম, ' + ((data.user.label || data.user.id).replace(/\s*\(.*$/, ''));
+    document.getElementById('gateSuccess').classList.remove('hidden');
+    if (typeof playUiSound === 'function') playUiSound('toggle');
+    setTimeout(() => openPortalAfterLogin(data), 1150);
+    return;
+  }
+  openPortalAfterLogin(data);
+}
+function openPortalAfterLogin(data) {
+  document.getElementById('gateSuccess').classList.add('hidden');
+  document.getElementById('gateLoginForm').classList.remove('hidden');
   sessionInfo = data.user;
   currentUser = data.user.id;
   localStorage.setItem('md_session_token', data.token);
