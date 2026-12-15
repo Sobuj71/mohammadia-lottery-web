@@ -164,6 +164,8 @@ function calcDueAgeDays(lookupKey) {
 function discOf(e) { return Number(e.discount) || 0; }
 function isDiscSale(e) { return e.offerType === 'DISC'; }
 function sumOf(list, f) { return list.reduce((s, e) => s + (Number(f(e)) || 0), 0); }
+// Incentive is paid only on oil-offer pieces: cash-discount sales earn no incentive (SR ৳2/pc, Mamun & Chandan ৳0.30/pc)
+function incQty(list) { return sumOf(list.filter(e => !isDiscSale(e)), e => e.qty); }
 // Bill, cash, discount and due of a list of approved entries
 function moneyOf(list) {
   const bill = sumOf(list, e => e.saleAmount), cash = sumOf(list, e => e.cashPaid), disc = sumOf(list, discOf);
@@ -324,19 +326,20 @@ function renderKPIs() {
   const pendEl = document.getElementById('kpiPendingQty');
   if (pendEl) pendEl.textContent = `${approved.length} Entries`;
 
-  const allCompanySold = entries.filter(e => e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
+  const allCompanySold = incQty(entries.filter(e => e.status === 'Approved'));
+  const myIncQty = incQty(approved);
   if (currentUser === 'MAMUN' || currentUser === 'CHANDAN') {
     document.getElementById('kpiIncLabel').textContent = `${currentUser} Incentive (৳0.30/Pc)`;
     document.getElementById('kpiIncAmt').textContent = `৳${(allCompanySold * 0.30).toLocaleString(undefined, {minimumFractionDigits: 2})}`;
-    document.getElementById('kpiIncSub').textContent = `Company Sold: ${allCompanySold} Pcs`;
+    document.getElementById('kpiIncSub').textContent = `Company Sold: ${allCompanySold} Pcs (ছাড়ের বিক্রি বাদে)`;
   } else if (currentUser === 'ADMIN') {
     document.getElementById('kpiIncLabel').textContent = `Total SR Incentive (৳2/Pc)`;
     document.getElementById('kpiIncAmt').textContent = `৳${(allCompanySold * 2).toLocaleString()}`;
     document.getElementById('kpiIncSub').textContent = `Mamun & Chandan: ৳${(allCompanySold * 0.30).toFixed(2)} each`;
   } else {
     document.getElementById('kpiIncLabel').textContent = `My Incentive (৳2.00/Pc)`;
-    document.getElementById('kpiIncAmt').textContent = `৳${(totSold * 2).toLocaleString()}`;
-    document.getElementById('kpiIncSub').textContent = `Approved Sold: ${totSold} Pcs`;
+    document.getElementById('kpiIncAmt').textContent = `৳${(myIncQty * 2).toLocaleString()}`;
+    document.getElementById('kpiIncSub').textContent = `Approved Sold: ${myIncQty} Pcs` + (totSold > myIncQty ? ` (ছাড়ের ${totSold - myIncQty} পিস বাদ)` : '');
   }
 }
 

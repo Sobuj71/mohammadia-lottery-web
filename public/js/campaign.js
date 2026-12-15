@@ -15,18 +15,18 @@ function renderClosingText() {
   const isCum = document.getElementById('closingCumulative').checked;
   const srs = admin ? FP_SRS : [u.dsr];
   let lines = [`*মোহাম্মাদীয়া ডিজিটাল — Daily Closing Summary*`, `তারিখ: ${selDate} (${isCum ? 'Cumulative Approved' : 'Selected Date'})`, `----------------------------------`];
-  let gQty = 0, gBill = 0, gCash = 0, gDisc = 0, gDue = 0;
+  let gQty = 0, gInc = 0, gBill = 0, gCash = 0, gDisc = 0, gDue = 0;
   srs.forEach(sr => {
     const list = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (isCum || e.date === selDate));
     const qty = list.reduce((s, e) => s + e.qty, 0);
     const bill = list.reduce((s, e) => s + e.saleAmount, 0);
     const cash = list.reduce((s, e) => s + e.cashPaid, 0);
-    const disc = sumOf(list, discOf);
-    gQty += qty; gBill += bill; gCash += cash; gDisc += disc; gDue += (bill - cash - disc);
-    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()}${disc ? ` | ছাড়: ৳${disc.toLocaleString()}` : ''} | বাকি: ৳${(bill - cash - disc).toLocaleString()} | ইনসেনটিভ: ৳${(qty * 2).toLocaleString()}`);
+    const disc = sumOf(list, discOf), inc = incQty(list);
+    gQty += qty; gInc += inc; gBill += bill; gCash += cash; gDisc += disc; gDue += (bill - cash - disc);
+    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()}${disc ? ` | ছাড়: ৳${disc.toLocaleString()}` : ''} | বাকি: ৳${(bill - cash - disc).toLocaleString()} | ইনসেনটিভ: ৳${(inc * 2).toLocaleString()}${inc < qty ? ` (ছাড়ের ${qty - inc} পিস বাদে)` : ''}`);
   });
   if (admin) {
-    lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()}${gDisc ? ` | *ছাড়:* ৳${gDisc.toLocaleString()}` : ''} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)}`);
+    lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()}${gDisc ? ` | *ছাড়:* ৳${gDisc.toLocaleString()}` : ''} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gInc * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gInc * 0.30).toFixed(2)}`);
   }
   document.getElementById('closingTextArea').value = lines.join('\n');
   renderClosingImage();

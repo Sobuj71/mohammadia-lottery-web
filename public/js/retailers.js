@@ -155,7 +155,7 @@ function getRecipientPaid(name) { return payouts.filter(p => p.recipient === nam
 function renderIncentives() {
   const admin = isAdminUser();
   const u = getUserObj();
-  const allCompanySold = entries.filter(e => e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
+  const allCompanySold = incQty(entries.filter(e => e.status === 'Approved'));
 
   if (admin) {
     const admins = currentUser === 'MAMUN' ? ['MAMUN'] : (currentUser === 'CHANDAN' ? ['CHANDAN'] : ['MAMUN', 'CHANDAN']);
@@ -178,14 +178,15 @@ function renderIncentives() {
 
   const srs = admin ? FP_SRS : [u.dsr];
   document.getElementById('incentiveLedgerBody').innerHTML = srs.map(sr => {
-    const sold = entries.filter(e => e.dsr === sr && e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
+    const list = entries.filter(e => e.dsr === sr && e.status === 'Approved');
+    const sold = incQty(list), discPcs = sumOf(list, e => e.qty) - sold;
     const earned = sold * 2;
     const paid = getRecipientPaid(sr);
     const payable = Math.max(earned - paid, 0);
     return `
       <tr class="border-b">
         <td class="p-2 font-extrabold text-[#0E2A47]">${sr}</td>
-        <td class="p-2 text-right font-bold">${sold.toLocaleString()} Pcs</td>
+        <td class="p-2 text-right font-bold">${sold.toLocaleString()} Pcs${discPcs ? `<div class="text-[10px] font-normal text-fuchsia-700">ছাড়ের ${discPcs.toLocaleString()} পিস বাদ</div>` : ''}</td>
         <td class="p-2 text-right font-bold text-blue-800">৳${earned.toLocaleString()}</td>
         <td class="p-2 text-right text-emerald-700 font-bold">৳${paid.toLocaleString()}</td>
         <td class="p-2 text-right font-extrabold text-rose-600">৳${payable.toLocaleString()}</td>
