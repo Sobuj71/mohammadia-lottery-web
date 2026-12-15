@@ -1,0 +1,87 @@
+// Offer gift delivery, incentive payouts, lottery winners and gift pools
+import { srCanon } from '../sr-names.js';
+
+export async function handleLotteryRoutes({ request, path, isPost, db, json, audit, nowTs, user, actor, adminOnly }) {
+  // ----- Offer gift delivery (admin) -----
+  if (path === '/api/gift/status' && isPost) {
+    const deny = adminOnly(); if (deny) return deny;
+    const b = await request.json();
+    await db.prepare(`
+      INSERT INTO offer_gift_status (retailer_key, status, delivery_date, receiver_note, updated_by)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(retailer_key) DO UPDATE SET status = excluded.status, delivery_date = excluded.delivery_date, receiver_note = excluded.receiver_note, updated_by = excluded.updated_by
+    `).bind(b.lookupKey, b.delivered ? 'Delivered' : 'Pending', b.date || '', b.note || '', actor).run();
+    await audit(actor, 'GIFT_STATUS', b.lookupKey, b.delivered ? 'Delivered' : 'Pending');
+    return json({ success: true });
+  }
+
+  // ----- Incentive payouts (admin) -----
+  if (path === '/api/payout/save' && isPost) {
+    const deny = adminOnly(); if (deny) return deny;
+    const b = await request.json();
+    const p = b.payout || {};
+    await db.prepare('INSERT INTO incentive_payouts (payout_id, payout_date, recipient, amount, paid_by, note) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(p.id, p.date, p.recipient, Number(p.amount) || 0, actor, p.note || '').run();
+    await audit(actor, 'INCENTIVE_PAYOUT', p.recipient, `৳${p.amount}`);
+    return json({ success: true });
+  }
+
+  // ----- Lottery winners (admin; SR may only mark delivery for their own winner) -----
+  if (path === '/api/lottery/winner' && isPost) {
+    const b = await request.json();
+    const w = b.winner || {};
+    const d = String(w.date || '').slice(0, 10);
+    const id = w.tier ? `${d}-${w.lookupKey}` : d;
+
+    if (!user.isAdmin) {
+      const existing = await db.prepare('SELECT * FROM lottery_winners WHERE id = ?').bind(id).first();
+      if (!existing || (await srCanon(db)).canon(existing.dsr) !== (await srCanon(db)).canon(user.dsr)) return json({ error: 'You can only update delivery for your own winners.' }, 403);
+      await db.prepare("UPDATE lottery_winners SET status = 'Delivered', delivery_photo = ?, updated_by = ? WHERE id = ?")
+        .bind(w.deliveryPhoto || existing.delivery_photo || '', actor, id).run();
+      await audit(actor, 'LOTTERY_DELIVERED', `${d} - ${existing.retailer_name}`, existing.prize);
+      return json({ success: true });
+    }
+
+    const prizeWithTier = (w.tier && !String(w.prize || '').startsWith('[')) ? `[${w.tier}] ${w.prize}` : (w.prize || 'লটারি গিফট');
+    await db.prepare(`
+      INSERT INTO lottery_winners (id, draw_date, month_str, tier_label, lookup_key, dsr, retailer_name, market, qualified_qty, prize, retailer_photo, gift_photo, delivery_photo, status, updated_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        lookup_key = excluded.lookup_key, dsr = excluded.dsr, retailer_name = excluded.retailer_name,
+        market = excluded.market, qualified_qty = excluded.qualified_qty, prize = excluded.prize,
+        retailer_photo = excluded.retailer_photo, gift_photo = excluded.gift_photo,
+        delivery_photo = excluded.delivery_photo, status = excluded.status, updated_by = excluded.updated_by
+    `).bind(id, d, d.slice(0, 7), w.tier || '', w.lookupKey, w.dsr, w.retailerName, w.market || '', Number(w.qualifiedQty) || 0,
+            prizeWithTier, w.retailerPhoto || '', w.giftPhoto || '', w.deliveryPhoto || '', w.status || 'Selected', actor).run();
+    await audit(actor, 'LOTTERY_SAVE', `${d} - ${w.retailerName}`, prizeWithTier);
+    return json({ success: true });
+  }
+
+  if (path === '/api/lottery/gifts/pool' && isPost) {
+    const deny = adminOnly(); if (deny) return deny;
+    const b = await request.json();
+    const nowStr = nowTs();
+    await db.prepare("DELETE FROM lottery_gifts WHERE id NOT LIKE 'DEC31-%'").run();
+    const batch = (b.giftItems || []).map(g => db.prepare("INSERT INTO lottery_gifts (id, slab_key, name, qty, photo_url, updated_by, updated_at) VALUES (?, '', ?, ?, ?, ?, ?)")
+      .bind(g.id || ('GIFT-' + Date.now()), g.name, Number(g.qty) || 0, g.photo || '', actor, nowStr));
+    if (batch.length) await db.batch(batch);
+    return json({ success: true });
+  }
+
+  if (path === '/api/lottery/gifts/dec31' && isPost) {
+    const deny = adminOnly(); if (deny) return deny;
+    const b = await request.json();
+    const nowStr = nowTs();
+    const batch = ['180', '90', '45', '25'].map(s => {
+      const item = (b.dec31Gifts && b.dec31Gifts[s]) || {};
+      return db.prepare(`
+        INSERT INTO lottery_gifts (id, slab_key, name, qty, photo_url, updated_by, updated_at)
+        VALUES (?, ?, ?, 1, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET name = excluded.name, photo_url = excluded.photo_url, updated_by = excluded.updated_by, updated_at = excluded.updated_at
+      `).bind('DEC31-' + s, s, item.name || (s + ' Pcs Exclusive Gift'), item.photo || '', actor, nowStr);
+    });
+    await db.batch(batch);
+    return json({ success: true });
+  }
+  return null;
+}
