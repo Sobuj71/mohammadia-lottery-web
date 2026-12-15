@@ -373,6 +373,32 @@
         </div>
       </div>
 
+      <!-- Daily lottery on/off (admin) -->
+      <div id="lotteryPowerCard" class="hidden rounded-xl border-2 p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-[#0E2A47]">🎰 দৈনিক লটারি</div>
+            <div id="lotPowerText" class="text-xs mt-0.5"></div>
+          </div>
+          <button type="button" id="btnLotPower" onclick="toggleDailyLottery()" class="px-4 py-2 rounded-xl text-sm font-bold shadow text-white"></button>
+        </div>
+        <div id="lotPauseFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="block font-bold mb-1">আবার চালু হবে (ঐচ্ছিক)</label>
+            <input type="date" id="lotResumeDate" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white" />
+            <div class="text-[10px] text-slate-500 mt-0.5">খালি রাখলে আপনি চালু না করা পর্যন্ত বন্ধ থাকবে</div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">কারণ / নোট (রিটেইলার পেজে দেখাবে, ঐচ্ছিক)</label>
+            <input type="text" id="lotPauseNote" placeholder="যেমন: শুক্রবার লটারি বন্ধ" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5">
+          <div class="text-xs"><span class="font-bold text-[#0E2A47]">🤖 রাত ১১:৩১-এ অটো ড্র</span> <span id="lotAutoText" class="text-slate-500"></span></div>
+          <button type="button" id="btnLotAuto" onclick="toggleAutoDraw()" class="px-3 py-1.5 rounded-lg text-xs font-bold border-2"></button>
+        </div>
+      </div>
+
       <div id="adminLotteryControls" class="hidden bg-amber-50/70 border border-amber-300 rounded-xl p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-extrabold text-amber-950">👑 Admin Gift Pool, Auto Day Schedule &amp; 31 Dec 4-Tier Draw</div>
@@ -1803,6 +1829,7 @@ function canManageLotteryRow(w) {
 }
 
 function renderAdminLottery() {
+  renderLotteryPower();
   const admin = isAdminUser();
   const u = getUserObj();
   if (admin) {
@@ -2158,6 +2185,7 @@ function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
 
 function drawDailyLotteryWinner() {
   if (!isAdminUser()) return;
+  if (isLotteryPaused()) return alert('⛔ দৈনিক লটারি এখন বন্ধ আছে। উপরের "▶️ লটারি চালু করুন" চাপলে আবার ড্র করা যাবে।');
   const drawDate = document.getElementById('lotDrawDate').value || todayBD();
   if (campaign.megaDraw && drawDate === campaign.megaDraw) return drawDec31ExclusiveFourWinners();
 
@@ -2190,6 +2218,7 @@ function drawDailyLotteryWinner() {
 }
 
 function drawDec31ExclusiveFourWinners() {
+  if (isLotteryPaused()) return alert('⛔ দৈনিক লটারি এখন বন্ধ আছে। উপরের "▶️ লটারি চালু করুন" চাপলে আবার ড্র করা যাবে।');
   if (!isAdminUser()) return;
   const drawDate = campaign.megaDraw;
   if (!drawDate) return alert('এই অফারে মেগা ড্র-এর তারিখ সেট করা নেই। "অফার সেটিং" থেকে তারিখ দিন।');
@@ -3730,10 +3759,10 @@ function applyCampaignUI() {
   }
   const lotNote = document.getElementById('lotteryStatusNote');
   if (lotNote) {
-    const on = c.active && c.lottery && st.code === 'running';
-    lotNote.textContent = on ? `অটো ড্র চালু: ${bnDate(c.start)} – ${bnDate(c.end)} • যোগ্যতা: অফারের মধ্যে ≥${c.lotteryMinPcs} পিস • প্রতি দোকান একবার`
+    const on = c.active && c.lottery && st.code === 'running' && !isLotteryPaused();
+    lotNote.textContent = isLotteryPaused() ? `⛔ দৈনিক লটারি বন্ধ আছে${c.lotteryResume ? ` — ${bnDate(c.lotteryResume)} থেকে আবার চালু হবে` : ''}${c.lotteryPauseNote ? ` • ${c.lotteryPauseNote}` : ''}` : on ? `অটো ড্র চালু: ${bnDate(c.start)} – ${bnDate(c.end)} • যোগ্যতা: অফারের মধ্যে ≥${c.lotteryMinPcs} পিস • প্রতি দোকান একবার`
       : '⏸️ এখন অটো লটারি বন্ধ (কোনো চালু অফারে লটারি নেই)। চাইলে নিচ থেকে হাতে ড্র করা যাবে।';
-    lotNote.className = `text-xs font-semibold rounded-xl px-3 py-2 ${on ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}`;
+    lotNote.className = `text-xs font-semibold rounded-xl px-3 py-2 ${isLotteryPaused() ? 'bg-rose-50 text-rose-800 border border-rose-200' : on ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}`;
   }
   const mega = document.getElementById('btnMegaDraw');
   if (mega) { mega.classList.toggle('hidden', !c.megaDraw); mega.textContent = `👑 মেগা ড্র (${c.megaDraw ? bnDate(c.megaDraw) : '-'}, Due=0)`; }
@@ -3742,6 +3771,53 @@ function applyCampaignUI() {
   const prize = document.getElementById('lotPrizeInput');
   if (prize && !prize.dataset.touched) prize.value = c.lotteryPrize || 'লটারি গিফট';
   document.querySelectorAll('.btn-campaign').forEach(b => b.classList.toggle('hidden', !isAdminUser()));
+  renderLotteryPower();
+}
+
+// ---------- Daily lottery on/off ----------
+function isLotteryPaused(today = todayBD()) { return !!campaign.lotteryPaused && (!campaign.lotteryResume || today < campaign.lotteryResume); }
+function renderLotteryPower() {
+  const card = document.getElementById('lotteryPowerCard'); if (!card) return;
+  card.classList.toggle('hidden', !isAdminUser());
+  const off = isLotteryPaused(), c = campaign;
+  card.className = `${isAdminUser() ? '' : 'hidden '}rounded-xl border-2 p-3.5 space-y-3 ${off ? 'border-rose-300 bg-rose-50' : 'border-emerald-300 bg-emerald-50'}`;
+  document.getElementById('lotPowerText').innerHTML = off
+    ? `<span class="font-bold text-rose-700">⛔ বন্ধ আছে</span>${c.lotteryResume ? ` — ${bnDate(c.lotteryResume)} থেকে নিজে থেকে চালু হবে` : ' — আপনি চালু না করা পর্যন্ত কোনো ড্র হবে না'}`
+    : '<span class="font-bold text-emerald-700">✅ চালু আছে</span> — ড্র করা যাবে';
+  const btn = document.getElementById('btnLotPower');
+  btn.textContent = off ? '▶️ লটারি চালু করুন' : '⛔ লটারি বন্ধ করুন';
+  btn.className = `px-4 py-2 rounded-xl text-sm font-bold shadow text-white ${off ? 'bg-[#12A150] hover:bg-[#0E8A44]' : 'bg-[#D7263D] hover:bg-[#B91E32]'}`;
+  document.getElementById('lotPauseFields').classList.toggle('hidden', off);
+  const autoOn = !!c.lottery;
+  document.getElementById('lotAutoText').textContent = off ? '(লটারি বন্ধ থাকায় অটো ড্রও হবে না)' : autoOn ? '— চালু: রাত ১১:৩০-এর মধ্যে Admin ড্র না করলে সিস্টেম নিজে ড্র করবে' : '— বন্ধ: শুধু Admin হাতে ড্র করবেন';
+  const ab = document.getElementById('btnLotAuto');
+  ab.textContent = autoOn ? '🤖 অটো ড্র বন্ধ করুন' : '🤖 অটো ড্র চালু করুন';
+  ab.className = `px-3 py-1.5 rounded-lg text-xs font-bold border-2 ${autoOn ? 'border-rose-200 text-rose-700 hover:bg-rose-50' : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'} bg-white`;
+  document.querySelectorAll('button[onclick="drawDailyLotteryWinner()"], #btnMegaDraw').forEach(b => { b.classList.toggle('opacity-40', off); b.title = off ? 'দৈনিক লটারি বন্ধ আছে' : ''; });
+}
+async function saveLotterySwitch(changes, okMsg) {
+  const next = { ...campaign, ...changes };
+  if (!(await saveSharedSetting('campaign', next))) return;
+  campaign = next; localStorage.setItem('md_campaign', JSON.stringify(campaign));
+  applyCampaignUI(); renderAdminLottery();
+  if (okMsg) alert(okMsg);
+}
+async function toggleDailyLottery() {
+  if (!isAdminUser()) return;
+  if (isLotteryPaused()) {
+    if (!confirm('দৈনিক লটারি আবার চালু করবেন?')) return;
+    return saveLotterySwitch({ lotteryPaused: false, lotteryResume: '', lotteryPauseNote: '' }, '✅ দৈনিক লটারি চালু হয়েছে।');
+  }
+  const resume = document.getElementById('lotResumeDate').value, note = document.getElementById('lotPauseNote').value.trim();
+  if (resume && resume <= todayBD()) return alert('"আবার চালু হবে" তারিখ আজকের পরের কোনো দিন দিন, অথবা খালি রাখুন।');
+  if (!confirm(`দৈনিক লটারি বন্ধ করবেন?\n\n${resume ? bnDate(resume) + ' থেকে নিজে থেকে আবার চালু হবে।' : 'আপনি আবার চালু না করা পর্যন্ত বন্ধ থাকবে।'}\nবন্ধ থাকলে হাতে বা অটো কোনো ড্র হবে না। আগের বিজয়ীরা যেমন আছে থাকবে।`)) return;
+  saveLotterySwitch({ lotteryPaused: true, lotteryResume: resume, lotteryPauseNote: note }, '⛔ দৈনিক লটারি বন্ধ করা হয়েছে।');
+}
+async function toggleAutoDraw() {
+  if (!isAdminUser()) return;
+  const on = !campaign.lottery;
+  if (!confirm(on ? 'রাত ১১:৩১-এ অটো ড্র চালু করবেন? Admin ড্র না করলে সিস্টেম নিজে বিজয়ী বেছে নেবে।' : 'অটো ড্র বন্ধ করবেন? তখন শুধু Admin হাতে ড্র করবেন।')) return;
+  saveLotterySwitch({ lottery: on }, on ? '🤖 অটো ড্র চালু হয়েছে।' : '🤖 অটো ড্র বন্ধ হয়েছে।');
 }
 
 function fillSlabRows(slabs) {
@@ -3815,6 +3891,7 @@ async function saveCampaign(ev) {
     if (next.start <= old.end && old.active && !confirm(`আগের অফার "${old.name}" ${bnDate(old.end)} পর্যন্ত চলার কথা। নতুন অফার ${bnDate(next.start)} থেকে শুরু করলে আগেরটা সেখানেই থামবে। চালিয়ে যাবেন?`)) return;
     next.history = [...(old.history || []), { id: old.id, name: old.name, start: old.start, end: old.start <= next.start && next.start <= old.end ? (() => { const d = new Date(next.start + 'T00:00:00'); d.setDate(d.getDate() - 1); return d.toLocaleDateString('en-CA'); })() : old.end }];
     next.id = 'C-' + next.start + '-' + Date.now().toString(36);
+    next.lotteryPaused = false; next.lotteryResume = ''; next.lotteryPauseNote = '';
     next.active = true;
   }
   if (await saveSharedSetting('campaign', next)) {

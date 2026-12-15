@@ -53,6 +53,10 @@
 </header>
 
 <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+  <div id="pausedBanner" class="hidden bg-rose-50 border-2 border-rose-300 text-rose-900 rounded-2xl p-4 text-center">
+    <div class="text-lg font-extrabold">⏸️ দৈনিক লটারি সাময়িক বন্ধ আছে</div>
+    <div id="pausedText" class="text-sm mt-1"></div>
+  </div>
 
   <!-- TOP SHOWCASE: 31 DEC EXCLUSIVE 4-TIER GIFTS -->
   <section id="megaSection" class="bg-[#0E2A47] text-white rounded-2xl p-4 sm:p-5 border-l-4 border-[#F26B1D] space-y-3">
@@ -112,6 +116,8 @@ function applyCampaign(c) {
   document.getElementById('daysLeftLabel').textContent = running ? 'অফার শেষ হতে' : (c.active && t < c.start ? 'অফার শুরু' : 'অফারের অবস্থা');
   document.getElementById('daysLeftText').textContent = running ? `${days} দিন বাকি` : (c.active && t < c.start ? bn(c.start) : 'শেষ হয়েছে');
   document.getElementById('megaSection').classList.toggle('hidden', !c.megaDraw);
+  document.getElementById('pausedBanner').classList.toggle('hidden', !c.paused);
+  if (c.paused) document.getElementById('pausedText').textContent = [c.resume ? `${bn(c.resume)} থেকে আবার চালু হবে।` : 'শীঘ্রই আবার চালু হবে।', c.pauseNote ? c.pauseNote.replace(/[।.!]?$/, '।') : '', 'আগের বিজয়ীদের তালিকা নিচে দেখুন।'].filter(Boolean).join(' ');
   if (c.megaDraw) {
     document.getElementById('megaBadge').textContent = `👑 ${bn(c.megaDraw)} মেগা এক্সক্লুসিভ লটারি`;
     document.getElementById('megaRule').textContent = `শর্ত: ${bn(c.megaDraw)}-এর মধ্যে সম্পূর্ণ বকেয়া পরিশোধ (Due = ৳0) থাকতে হবে`;

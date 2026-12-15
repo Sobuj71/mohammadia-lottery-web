@@ -259,6 +259,8 @@ const DEFAULT_CAMPAIGN = {
   id: 'BIJOY-2026', name: 'বিজয় ধামাকা অফার-২০২৬', active: true, start: '2026-12-01', end: '2026-12-30',
   lottery: true, lotteryMinPcs: 5, lotteryPrize: 'ডিসেম্বর ধামাকা লটারি গিফট', megaDraw: '2026-12-31'
 };
+// The admin can switch the daily lottery off, optionally until a date (it is on again from that date)
+const lotteryPaused = (c, today) => !!c.lotteryPaused && (!c.lotteryResume || today < c.lotteryResume);
 async function loadCampaign(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'campaign'").first().catch(() => null);
   try { return { ...DEFAULT_CAMPAIGN, ...(row && row.value ? JSON.parse(row.value) : {}) }; } catch (_) { return DEFAULT_CAMPAIGN; }
@@ -358,7 +360,8 @@ export default {
           deliveryPhoto: w.deliveryPhoto, status: w.status
         }));
         return json({ winners, dec31Gifts: splitGifts(giftR.results).dec31Gifts, eligibleCount: (eligR && eligR.n) || 0,
-          campaign: { name: camp.name, active: camp.active, start: camp.start, end: camp.end, lottery: camp.lottery, lotteryMinPcs: camp.lotteryMinPcs, megaDraw: camp.megaDraw } });
+          campaign: { name: camp.name, active: camp.active, start: camp.start, end: camp.end, lottery: camp.lottery, lotteryMinPcs: camp.lotteryMinPcs, megaDraw: camp.megaDraw,
+            paused: lotteryPaused(camp, new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })), resume: camp.lotteryResume || '', pauseNote: camp.lotteryPauseNote || '' } });
       }
 
       // ===== Everything below needs a logged-in user =====
@@ -817,6 +820,7 @@ export default {
     const db = env.mohammadia_lottery_db_2026;
     const camp = await loadCampaign(db);
     // Only while an offer with a lottery is running, and not on the final (mega) draw day
+    if (lotteryPaused(camp, todayStr)) return;   // admin switched the daily lottery off
     if (!camp.active || !camp.lottery || todayStr < camp.start || todayStr > camp.end || todayStr === camp.megaDraw) return;
     if (!(hour === 23 && minute >= 31 && minute <= 59)) return;
 
