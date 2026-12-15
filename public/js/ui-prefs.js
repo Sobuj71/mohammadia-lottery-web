@@ -33,8 +33,14 @@ function pickGlassPhoto(input) {
 }
 function resetGlassPhoto() { localStorage.removeItem(GLASS_BG_KEY); applyGlassPhoto(); renderUiPanel(); }
 const UI_ACCENTS = ['', '#2F6B4F', '#1E6FD9', '#0F766E', '#7C3AED', '#C2410C', '#BE123C', '#B45309', '#334155'];
-const UI_DEFAULTS = { theme: 'paper', accent: '', sound: true, volume: 60 };
+const UI_DEFAULTS = { theme: 'liquid', accent: '', sound: true, volume: 60 };
 let uiPrefs = { ...UI_DEFAULTS, ...(() => { try { return JSON.parse(localStorage.getItem('md_ui') || '{}'); } catch (_) { return {}; } })() };
+// Once on every device: switch to the liquid theme (the new default). After that, whatever the user picks is kept.
+const UI_DEFAULT_VERSION = '2';
+if (localStorage.getItem('md_ui_v') !== UI_DEFAULT_VERSION) {
+  uiPrefs.theme = 'liquid'; uiPrefs.accent = '';
+  localStorage.setItem('md_ui_v', UI_DEFAULT_VERSION);
+}
 
 // ---------- colours ----------
 function hexMix(hex, other, t) {   // mix two #RRGGBB colours, t = share of "other"
