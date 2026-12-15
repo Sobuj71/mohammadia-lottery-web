@@ -29,6 +29,7 @@
   .side-item:hover { background: rgba(255,255,255,.08); color: #FFFFFF; }
   .side-item.active { background: #F26B1D; color: #FFFFFF; box-shadow: inset 4px 0 0 #FFD7BF; }
   .side-item .ico { width: 1.6rem; text-align: center; font-size: 1.05rem; }
+  .side-item.hidden { display: none; }
   @media print {
     body * { visibility: hidden !important; }
     #printArea, #printArea * { visibility: visible !important; }
@@ -108,6 +109,7 @@
       <button onclick="switchTab('lottery')" id="tab-lottery" class="side-item"><span class="ico">🎰</span>ডেইলি রিটেইলার লটারি</button>
       <button onclick="switchTab('offer')" id="tab-offer" class="side-item"><span class="ico">🎁</span>অফার ও গিফট স্টক</button>
       <button onclick="switchTab('disc')" id="tab-disc" class="side-item"><span class="ico">💸</span>ক্যাশ ডিসকাউন্ট</button>
+      <button onclick="switchTab('pl')" id="tab-pl" class="side-item hidden"><span class="ico">📈</span>অফারের লাভ-ক্ষতি</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico">📒</span>Retailers, Due &amp; Age</button>
       <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico">💵</span>SR Cash Handover</button>
       <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico">📨</span>আজকের মেসেজ</button>
@@ -596,6 +598,55 @@
             <th class="p-2 text-right">পিস</th><th class="p-2 text-right">বিল</th><th class="p-2 text-right">জমা</th><th class="p-2 text-right">ছাড়</th><th class="p-2 text-center">Action</th>
           </tr></thead>
           <tbody id="discEntryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- OFFER PROFIT & LOSS (admin): margin on sales vs oil gifts and cash discounts, per SR and per retailer -->
+    <section id="view-pl" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0E2A47] leading-tight">📈 অফারের লাভ-ক্ষতি</h2>
+          <p id="plPeriod" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openPlSettings()" class="bg-[#EAF1FB] hover:bg-[#DCE8F8] text-[#0E2A47] px-3 py-1.5 rounded-lg text-xs font-bold">⚙️ মার্জিন ও তেলের দাম</button>
+          <button onclick="exportPlCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">⬇️ Excel (CSV)</button>
+        </div>
+      </div>
+      <div id="plWarn" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-3.5 py-2.5 text-xs font-bold"></div>
+      <div id="plCards" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></div>
+      <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+        <strong>হিসাবের নিয়ম:</strong> লাভ (মার্জিন) = অফারের সময়ে মোট বিক্রির টাকা × মার্জিন %। খরচ = দোকান স্ল্যাব অনুযায়ী যত তেল পাবে × তেলের দাম, আর ক্যাশ ডিসকাউন্টে দেওয়া ছাড়।
+        নিট = মার্জিন − খরচ। তেলের খরচ ধরা হয় দোকান স্ল্যাবে পৌঁছালেই (ডেলিভারি হোক বা না হোক); ডেলিভারি হয়েছে কিনা পাশে দেখানো আছে।
+      </div>
+      <h3 class="text-sm font-bold text-slate-700">SR অনুযায়ী</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-[#EAF1FB] text-[#0E2A47]">
+            <th class="p-2 text-left">SR</th><th class="p-2 text-right">পিস</th><th class="p-2 text-right">বিক্রি (৳)</th><th class="p-2 text-right">মার্জিন লাভ (৳)</th>
+            <th class="p-2 text-right">তেল</th><th class="p-2 text-right">তেল খরচ (৳)</th><th class="p-2 text-right">ক্যাশ ছাড় (৳)</th><th class="p-2 text-right">নিট লাভ / ক্ষতি (৳)</th>
+          </tr></thead>
+          <tbody id="plSrBody"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-700">রিটেইলার অনুযায়ী</h3>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="plSr" onchange="renderProfitLoss()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold"><option value="ALL">All SR</option></select>
+          <input type="text" id="plSearch" oninput="renderProfitLoss()" placeholder="দোকান / বাজার খুঁজুন..." class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <select id="plShow" onchange="renderProfitLoss()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold">
+            <option value="all">সব দোকান</option><option value="loss">শুধু ক্ষতির দোকান</option><option value="oil">শুধু তেল পাওয়া দোকান</option><option value="disc">শুধু ছাড় পাওয়া দোকান</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-[#EAF1FB] text-[#0E2A47]">
+            <th class="p-2 text-left">SR</th><th class="p-2 text-left">দোকান</th><th class="p-2 text-right">পিস</th><th class="p-2 text-right">বিক্রি (৳)</th><th class="p-2 text-right">মার্জিন (৳)</th>
+            <th class="p-2 text-left">তেল</th><th class="p-2 text-right">তেল খরচ (৳)</th><th class="p-2 text-right">ছাড় (৳)</th><th class="p-2 text-right">নিট (৳)</th><th class="p-2 text-center">লেজার</th>
+          </tr></thead>
+          <tbody id="plShopBody"></tbody>
         </table>
       </div>
     </section>
@@ -1093,6 +1144,23 @@
 </div>
 
 <!-- PIN MANAGER MODAL -->
+<div id="plSettingsModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+  <form onsubmit="savePlSettings(event)" class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 text-xs">
+    <div class="flex items-center justify-between border-b pb-2">
+      <h3 class="font-bold text-base text-[#0E2A47]">⚙️ মার্জিন ও তেলের দাম</h3>
+      <button type="button" onclick="document.getElementById('plSettingsModal').classList.add('hidden')" class="text-slate-400 text-xl font-bold">&times;</button>
+    </div>
+    <label class="block font-bold text-slate-700">মার্জিন (মোট বিক্রির উপর %)
+      <input type="number" id="plMarginPct" min="0" max="100" step="0.01" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
+    </label>
+    <label class="block font-bold text-slate-700"><span id="plOilPriceLabel">তেলের দাম (প্রতি লিটার ৳)</span>
+      <input type="number" id="plOilPrice" min="0" step="0.01" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
+    </label>
+    <div class="text-[11px] text-slate-500">তেলের দাম প্রতিটি অফারের জন্য আলাদা রাখা হয় (<span id="plCampName"></span>)। মার্জিন সব অফারে একই।</div>
+    <button type="submit" class="w-full bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg text-sm">সেভ করুন</button>
+  </form>
+</div>
+
 <div id="fpTargetModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
   <form onsubmit="saveFpTargetForm(event)" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-2">
@@ -1326,6 +1394,7 @@
 <script src="/js/campaign.js"></script>
 <script src="/js/dashboard.js"></script>
 <script src="/js/targets.js"></script>
+<script src="/js/profit.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/sr-lock.js"></script>
 <script>

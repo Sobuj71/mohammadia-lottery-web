@@ -94,7 +94,7 @@ export async function handleAccountRoutes({ request, path, isPost, db, json, aud
   if (path === '/api/settings/save' && isPost) {
     const deny = adminOnly(); if (deny) return deny;
     const b = await request.json();
-    if (!['oil_stock_total', 'offer_slab_photos', 'cash_handovers', 'fp_targets', 'campaign', 'sr_alias'].includes(b.key)) return json({ error: 'Unknown setting' }, 400);
+    if (!['oil_stock_total', 'offer_slab_photos', 'cash_handovers', 'fp_targets', 'campaign', 'sr_alias', 'pl_settings'].includes(b.key)) return json({ error: 'Unknown setting' }, 400);
     await db.prepare(`
       INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?, ?, ?, ?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at

@@ -38,6 +38,7 @@ function renderHome() {
     admin && ['msgs', '📨', 'আজকের মেসেজ'],
     ['offer', '🎁', 'অফার'],
     ['disc', '💸', 'ক্যাশ ডিসকাউন্ট'],
+    admin && ['pl', '📈', 'লাভ-ক্ষতি'],
     ['incentive', '💰', 'ইনসেনটিভ'],
     ['summary', '📊', 'সামারি']
   ].filter(Boolean);

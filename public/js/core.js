@@ -85,7 +85,7 @@ let FP_SRS = JSON.parse(localStorage.getItem('md_cache_srs') || 'null') || ['HAB
 // Fill every SR drop-down from FP_SRS, keeping each one's current choice
 function fillSrSelects() {
   const o = (v) => `<option value="${esc(v)}">${esc(v)}</option>`;
-  [['inpSrFilter', '<option value="ALL">All SRs (সব SR)</option>'], ['recentSr', '<option value="ALL">All SR</option>'], ['discSr', '<option value="ALL">All SR</option>'], ['retDsr', '']].forEach(([id, first]) => {
+  [['inpSrFilter', '<option value="ALL">All SRs (সব SR)</option>'], ['recentSr', '<option value="ALL">All SR</option>'], ['discSr', '<option value="ALL">All SR</option>'], ['plSr', '<option value="ALL">All SR</option>'], ['retDsr', '']].forEach(([id, first]) => {
     const el = document.getElementById(id); if (!el) return;
     const keep = el.value;
     el.innerHTML = first + FP_SRS.map(o).join('');
@@ -112,6 +112,7 @@ async function loadPortalState() {
     if (st.oil_stock_total != null) oilStockTotal = Number(st.oil_stock_total) || 0;
     if (st.offer_slab_photos) offerSlabPhotos = st.offer_slab_photos;
     if (st.fp_targets) fpTargets = st.fp_targets;
+    if (st.pl_settings) { plSettings = { ...PL_DEFAULTS, ...st.pl_settings }; localStorage.setItem('md_pl_settings', JSON.stringify(plSettings)); }
     if (st.campaign) { campaign = { ...DEFAULT_CAMPAIGN, ...st.campaign }; localStorage.setItem('md_campaign', JSON.stringify(campaign)); renderDeadlineCountdown(); }
     handovers = res.handovers || [];
     if (Array.isArray(res.srs) && res.srs.length) { FP_SRS = res.srs.map(normSr); localStorage.setItem('md_cache_srs', JSON.stringify(FP_SRS)); }
@@ -298,7 +299,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['fpTargetModal', 'recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['plSettingsModal', 'fpTargetModal', 'recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -327,7 +328,7 @@ function setupBackNavigationGuard() {
 }
 
 function renderTabOnly(tabName) {
-  ['home', 'entry', 'lottery', 'offer', 'disc', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
+  ['home', 'entry', 'lottery', 'offer', 'disc', 'pl', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
     if (btn) btn.classList.toggle('active', t === tabName);
@@ -424,6 +425,7 @@ function applyUserPermissions() {
   document.getElementById('btnRecycle').classList.toggle('hidden', !admin);
   document.getElementById('btnBackup').classList.toggle('hidden', !admin);
   document.getElementById('tab-msgs').classList.toggle('hidden', !admin);
+  document.getElementById('tab-pl').classList.toggle('hidden', !admin);
   const autoWA = document.getElementById('chkAutoWA'); if (autoWA) autoWA.checked = localStorage.getItem('md_auto_wa') !== '0';
   document.getElementById('btnAddRetailer').classList.toggle('hidden', !admin);
   document.getElementById('btnArchiveMonth').classList.toggle('hidden', !admin);
@@ -478,7 +480,7 @@ function refreshAllUI() {
   if (!currentUser) return;
   // Each section renders on its own, so one error can't blank the rest of the page
   [fillSrSelects, populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
-   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages, renderDiscount, renderHome].forEach(fn => {
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary, renderLedgerModal, renderTodaySummary, renderHandovers, renderMessages, renderDiscount, renderProfitLoss, renderHome].forEach(fn => {
     try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
   });
 }

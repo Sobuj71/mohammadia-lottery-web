@@ -61,6 +61,7 @@ export async function buildState(db, user) {
   const settings = {};
   (setR.results || []).forEach(s => { try { settings[s.key] = JSON.parse(s.value); } catch (_) {} });
   if (sr && settings.cash_handovers) settings.cash_handovers = { [sr]: settings.cash_handovers[sr] || 0 };
+  if (sr) delete settings.pl_settings;   // margin and oil price are for admins only
 
   const handovers = (hoR.results || []).map(mapHandover);
   // SR names for every list on the page: SR logins plus any SR a shop is under (an SR sees only their own)
