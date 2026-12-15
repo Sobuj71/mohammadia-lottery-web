@@ -299,7 +299,7 @@ async function logoutToGate() {
 function closeAnyOpenModal() {
   const nav = document.getElementById('sideNav');
   if (nav && !nav.classList.contains('-translate-x-full') && window.innerWidth < 1024) { toggleSideNav(false); return true; }
-  const modals = ['plSettingsModal', 'fpTargetModal', 'recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['uiPanel', 'plSettingsModal', 'fpTargetModal', 'recycleModal', 'campaignModal', 'photoViewer', 'handoverModal', 'congratsModal', 'ledgerModal', 'entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
