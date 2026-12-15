@@ -5,7 +5,8 @@ const UI_THEMES = [
   { id: 'paper',   name: 'কাঠ ও কাগজ', note: 'চামড়ার সাইডবার, কাগজের কার্ড', sw: ['#4E3324', '#E9E1D3', '#FFFCF6', '#2F6B4F'], meta: '#4E3324' },
   { id: 'classic', name: 'ক্লাসিক নীল', note: 'আগের ডিজাইন',                 sw: ['#0E2A47', '#F3F6FA', '#FFFFFF', '#1E6FD9'], meta: '#0E2A47' },
   { id: 'sage',    name: 'সবুজ বাগান',  note: 'হালকা সবুজ, শান্ত',             sw: ['#1F3D2E', '#EEF3EE', '#FFFFFF', '#2F7A55'], meta: '#1F3D2E' },
-  { id: 'dark',    name: 'রাতের মোড',   note: 'চোখের আরাম, অন্ধকারে',          sw: ['#0B1220', '#0F172A', '#182235', '#3B82F6'], meta: '#0B1220' }
+  { id: 'dark',    name: 'রাতের মোড',   note: 'চোখের আরাম, অন্ধকারে',          sw: ['#0B1220', '#0F172A', '#182235', '#3B82F6'], meta: '#0B1220' },
+  { id: 'receipt', name: 'পরিষ্কার রসিদ', note: 'সাদা কাগজ, পাতলা রেখা, কালো লেখা', sw: ['#FFFFFF', '#F4F4F5', '#E4E4E7', '#18181B'], meta: '#FFFFFF' }
 ];
 const UI_ACCENTS = ['', '#2F6B4F', '#1E6FD9', '#0F766E', '#7C3AED', '#C2410C', '#BE123C', '#B45309', '#334155'];
 const UI_DEFAULTS = { theme: 'paper', accent: '', sound: true, volume: 60 };

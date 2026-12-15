@@ -212,3 +212,38 @@ html[data-theme] .row-btn:hover { background: var(--muted-bg-2); }
 html[data-theme] .row-btn-danger { color: #BE123C; border-color: color-mix(in srgb, #BE123C 28%, transparent); }
 html[data-theme] .row-btn-danger:hover { background: color-mix(in srgb, #BE123C 7%, var(--card-bg)); }
 html[data-theme="dark"] .row-btn-danger { color: #FDA4AF; }
+
+/* ---- Clean receipt: like a bank transaction memo. White paper, black text, hairline rows, labels left and
+   figures right, section titles underlined, totals on a grey band. Almost no colour: the accent is near black. ---- */
+html[data-theme="receipt"] {
+  --page-bg: #F4F4F5; --ink: #18181B; --accent: #27272A; --accent-dark: #09090B; --accent-soft: #F1F1F2; --accent-soft-2: #E4E4E7;
+  --nav-bg: #FFFFFF; --nav-text: #3F3F46; --nav-hover: #F4F4F5; --nav-active-bg: #F1F1F2; --nav-active-text: #09090B; --nav-active-bar: #18181B;
+  --card-bg: #FFFFFF; --card-border: #E4E4E7; --muted-bg: #FAFAFA; --muted-bg-2: #F4F4F5; --line: #E4E4E7; --line-2: #D4D4D8;
+  --header-bg: rgba(255,255,255,.97); --warm: #52525B; --good: #15803D; --row-hover: #FAFAFA; --input-bg: #FFFFFF;
+  --head-font: 'Inter', 'Hind Siliguri', sans-serif;
+  --sig-track: #E4E4E7; --sig-from: #A1A1AA; --sig-to: var(--accent); --sig-low: #B91C1C;
+}
+html[data-theme="receipt"] #sideNav { color: var(--ink); box-shadow: none; border-right: 1px solid var(--line); }
+html[data-theme="receipt"] #sideNav .text-slate-300 { color: #71717A; }
+html[data-theme="receipt"] #sideNav .border-white\/10 { border-color: var(--line); }
+html[data-theme="receipt"] #loginGate { background: var(--page-bg); }
+html[data-theme="receipt"] #loginGate > div { border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+/* flat paper: hairlines instead of shadows */
+html[data-theme="receipt"] main .shadow, html[data-theme="receipt"] main .shadow-sm, html[data-theme="receipt"] main .shadow-md,
+html[data-theme="receipt"] main .shadow-lg, html[data-theme="receipt"] main .shadow-xl { box-shadow: none; }
+html[data-theme="receipt"] main section.bg-white { border-radius: 14px; border-color: var(--line); }
+html[data-theme="receipt"] h2, html[data-theme="receipt"] h3 { font-weight: 600; letter-spacing: 0; }
+/* tables read like the memo: dark rule under the heading row, hairline rows, figures in one column */
+html[data-theme="receipt"] table thead tr { background: transparent !important; }
+html[data-theme="receipt"] table thead th { color: var(--ink); font-weight: 600; border-bottom: 1px solid #52525B; }
+html[data-theme="receipt"] table tbody tr { border-color: var(--line); }
+html[data-theme="receipt"] table td { font-variant-numeric: tabular-nums; }
+/* totals sit on a grey band, like the amount line of a receipt */
+html[data-theme="receipt"] tr.bg-slate-100, html[data-theme="receipt"] tr.bg-slate-50 { background: #E9E9EB !important; }
+/* the coloured action buttons become black ink */
+html[data-theme="receipt"] .bg-emerald-600, html[data-theme="receipt"] .bg-emerald-700, html[data-theme="receipt"] .bg-blue-700 { background-color: var(--accent); }
+html[data-theme="receipt"] .hover\:bg-emerald-500:hover, html[data-theme="receipt"] .hover\:bg-emerald-600:hover { background-color: var(--accent-dark); }
+html[data-theme="receipt"] #headerAvatar, html[data-theme="receipt"] .bg-\[\#F26B1D\] { background: #E4E4E7; color: #18181B; }
+/* dark tiles inside the page (the incentive figure) stay dark ink with light text; the live badge keeps its colour */
+html[data-theme="receipt"] main .bg-\[\#0E2A47\] { background-color: #18181B; }
+html[data-theme="receipt"] #syncBadge.bg-emerald-600 { background-color: #15803D; }
