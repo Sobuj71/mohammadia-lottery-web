@@ -193,3 +193,15 @@ html[data-theme="dark"] .text-teal-700, html[data-theme="dark"] .text-teal-800, 
 html[data-theme="dark"] .text-teal-600 { color: #5EEAD4; }
 html[data-theme="dark"] #sideNav .bg-white { background: #F8FAFC; }
 html[data-theme] input[type=range] { accent-color: var(--accent); }
+
+/* ---- dashboard target signal (js/dashboard.js signalSvg) ---- */
+html[data-theme] { --sig-track: #E2E8F0; --sig-from: #F59E0B; --sig-to: #E5482D; --sig-low: #E5482D; }
+html[data-theme="paper"] { --sig-track: #E6DAC6; --sig-from: #D4A84F; --sig-to: var(--accent); --sig-low: #A8532E; }
+html[data-theme="sage"] { --sig-track: #D3E6D9; --sig-from: #E9C46A; --sig-to: var(--accent); --sig-low: #C0562F; }
+html[data-theme="dark"] { --sig-track: #2A3A55; --sig-from: #FBBF24; --sig-to: #FB7185; --sig-low: #FB7185; }
+html[data-theme] .sig-track { stroke: var(--sig-track); }
+html[data-theme] .sig-from { stop-color: var(--sig-from); }
+html[data-theme] .sig-to { stop-color: var(--sig-to); }
+html[data-theme] .sig-dot { fill: var(--accent); }
+html[data-theme] .text-\[\#E5482D\] { color: var(--sig-low); }
+html[data-theme="dark"] .bg-emerald-50\/40 { background-color: rgba(52,211,153,.08); }

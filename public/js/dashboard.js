@@ -7,10 +7,10 @@ function signalSvg(pct, large) {
   const arcs = [32, 56, 80].map((r, i) => {
     const fill = Math.max(0, Math.min(1, (pct - i * 100 / 3) / (100 / 3))) * 100;
     const d = `M 18 ${100 - r} A ${r} ${r} 0 0 1 ${18 + r} 100`;
-    return `<path d="${d}" fill="none" stroke="#E2E8F0" stroke-width="13" stroke-linecap="round"/>` +
+    return `<path d="${d}" fill="none" class="sig-track" stroke="#E2E8F0" stroke-width="13" stroke-linecap="round"/>` +
       (fill > 0 ? `<path d="${d}" fill="none" stroke="url(#sigGrad)" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="${fill.toFixed(1)} 100"/>` : '');
   }).join('');
-  return `<svg viewBox="0 0 108 112" class="${large ? 'w-20 h-20' : 'w-11 h-11 sm:w-20 sm:h-20'} shrink-0" aria-hidden="true"><defs><linearGradient id="sigGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#E5482D"/></linearGradient></defs>${arcs}<circle cx="18" cy="100" r="9" fill="#1E6FD9"/></svg>`;
+  return `<svg viewBox="0 0 108 112" class="${large ? 'w-20 h-20' : 'w-11 h-11 sm:w-20 sm:h-20'} shrink-0" aria-hidden="true"><defs><linearGradient id="sigGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" class="sig-from" stop-color="#F59E0B"/><stop offset="1" class="sig-to" stop-color="#E5482D"/></linearGradient></defs>${arcs}<circle class="sig-dot" cx="18" cy="100" r="9" fill="#1E6FD9"/></svg>`;
 }
 
 function renderHome() {
