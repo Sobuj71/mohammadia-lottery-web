@@ -343,7 +343,6 @@ html[data-theme~="liquid"] #homeQuick > button:not(.bg-\[\#1E6FD9\]) { backgroun
   html[data-theme~="liquid"] header.sticky { margin: 10px 14px 0 10px; border-radius: 18px; }
 }
 html[data-theme~="liquid"] main section.bg-white { border-radius: 22px; }
-html[data-theme~="liquid"] #sideNav .bg-white { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.06), 0 0 24px rgba(34,211,238,.35); }
 html[data-theme~="liquid"] .side-item.active { box-shadow: inset 3px 0 0 #22D3EE, 0 0 18px rgba(34,211,238,.18); }
 html[data-theme~="liquid"] table thead tr { background: rgba(255,255,255,.06) !important; }
 html[data-theme~="liquid"] main .shadow, html[data-theme~="liquid"] main .shadow-sm, html[data-theme~="liquid"] main .shadow-md { box-shadow: none; }
@@ -527,3 +526,11 @@ html[data-theme~="liquid"] #homeFeed .lv-what { color: #94A3B8; }
 @media (prefers-reduced-motion: reduce) {
   .live-dot::after, .lv-flash, .lv-enter > *, svg path[stroke="url(#sigGrad)"], .sig-dot, #homeFeed li.lv-new, html[data-theme~="liquid"] #homeToday > div::after { animation: none !important; }
 }
+
+/* ---- Sidebar logo: no white box. The logo sits straight on the sidebar; on dark sidebars the lettering is white ---- */
+#sideNav .side-logo .logo-on-dark { display: none; }
+html[data-theme] #sideNav .side-logo { background: transparent; box-shadow: none; border: 0; padding-left: 0; padding-right: 0; }
+html[data-theme="paper"] #sideNav .logo-on-light, html[data-theme="classic"] #sideNav .logo-on-light, html[data-theme="sage"] #sideNav .logo-on-light, html[data-theme~="dark"] #sideNav .logo-on-light { display: none; }
+html[data-theme="paper"] #sideNav .logo-on-dark, html[data-theme="classic"] #sideNav .logo-on-dark, html[data-theme="sage"] #sideNav .logo-on-dark, html[data-theme~="dark"] #sideNav .logo-on-dark { display: block; }
+/* a faint glow under the logo on the glass-like night theme */
+html[data-theme~="liquid"] #sideNav .logo-on-dark { filter: drop-shadow(0 0 14px rgba(34,211,238,.35)); }
