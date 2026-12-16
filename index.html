@@ -1131,6 +1131,18 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
 </div>
 
 <!-- DAILY CLOSING SUMMARY MODAL -->
+<div id="meetingModal" class="hidden fixed inset-0 bg-black/60 z-50 overflow-y-auto p-2 sm:p-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 p-2 mb-2 rounded-xl" style="background:rgba(15,23,42,.88)">
+      <button type="button" onclick="meetingPrint()" class="bg-[#1E6FD9] hover:bg-[#185CB5] text-white px-3 py-2 rounded-xl text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-printer"/></svg>প্রিন্ট / PDF</button>
+      <button type="button" onclick="meetingProjector()" class="bg-white text-[#0E2A47] border border-slate-300 px-3 py-2 rounded-xl text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-play"/></svg>প্রজেক্টর মোড</button>
+      <button type="button" onclick="meetingCopy()" class="bg-white text-[#0E2A47] border border-slate-300 px-3 py-2 rounded-xl text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-message"/></svg>WhatsApp টেক্সট কপি</button>
+      <button type="button" onclick="closeMeetingReport()" class="ml-auto bg-white text-slate-700 border border-slate-300 px-3 py-2 rounded-xl text-xs font-bold"><svg class="ic ic-t" aria-hidden="true"><use href="#i-x"/></svg>বন্ধ</button>
+    </div>
+    <div id="meetingBody" class="rounded-2xl p-4 sm:p-6" style="background:#fff"></div>
+  </div>
+</div>
+
 <div id="closingModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-2">
@@ -1422,6 +1434,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
 <script src="/js/admin.js"></script>
 <script src="/js/ui-prefs.js"></script>
 <script src="/js/live.js"></script>
+<script src="/js/meeting.js"></script>
 <script src="/js/sr-lock.js"></script>
 <script>
 // Pull to refresh: logged in → fetch the latest data from the server; on the login screen → reload the page

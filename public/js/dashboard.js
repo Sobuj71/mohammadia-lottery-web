@@ -39,11 +39,12 @@ function renderHome() {
     ['offer', 'gift', 'অফার'],
     ['disc', 'percent', 'ক্যাশ ডিসকাউন্ট'],
     admin && ['pl', 'trend', 'লাভ-ক্ষতি'],
+    admin && ['meeting', 'users', 'মিটিং রিপোর্ট'],
     ['incentive', 'coins', 'ইনসেনটিভ'],
     ['summary', 'chart', 'সামারি']
   ].filter(Boolean);
   const qb = document.getElementById('homeQuick');
-  if (qb) qb.innerHTML = quick.map(([t, ico, label, primary]) => `<button type="button" onclick="switchTab('${t}')" class="${primary ? 'bg-[#1E6FD9] text-white border-[#1E6FD9]' : 'bg-white text-[#0E2A47] border-slate-200 hover:border-[#1E6FD9]'} border rounded-xl px-3 py-3 text-sm font-semibold text-left flex items-center gap-3"><span class="w-8 h-8 rounded-lg ${primary ? 'bg-white/20' : 'bg-[#EAF1FB] text-[#185CB5]'} flex items-center justify-center text-base shrink-0">${icon(ico)}</span>${label}</button>`).join('');
+  if (qb) qb.innerHTML = quick.map(([t, ico, label, primary]) => `<button type="button" onclick="${t === 'meeting' ? 'openMeetingReport()' : `switchTab('${t}')`}" class="${primary ? 'bg-[#1E6FD9] text-white border-[#1E6FD9]' : 'bg-white text-[#0E2A47] border-slate-200 hover:border-[#1E6FD9]'} border rounded-xl px-3 py-3 text-sm font-semibold text-left flex items-center gap-3"><span class="w-8 h-8 rounded-lg ${primary ? 'bg-white/20' : 'bg-[#EAF1FB] text-[#185CB5]'} flex items-center justify-center text-base shrink-0">${icon(ico)}</span>${label}</button>`).join('');
 
   // This month's target, one signal card per SR
   const box = document.getElementById('homeFpTable');
