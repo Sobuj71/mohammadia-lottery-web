@@ -136,6 +136,7 @@ function mhAdminHtml() {
   return `<div class="space-y-4">
     <div class="flex flex-wrap gap-2">
       <button onclick="mhMeetingForm()" class="text-sm font-semibold rounded-xl bg-[#1E6FD9] text-white px-3 py-2">+ নতুন মিটিং</button>
+      <button onclick="mhDaily()" class="text-sm font-semibold rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-800 px-3 py-2">আজকের দৈনিক মিটিং</button>
       <button onclick="mhSuggest()" class="text-sm font-semibold rounded-xl border border-blue-300 bg-blue-50 text-blue-800 px-3 py-2">সিস্টেম থেকে কাজ প্রস্তাব</button>
       <button onclick="mhTaskForm()" class="text-sm font-semibold rounded-xl border border-slate-300 bg-white px-3 py-2">+ নিজে কাজ দিন</button>
       <button onclick="openMeetingReport()" class="text-sm font-semibold rounded-xl border border-slate-300 bg-white px-3 py-2">মিটিং রিপোর্ট</button>
@@ -292,12 +293,45 @@ async function mhSugGive() {
 }
 
 // ---------------- Meetings ----------------
+
+// Meeting kinds: weekly stays the default. Daily is a short stand-up for today (or the next selling day).
+const MH_FREQ = {
+  daily: { label: 'দৈনিক (আজকের ছোট মিটিং)', title: 'দৈনিক মিটিং', days: 0 },
+  weekly: { label: 'সাপ্তাহিক', title: 'সাপ্তাহিক মিটিং', days: 7 },
+  biweekly: { label: '১৫ দিনে একবার', title: '১৫ দিনের মিটিং', days: 15 },
+  monthly: { label: 'মাসিক', title: 'মাসিক মিটিং', days: 30 }
+};
+function mhFreqDate(f) {
+  const t = new Date(todayBD() + 'T00:00:00'), n = MH_FREQ[f].days;
+  if (f === 'daily') { if (t.getDay() === 5) t.setDate(t.getDate() + 1); } else t.setDate(t.getDate() + n);
+  return t.toLocaleDateString('en-CA');
+}
+function mhDailyAgenda() {
+  const t = todayBD(), y = new Date(t + 'T00:00:00'); y.setDate(y.getDate() - (y.getDay() === 6 ? 2 : 1));
+  const yd = y.toLocaleDateString('en-CA'), q = entries.filter(e => e.status === 'Approved' && e.date === yd && e.qty > 0);
+  const open = mhOpen().length, od = mh.tasks.filter(mhOverdue).length;
+  return `১. গতকালের বিক্রি: ${mtN(q.reduce((s, e) => s + e.qty, 0))} পিস, ${new Set(q.map(e => e.lookupKey)).size}টি দোকান\n২. আজকের লক্ষ্য ও কোন দোকানে যাবেন\n৩. চলমান কাজ: ${open}টি বাকি${od ? `, ${od}টি দেরি` : ''}\n৪. আজ কার কী সমস্যা`;
+}
+function mhFreqChange() {
+  const f = mhV('mmFreq'); if (!MH_FREQ[f]) return;
+  document.getElementById('mmDate').value = mhFreqDate(f);
+  document.getElementById('mmTitle').value = MH_FREQ[f].title;
+  if (f === 'daily') document.getElementById('mmAgenda').value = mhDailyAgenda();
+  else if (/^১\. (গতকালের)/.test(mhV('mmAgenda'))) document.getElementById('mmAgenda').value = '১. টার্গেট ও আদায়ের অবস্থা\n২. বড় বাকি ও না-কেনা দোকান\n৩. কাজ ভাগ করা';
+}
+// One tap: today's daily meeting (reuses it if it already exists)
+function mhDaily() {
+  const d = mhFreqDate('daily'), ex = mh.meetings.find(m => m.date === d && m.title === MH_FREQ.daily.title);
+  if (ex) return mhMeetingForm(ex.id);
+  mhMeetingForm(); document.getElementById('mmFreq').value = 'daily'; mhFreqChange();
+}
 function mhMeetingForm(id) {
   const m = id ? mh.meetings.find(x => x.id === id) : null;
   const t = new Date(todayBD() + 'T00:00:00'); t.setDate(t.getDate() + 7);
   const rec = mhLastHeld(id);
   const last = rec ? mh.tasks.filter(x => x.meetingId === rec.id) : [];
   mhDialog(`<div class="font-bold text-[#0E2A47]">${m ? 'মিটিং সম্পাদনা' : 'নতুন মিটিং'}</div>
+    ${m ? '' : `<label class="block text-xs font-semibold">মিটিংয়ের ধরন<select id="mmFreq" onchange="mhFreqChange()" class="${mhIn} mt-1">${Object.entries(MH_FREQ).map(([k, v]) => `<option value="${k}" ${k === 'weekly' ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>`}
     <div class="grid grid-cols-2 gap-2">
       <label class="block text-xs font-semibold">তারিখ<input id="mmDate" type="date" class="${mhIn} mt-1" value="${m ? m.date : t.toLocaleDateString('en-CA')}"></label>
       <label class="block text-xs font-semibold">নাম<input id="mmTitle" class="${mhIn} mt-1" maxlength="120" value="${mhE(m ? m.title : 'সাপ্তাহিক মিটিং')}"></label>
