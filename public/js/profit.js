@@ -16,6 +16,8 @@ function plMarginPct() { const v = Number(plSettings.marginPct); return v >= 0 ?
 function plOilBuys() { return ((plSettings.oilBuys || {})[campaign.id] || []); }
 function plOilBuyTotals() { const b = plOilBuys(); const l = b.reduce((s, x) => s + (Number(x.liters) || 0), 0), a = b.reduce((s, x) => s + (Number(x.amount) || 0), 0); return { liters: l, amount: a, avg: l ? a / l : 0 }; }
 function plOilPrice() { const t = plOilBuyTotals(); return t.avg || Number((plSettings.oilPrice || {})[campaign.id]) || 0; }
+// Oil is not bought at one price: a shop can get oil at 220 a liter, another at 210 or 190. The admin types it per shop; otherwise the average purchase price is used.
+function shopOilPrice(lookupKey) { const p = Number((gifts[giftKey(lookupKey)] || {}).unitPrice) || 0; return p > 0 ? p : plOilPrice(); }
 function plMoney(n) { const r = Math.round(n); return (r < 0 ? '−৳' : '৳') + Math.abs(r).toLocaleString(); }
 function plUnit() { return campaign.giftUnit || 'L'; }
 
@@ -31,9 +33,10 @@ function shopProfitLoss(r) {
   const oil = st.oil || 0;
   const delivered = oil > 0 && !!(gifts[giftKey(r.lookupKey)] || {}).delivered;
   const oilDone = delivered ? oil : 0, oilPending = oil - oilDone;
-  const oilCost = oilDone * plOilPrice();
+  const price = shopOilPrice(r.lookupKey);   // typed for this shop, else the average purchase price
+  const oilCost = oilDone * price;
   return { key: r.lookupKey, dsr: r.dsr, name: r.name, market: r.market || '', pcs, oilPcs, discPcs: pcs - oilPcs, sale, margin,
-    oil, delivered, oilDone, oilPending, pendingCost: oilPending * plOilPrice(), oilCost, disc, cost: oilCost + disc, net: margin - oilCost - disc, slab: st.slab };
+    oil, delivered, oilDone, oilPending, pendingCost: oilPending * price, price, ownPrice: !!((gifts[giftKey(r.lookupKey)] || {}).unitPrice), oilCost, disc, cost: oilCost + disc, net: margin - oilCost - disc, slab: st.slab };
 }
 function profitLossRows() {
   return getScopedRetailers().map(shopProfitLoss).filter(x => x.pcs > 0 || x.sale > 0 || x.oil > 0 || x.disc > 0);

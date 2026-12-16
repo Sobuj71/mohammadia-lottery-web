@@ -48,7 +48,8 @@ CREATE TABLE offer_gift_status (
   delivery_date TEXT DEFAULT '',
   receiver_note TEXT DEFAULT '',
   updated_by TEXT DEFAULT '',
-  delivery_photo TEXT DEFAULT ''
+  delivery_photo TEXT DEFAULT '',
+  unit_price REAL DEFAULT 0
 );
 
 CREATE TABLE incentive_payouts (

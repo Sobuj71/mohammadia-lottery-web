@@ -90,7 +90,7 @@ function renderOfferTable() {
   document.getElementById('oilDueHold').textContent = `${dueHoldOil} ${campaign.giftUnit || ''}`;
   document.getElementById('oilStockLeft').textContent = `${Math.max(oilStockTotal - deliveredOil, 0)} ${campaign.giftUnit || ''}`;
   document.getElementById('oilStockNote').textContent = `Total Stock: ${oilStockTotal} ${campaign.giftUnit || ''} • Ready Gift: ${readyPendingOil} ${campaign.giftUnit || ''}` +
-    (admin && plOilPrice() ? ` • তেল খরচ (ডেলিভারি হওয়া): ৳${Math.round(deliveredOil * plOilPrice()).toLocaleString()}` : '');
+    (admin ? ` • তেল খরচ (ডেলিভারি হওয়া): ৳${Math.round(scoped.filter(x => x.statusCode === 'DELIVERED').reduce((s, x) => s + x.oil * shopOilPrice(x.lookupKey), 0)).toLocaleString()}` : '');
 
   const rows = scoped.filter(x => {
     if (offerFilter === 'GIFT_PENDING') return x.statusCode === 'GIFT_PENDING';
@@ -109,6 +109,7 @@ function renderOfferTable() {
       <td class="p-2 text-center font-bold">${x.invCount}/${campaign.maxInvoices || 2}</td>
       <td class="p-2 text-right font-bold ${x.due > 0 ? 'text-rose-600' : 'text-emerald-700'}">৳${x.due.toLocaleString()}</td>
       <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🎁 ${giftText(x.oil)}` : x.remToNext > 0 ? `আর ${x.remToNext} Pcs বাকি` : '-'}</td>
+      ${admin ? `<td class="p-2 text-right">${x.oil > 0 ? `<input type="number" min="0" step="0.01" inputmode="decimal" value="${x.g.unitPrice || ''}" placeholder="${oilN(plOilPrice())}" onchange="setShopOilPrice('${jq(x.lookupKey)}', this.value)" class="w-16 border border-slate-300 rounded px-1 py-0.5 text-right text-xs font-bold bg-white" title="এই দোকানের তেলের দাম প্রতি লিটার">${x.oil > 0 ? `<div class="text-[10px] text-slate-500">খরচ ৳${Math.round(x.oil * shopOilPrice(x.lookupKey)).toLocaleString()}</div>` : ''}` : '-'}</td>` : ''}
       <td class="p-2 text-center">${x.statusCode === 'SUBMITTED' ? '<span class="font-bold text-fuchsia-700">SUBMITTED</span>' : x.statusCode}</td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">${offerActions(x, admin)}</td>
     </tr>
@@ -161,6 +162,7 @@ function openGiftDelivery(lookupKey) {
     <div class="text-xs"><label class="block font-bold mb-1">দোকানদারের হাতে তেল দেওয়ার ছবি${admin ? ' (ঐচ্ছিক)' : ' *'}</label>
       <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(this,'gdPhoto','gdPrev')" class="w-full text-[11px] mb-1">
       <input type="hidden" id="gdPhoto"><img id="gdPrev" class="hidden w-28 h-28 rounded-xl object-cover border mt-1" alt="">
+      ${admin ? `<label class="block font-bold mt-2 mb-1">এই দোকানের তেলের দাম (প্রতি ${campaign.giftUnit || 'L'} ৳, না দিলে গড় ৳${oilN(plOilPrice())})</label><input id="gdPrice" type="number" min="0" step="0.01" inputmode="decimal" class="${oilIn}" value="${(gifts[giftKey(lookupKey)] || {}).unitPrice || ''}" placeholder="যেমন ২২০">` : ''}
       <label class="block font-bold mt-2 mb-1">নোট (কে নিলেন)</label><input id="gdNote" class="${oilIn}" placeholder="যেমন: মালিক নিজে নিয়েছেন"></div>
     <div class="flex gap-2"><button onclick="submitGiftDelivery()" class="flex-1 rounded-lg bg-emerald-700 text-white font-bold py-2">${admin ? 'ডেলিভারি হয়েছে' : 'ছবি পাঠান'}</button><button onclick="oilClose()" class="rounded-lg border border-slate-300 px-4 py-2">বাতিল</button></div>`);
 }
@@ -169,10 +171,12 @@ async function submitGiftDelivery() {
   if (!admin && !photo) return alert('আগে ছবি তুলুন বা বেছে নিন।');
   const note = (document.getElementById('gdNote') || {}).value || 'Delivered', date = todayBD();
   const gk = giftKey(lookupKey);
-  const r = await cfPost('/api/gift/status', { lookupKey: gk, delivered: true, date, note, photo });
+  const priceEl = document.getElementById('gdPrice'), body = { lookupKey: gk, delivered: true, date, note, photo };
+  if (admin && priceEl && priceEl.value !== '') body.unitPrice = Number(priceEl.value) || 0;
+  const r = await cfPost('/api/gift/status', body);
   if (r && r.error) return alert('সংরক্ষণ হয়নি: ' + r.error);
   oilClose();
-  saveGiftState(lookupKey, admin ? { delivered: true, submitted: false, hasPhoto: !!photo, date, note } : { delivered: false, submitted: true, hasPhoto: true, date, note });
+  saveGiftState(lookupKey, admin ? { delivered: true, submitted: false, hasPhoto: !!photo, date, note, ...(body.unitPrice != null ? { unitPrice: body.unitPrice } : {}) } : { delivered: false, submitted: true, hasPhoto: true, date, note });
   renderOfferTable(); if (typeof renderProfitLoss === 'function') renderProfitLoss();
   if (typeof lvCelebrate === 'function') lvCelebrate([admin ? 'ডেলিভারি ✓' : 'ছবি পাঠানো হয়েছে'], null, false);
 }
@@ -183,4 +187,14 @@ async function viewGiftPhoto(lookupKey) {
   oilDialog(`<div class="font-bold text-[#0E2A47]">${esc(shop.name || '')}: ডেলিভারির ছবি</div><img src="${r.photo}" class="w-full rounded-xl border" alt="">
     <div class="text-xs text-slate-600">${g.date ? bnDate(g.date) : ''} ${g.updatedBy ? '• ' + esc(g.updatedBy) : ''} ${g.note ? '• ' + esc(g.note) : ''}</div>
     <button onclick="oilClose()" class="w-full rounded-lg border border-slate-300 py-2">বন্ধ করুন</button>`);
+}
+
+// Admin types the oil price per liter for one shop (220, 210, 190...). Empty = average purchase price.
+async function setShopOilPrice(lookupKey, val) {
+  const price = Math.max(Number(val) || 0, 0), gk = giftKey(lookupKey);
+  const r = await cfPost('/api/gift/price', { lookupKey: gk, unitPrice: price });
+  if (r && r.error) return alert('সংরক্ষণ হয়নি: ' + r.error);
+  gifts[gk] = { ...(gifts[gk] || { delivered: false }), unitPrice: price };
+  localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
+  renderOfferTable(); if (typeof renderProfitLoss === 'function') renderProfitLoss();
 }

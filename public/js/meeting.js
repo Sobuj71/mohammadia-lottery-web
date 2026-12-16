@@ -59,6 +59,34 @@ function meetingAdvice(d) {
   return out;
 }
 
+
+// Compare today's numbers with the numbers saved at the last meeting that was held (saved from the "মিটিং ও কাজ" tab)
+function meetingPrev() {
+  if (typeof mh === 'undefined' || !mh.loaded) return null;
+  return mh.meetings.filter(m => m.status === 'Held' && m.snapshot).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+}
+function meetingDelta(now, old, upGood, fmt) {
+  const d = now - old, good = d === 0 ? null : (d > 0) === upGood;
+  const c = good === null ? '#64748B' : good ? '#15803D' : '#B91C1C';
+  return `<span style="color:${c};font-weight:700">${d > 0 ? '▲ +' : d < 0 ? '▼ −' : ''}${fmt(Math.abs(d))}</span>`;
+}
+function meetingCompareHtml(d) {
+  const pm = meetingPrev();
+  if (!pm) return `<h2>আগের মিটিংয়ের সাথে তুলনা</h2><div class="mt-note">এখনও তুলনার মতো আগের মিটিং নেই। "মিটিং ও কাজ" ট্যাবে মিটিং শেষে "সংরক্ষণ করুন" দিলে ওই দিনের সংখ্যা জমা থাকবে, পরের রিপোর্টে এখানে তুলনা আসবে।</div>`;
+  const o = pm.snapshot, t = d.tot, days = dayDiff(pm.date, d.today);
+  const tasks = mh.tasks.filter(x => x.meetingId === pm.id), done = tasks.filter(x => x.status === 'Done').length;
+  const tile = (l, now, old, up, f) => `<div class="mt-tile"><div class="mt-tl">${l}</div><div class="mt-tv">${f(now)}</div><div class="mt-ts">আগে ${f(old)} • ${meetingDelta(now, old, up, f)}</div></div>`;
+  const rows = d.rows.map(r => {
+    const x = (o.rows || []).find(q => q.sr === r.sr);
+    if (!x) return `<tr><td><b>${esc(mtCap(r.sr))}</b></td><td colspan="4" class="r">আগের মিটিংয়ে তথ্য নেই</td></tr>`;
+    return `<tr><td><b>${esc(mtCap(r.sr))}</b></td><td class="r">${meetingDelta(r.sold, x.sold, true, mtN)}</td><td class="r">${meetingDelta(r.cash, x.cash, true, mtT)}</td><td class="r">${meetingDelta(r.dueNow, x.dueNow, false, mtT)}</td><td class="r">${meetingDelta(r.zero.length, x.zero, false, mtN)}</td></tr>`;
+  }).join('');
+  return `<h2>আগের মিটিংয়ের সাথে তুলনা</h2>
+    <div class="mt-note" style="margin:0 0 6px">আগের মিটিং: ${esc(pm.title || 'মিটিং')}, ${bnDate(pm.date)} (${days} দিন আগে)${tasks.length ? ` • ওই মিটিংয়ে দেওয়া কাজ: ${done}/${tasks.length} শেষ` : ''} • সবুজ = ভালো, লাল = খারাপ দিকে</div>
+    <div class="mt-tiles">${tile('মোট বিক্রি (পিস)', t.sold, o.sold, true, mtN)}${tile('টার্গেটের %', t.pct, o.pct, true, v => mtN(v) + '%')}${tile('ক্যাশ আদায়', t.cash, o.cash, true, mtT)}${tile('মোট বাকি', t.dueNow, o.dueNow, false, mtT)}${tile('না-কেনা দোকান', t.zero, o.zero, false, mtN)}</div>
+    <table><thead><tr><th>SR</th><th class="r">বিক্রি (পিস)</th><th class="r">ক্যাশ</th><th class="r">বাকি</th><th class="r">না-কেনা দোকান</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function meetingHtml(d) {
   const t = d.tot, col = p => p >= 100 ? '#15803D' : p >= 70 ? '#B45309' : '#B91C1C', bar = p => `<div class="mt-bar"><i style="width:${Math.min(100, p)}%;background:${col(p)}"></i></div>`;
   const srRows = d.rows.map(r => `<tr><td><b>${esc(mtCap(r.sr))}</b></td><td class="r">${mtN(r.target)}</td><td class="r">${mtN(r.sold)}</td>
@@ -110,6 +138,7 @@ function meetingHtml(d) {
     ${d.nearSlab.length ? `<h2>পরের তেলের স্ল্যাবের কাছে থাকা দোকান</h2><table><thead><tr><th>দোকান</th><th>SR</th><th class="r">এখন</th><th class="r">স্ল্যাব</th><th class="r">বাকি</th><th class="r">বাড়তি ${esc(campaign.giftName || 'গিফট')}</th></tr></thead><tbody>${slabRows}</tbody></table>` : ''}
     <h2>SR-দের নিজের কাজের তালিকা</h2>${zeroBlocks || '<div>সব দোকান কিনেছে।</div>'}${srDue}
     <div class="mt-note">নামের পাশের সংখ্যা = ওই দোকানের টার্গেট (পিস)।</div>
+    ${meetingCompareHtml(d)}
     <h2>মিটিংয়ের এজেন্ডা (৩০ মিনিট)</h2>
     <div class="mt-agenda"><b>৫ মিনিট</b><span>ভালো কাজের স্বীকৃতি আর মোট অবস্থা</span><b>১০ মিনিট</b><span>প্রত্যেকের টার্গেট ও দিনের লক্ষ্য (যারা পিছিয়ে তাদের আলাদা সময়)</span>
       <b>১০ মিনিট</b><span>বাকি আদায়: কে কোন দোকানে কবে যাবে, কত টাকা তুলবে</span><b>৫ মিনিট</b><span>না-কেনা দোকান আর তেলের স্ল্যাব: দিনে কয়টা ভিজিট, কাকে কী বলবে</span></div>
@@ -122,6 +151,9 @@ function meetingText(d) {
   L.push(`*মিটিং রিপোর্ট: ${bnDate(d.today)}*`, '');
   L.push(`মোট অর্জন: ${mtN(t.pct)}% (${mtN(t.sold)}/${mtN(t.target)} পিস)`, `এই গতিতে মাস শেষে: ~${mtN(t.projPct)}%`, `দিনে লাগবে ${mtN(t.need)} পিস, এখন ${mtN(t.pace)} পিস`, `বিক্রি ${mtT(t.bill)}, ক্যাশ ${mtT(t.cash)} (${mtN(t.collPct)}%), মোট বাকি ${mtT(t.dueNow)}`, '');
   L.push('*SR অবস্থা*'); d.rows.forEach(r => L.push(`• ${mtCap(r.sr)}: ${mtN(r.pct)}% (${mtN(r.sold)}/${mtN(r.target)}), দিনে লাগবে ${mtN(r.need)}, ক্যাশ ${mtN(r.collPct)}%, বাকি ${mtT(r.dueNow)}, না-কেনা ${r.zero.length}টি`));
+  const pm = meetingPrev();
+  if (pm) { const o = pm.snapshot, sg = (n, f) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n));
+    L.push('', `*আগের মিটিং (${bnDate(pm.date)}) থেকে বদল*`, `বিক্রি ${sg(t.sold - o.sold, mtN)} পিস, ক্যাশ ${sg(t.cash - o.cash, mtT)}, বাকি ${sg(t.dueNow - o.dueNow, mtT)}, না-কেনা দোকান ${sg(t.zero - o.zero, mtN)}`); }
   L.push('', '*কী করা দরকার*'); meetingAdvice(d).forEach(a => L.push('• ' + a));
   L.push('', '*বড় বাকি*'); d.topDue.slice(0, 6).forEach(x => L.push(`• ${x.r.name} (${mtCap(x.r.dsr)}): ${mtT(x.s.due)}, ${x.s.dueAge} দিন`));
   return L.join('\n');
@@ -134,6 +166,8 @@ function openMeetingReport() {
   document.getElementById('meetingBody').innerHTML = meetingHtml(meetingNow);
   document.getElementById('meetingModal').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  // the comparison needs the saved meetings: load them if this tab was not opened yet, then redraw once
+  if (typeof mh !== 'undefined' && !mh.loaded && typeof mhLoad === 'function') mhLoad().then(() => { if (meetingNow) document.getElementById('meetingBody').innerHTML = meetingHtml(meetingNow); });
 }
 function closeMeetingReport() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

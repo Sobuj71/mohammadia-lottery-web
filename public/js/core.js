@@ -434,6 +434,7 @@ function applyUserPermissions() {
   document.getElementById('btnArchiveMonth').classList.toggle('hidden', !admin);
   document.getElementById('btnSetOilStock').classList.toggle('hidden', !admin);
   document.getElementById('btnOilBuys').classList.toggle('hidden', !admin);
+  document.getElementById('thOilPrice').classList.toggle('hidden', !admin);
   document.getElementById('btnFltSubmitted').classList.toggle('hidden', !admin);
   document.getElementById('btnSetOfferPhotos').classList.toggle('hidden', !admin);
   document.getElementById('btnSetDec31Gifts').classList.toggle('hidden', !admin);

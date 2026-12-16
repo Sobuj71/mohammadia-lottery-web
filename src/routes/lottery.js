@@ -19,6 +19,8 @@ export async function handleLotteryRoutes({ request, path, isPost, db, json, aud
     if (b.photo && !isImg(b.photo)) return json({ error: 'Photo is not valid or too big' }, 400);
     const old = await db.prepare('SELECT * FROM offer_gift_status WHERE retailer_key = ?').bind(b.lookupKey).first();
     let status, photo, date = b.date || '', note = b.note || '';
+    // price per liter of this shop's oil is admin-only; keep the saved one unless a new one is sent
+    const price = user.isAdmin && b.unitPrice != null ? Math.max(Number(b.unitPrice) || 0, 0) : Number(old && old.unit_price) || 0;
     if (user.isAdmin) {
       status = b.delivered ? 'Delivered' : 'Pending';
       photo = !b.delivered ? '' : (b.photo || (old && old.delivery_photo) || '');
@@ -30,12 +32,23 @@ export async function handleLotteryRoutes({ request, path, isPost, db, json, aud
       status = 'Submitted'; photo = b.photo;
     }
     await db.prepare(`
-      INSERT INTO offer_gift_status (retailer_key, status, delivery_date, receiver_note, updated_by, delivery_photo)
-      VALUES (?, ?, ?, ?, ?, ?)
-      ON CONFLICT(retailer_key) DO UPDATE SET status = excluded.status, delivery_date = excluded.delivery_date, receiver_note = excluded.receiver_note, updated_by = excluded.updated_by, delivery_photo = excluded.delivery_photo
-    `).bind(b.lookupKey, status, date, note, actor, photo).run();
+      INSERT INTO offer_gift_status (retailer_key, status, delivery_date, receiver_note, updated_by, delivery_photo, unit_price)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(retailer_key) DO UPDATE SET status = excluded.status, delivery_date = excluded.delivery_date, receiver_note = excluded.receiver_note, updated_by = excluded.updated_by, delivery_photo = excluded.delivery_photo, unit_price = excluded.unit_price
+    `).bind(b.lookupKey, status, date, note, actor, photo, price).run();
     await audit(actor, 'GIFT_STATUS', b.lookupKey, status + (photo ? ' (photo)' : ''));
     return json({ success: true, status });
+  }
+  // Admin: type the oil price per liter for one shop (any time, before or after delivery)
+  if (path === '/api/gift/price' && isPost) {
+    const deny = adminOnly(); if (deny) return deny;
+    const b = await request.json();
+    const price = Math.max(Number(b.unitPrice) || 0, 0);
+    if (!b.lookupKey) return json({ error: 'Missing shop' }, 400);
+    await db.prepare(`INSERT INTO offer_gift_status (retailer_key, status, unit_price, updated_by) VALUES (?, 'Pending', ?, ?)
+      ON CONFLICT(retailer_key) DO UPDATE SET unit_price = excluded.unit_price`).bind(b.lookupKey, price, actor).run();
+    await audit(actor, 'GIFT_PRICE', b.lookupKey, `৳${price}/L`);
+    return json({ success: true });
   }
   if (path === '/api/gift/photo' && request.method === 'GET') {
     const key = new URL(request.url).searchParams.get('key') || '';
