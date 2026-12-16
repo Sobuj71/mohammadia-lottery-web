@@ -134,9 +134,9 @@ function renderAdminLottery() {
 
   document.getElementById('adminLotteryBody').innerHTML = visibleWinners.map(({ w, realIdx }) => {
     const init = (w.retailerName || 'M').charAt(0).toUpperCase();
-    const retThumb = w.retailerPhoto ? `<img src="${w.retailerPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-[#0E2A47] text-amber-300 font-bold flex items-center justify-center">${init}</div>`;
-    const giftThumb = w.giftPhoto ? `<img src="${w.giftPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">🎁</div>`;
-    const delivThumb = w.deliveryPhoto ? `<img src="${w.deliveryPhoto}" class="w-8 h-8 rounded object-cover border border-emerald-300 ml-1" onerror="this.style.display='none'" />` : '';
+    const retThumb = w.retailerPhoto ? `<img src="${esc(w.retailerPhoto)}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-[#0E2A47] text-amber-300 font-bold flex items-center justify-center">${init}</div>`;
+    const giftThumb = w.giftPhoto ? `<img src="${esc(w.giftPhoto)}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">🎁</div>`;
+    const delivThumb = w.deliveryPhoto ? `<img src="${esc(w.deliveryPhoto)}" class="w-8 h-8 rounded object-cover border border-emerald-300 ml-1" onerror="this.style.display='none'" />` : '';
 
     return `
       <tr class="border-b hover:bg-slate-50">

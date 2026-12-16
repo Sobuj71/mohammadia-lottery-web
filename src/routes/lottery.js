@@ -1,6 +1,10 @@
 // Offer gift delivery, incentive payouts, lottery winners and gift pools
 import { srCanon } from '../sr-names.js';
 
+// A photo is either empty, an https link, or a small jpeg/png/webp picture. Anything else (quotes, tags, javascript: ...)
+// is refused, because these values are shown on the public lottery page and in the admin screens.
+export const photoOk = (v) => v == null || v === '' || (typeof v === 'string' && (/^https:\/\/[^\s"'<>`\\]{1,1500}$/i.test(v) || (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 600000)));
+
 export async function handleLotteryRoutes({ request, path, isPost, db, json, audit, nowTs, user, actor, adminOnly }) {
   // ----- Offer gift delivery -----
   // Admin: marks Delivered / undoes, with an optional photo. SR: only for their own shops, and only by sending a photo:
@@ -72,6 +76,7 @@ export async function handleLotteryRoutes({ request, path, isPost, db, json, aud
   if (path === '/api/lottery/winner' && isPost) {
     const b = await request.json();
     const w = b.winner || {};
+    if (![w.deliveryPhoto, w.retailerPhoto, w.giftPhoto].every(photoOk)) return json({ error: 'Photo must be an https link or an uploaded picture' }, 400);
     const d = String(w.date || '').slice(0, 10);
     const id = w.tier ? `${d}-${w.lookupKey}` : d;
 
@@ -102,6 +107,7 @@ export async function handleLotteryRoutes({ request, path, isPost, db, json, aud
   if (path === '/api/lottery/gifts/pool' && isPost) {
     const deny = adminOnly(); if (deny) return deny;
     const b = await request.json();
+    if (!(b.giftItems || []).every(g => photoOk(g.photo))) return json({ error: 'Photo must be an https link or an uploaded picture' }, 400);
     const nowStr = nowTs();
     await db.prepare("DELETE FROM lottery_gifts WHERE id NOT LIKE 'DEC31-%'").run();
     const batch = (b.giftItems || []).map(g => db.prepare("INSERT INTO lottery_gifts (id, slab_key, name, qty, photo_url, updated_by, updated_at) VALUES (?, '', ?, ?, ?, ?, ?)")
@@ -113,6 +119,7 @@ export async function handleLotteryRoutes({ request, path, isPost, db, json, aud
   if (path === '/api/lottery/gifts/dec31' && isPost) {
     const deny = adminOnly(); if (deny) return deny;
     const b = await request.json();
+    if (!Object.values(b.dec31Gifts || {}).every(g => photoOk((g || {}).photo))) return json({ error: 'Photo must be an https link or an uploaded picture' }, 400);
     const nowStr = nowTs();
     const batch = ['180', '90', '45', '25'].map(s => {
       const item = (b.dec31Gifts && b.dec31Gifts[s]) || {};

@@ -195,18 +195,19 @@ function renderWinners() {
     return;
   }
 
+  const X = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   grid.innerHTML = list.map(w => {
     const initial = (w.retailerName || 'M').trim().charAt(0).toUpperCase();
     const retImgHtml = w.retailerPhoto
-      ? `<img src="${w.retailerPhoto}" alt="${w.retailerName}" class="w-16 h-16 rounded-xl object-cover border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-[#0E2A47] text-amber-300 font-extrabold text-xl items-center justify-center">${initial}</div>`
+      ? `<img src="${X(w.retailerPhoto)}" alt="${X(w.retailerName)}" class="w-16 h-16 rounded-xl object-cover border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-[#0E2A47] text-amber-300 font-extrabold text-xl items-center justify-center">${initial}</div>`
       : `<div class="w-16 h-16 rounded-xl bg-[#0E2A47] text-amber-300 font-extrabold text-xl flex items-center justify-center">${initial}</div>`;
     const giftImgHtml = w.giftPhoto
-      ? `<img src="${w.giftPhoto}" alt="${w.prize}" class="w-16 h-16 rounded-xl object-cover border border-emerald-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-2xl items-center justify-center">🎁</div>`
+      ? `<img src="${X(w.giftPhoto)}" alt="${X(w.prize)}" class="w-16 h-16 rounded-xl object-cover border border-emerald-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-16 h-16 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-2xl items-center justify-center">🎁</div>`
       : `<div class="w-16 h-16 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-2xl flex items-center justify-center">🎁</div>`;
     const delivProofHtml = w.deliveryPhoto
       ? `<div class="mt-2 pt-2 border-t border-slate-200 flex items-center gap-2 text-[11px] text-emerald-800 font-bold">
-           <img src="${w.deliveryPhoto}" alt="Delivery Proof" class="w-11 h-11 rounded-lg object-cover border border-emerald-300 shrink-0" onerror="this.style.display='none'" />
-           <span>📸 ডেলিভারি সম্পন্ন${w.deliveredBy ? ' (' + w.deliveredBy + ')' : ''}</span>
+           <img src="${X(w.deliveryPhoto)}" alt="Delivery Proof" class="w-11 h-11 rounded-lg object-cover border border-emerald-300 shrink-0" onerror="this.style.display='none'" />
+           <span>📸 ডেলিভারি সম্পন্ন${w.deliveredBy ? ' (' + X(w.deliveredBy) + ')' : ''}</span>
          </div>`
       : '';
 
