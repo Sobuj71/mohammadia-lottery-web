@@ -29,8 +29,12 @@ function fpMonthData(selDate) {
   const total = { sr: 'Total', target: sum('target'), today: sum('today'), ach: sum('ach'), rem: sum('rem') };
   total.pct = total.target ? total.ach / total.target * 100 : 0;
   const [y, m, d] = selDate.split('-').map(Number);
-  const daysLeft = new Date(y, m, 0).getDate() - d; // days after the selected date
-  return { month, rows, total, daysLeft, label: new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long' }) + "'" + String(y).slice(2) };
+  const daysLeft = new Date(y, m, 0).getDate() - d; // calendar days after the selected date
+  // selling days left: Fridays are off (no sale is ever entered on a Friday)
+  let sellLeft = 0; for (let k = d + 1; k <= d + daysLeft; k++) if (new Date(y, m - 1, k).getDay() !== 5) sellLeft++;
+  const need = r => sellLeft > 0 ? Math.ceil(r.rem / sellLeft) : r.rem;
+  rows.forEach(r => { r.need = need(r); }); total.need = need(total);
+  return { month, rows, total, daysLeft, sellLeft, label: new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long' }) + "'" + String(y).slice(2) };
 }
 
 function drawClosingImage(selDate) {
@@ -41,12 +45,13 @@ function drawClosingImage(selDate) {
   const g = c.getContext('2d');
   const F = (size, w = 'bold') => `${w} ${size}px "Segoe UI", Roboto, "Noto Sans Bengali", "Noto Sans", Arial, sans-serif`;
   const cols = [
-    { k: 'sr', t: ['DSR', 'NAME'], w: 240, bg: '#232B38' },
-    { k: 'target', t: ['TARGET', 'QTY'], w: 230, bg: '#1F4E79' },
-    { k: 'today', t: ['TODAY', 'SALE'], w: 190, bg: '#232B38' },
-    { k: 'ach', t: ['ACHIEVEMENT'], w: 280, bg: '#1F4E79' },
-    { k: 'rem', t: ['REMAINING', 'TARGET'], w: 260, bg: '#232B38' },
-    { k: 'pct', t: ['ACH %'], w: 220, bg: '#1F4E79' }
+    { k: 'sr', t: ['DSR', 'NAME'], w: 220, bg: '#232B38' },
+    { k: 'target', t: ['TARGET', 'QTY'], w: 200, bg: '#1F4E79' },
+    { k: 'today', t: ['TODAY', 'SALE'], w: 170, bg: '#232B38' },
+    { k: 'ach', t: ['ACHIEVEMENT'], w: 240, bg: '#1F4E79' },
+    { k: 'rem', t: ['REMAINING', 'TARGET'], w: 240, bg: '#232B38' },
+    { k: 'pct', t: ['ACH %'], w: 170, bg: '#1F4E79' },
+    { k: 'need', t: ['NEED', 'PER DAY'], w: 180, bg: '#C2410C' }
   ];
   const cell = (x, y, w, h, bg, text, font, color = '#000') => {
     g.fillStyle = bg; g.fillRect(x, y, w, h);
@@ -82,20 +87,20 @@ function drawClosingImage(selDate) {
   D.rows.forEach((r, i) => {
     let cx = 0; const y = headH + colH + i * rowH;
     cols.forEach(cl => {
-      const color = cl.k === 'pct' ? (r.pct >= 100 ? '#047857' : r.pct >= 60 ? '#B45309' : '#BE123C') : cl.k === 'today' && r.today ? '#047857' : '#000';
+      const color = cl.k === 'need' ? (r.need ? '#C2410C' : '#047857') : cl.k === 'pct' ? (r.pct >= 100 ? '#047857' : r.pct >= 60 ? '#B45309' : '#BE123C') : cl.k === 'today' && r.today ? '#047857' : '#000';
       cell(cx, y, cl.w, rowH, i % 2 ? '#fff' : '#E7E7E7', fmt(r, cl.k), F(40), color); cx += cl.w;
     });
   });
   // Total row
-  const totBg = { sr: '#0B1F5C', target: '#0B1F5C', today: '#047857', ach: '#0070C0', rem: '#7030A0', pct: '#C2410C' };
+  const totBg = { sr: '#0B1F5C', target: '#0B1F5C', today: '#047857', ach: '#0070C0', rem: '#7030A0', pct: '#0B1F5C', need: '#C2410C' };
   let tx = 0; const ty = headH + colH + rowH * D.rows.length;
   cols.forEach(cl => { cell(tx, ty, cl.w, totH, totBg[cl.k], fmt(D.total, cl.k), F(cl.k === 'sr' ? 54 : 48), '#fff'); tx += cl.w; });
   // Footer: how much is needed per day to finish the month
   const fy = ty + totH;
   g.fillStyle = '#F1F5F9'; g.fillRect(0, fy, W, footH);
   g.fillStyle = '#0E2A47'; g.textAlign = 'center'; g.font = F(34);
-  const perDay = D.daysLeft > 0 ? Math.ceil(D.total.rem / D.daysLeft) : D.total.rem;
-  g.fillText(D.daysLeft > 0 ? `Days left: ${D.daysLeft}  •  Need per day: ${perDay.toLocaleString()} pcs` : `Month end  •  Remaining: ${D.total.rem.toLocaleString()} pcs`, W / 2, fy + 42);
+  const perDay = D.total.need;
+  g.fillText(D.sellLeft > 0 ? `Selling days left: ${D.sellLeft} (Fri off)  •  Need per day: ${perDay.toLocaleString()} pcs` : `Month end  •  Remaining: ${D.total.rem.toLocaleString()} pcs`, W / 2, fy + 42);
   g.font = F(26, '600'); g.fillStyle = '#475569';
   g.fillText('Mohammadia Digital — Symphony Distributor', W / 2, fy + 88);
   return c;

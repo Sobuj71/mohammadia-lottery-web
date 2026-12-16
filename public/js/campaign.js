@@ -28,6 +28,14 @@ function renderClosingText() {
   if (admin) {
     lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()}${gDisc ? ` | *ছাড়:* ৳${gDisc.toLocaleString()}` : ''} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gInc * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gInc * 0.30).toFixed(2)}`);
   }
+  try { // daily need to finish the month target (from the same numbers as the picture)
+    const D = fpMonthData(selDate), rs = D.rows.filter(r => r.target && (admin || r.sr === u.dsr));
+    if (rs.length) {
+      lines.push(`----------------------------------`, `*প্রতিদিন কত পিস লাগবে (মাস শেষ করতে, শুক্রবার বাদে ${D.sellLeft} দিন)*`);
+      rs.forEach(r => lines.push(`${r.sr}: বাকি ${r.rem.toLocaleString()} পিস → দিনে ${r.need.toLocaleString()} পিস`));
+      if (admin) lines.push(`মোট: বাকি ${D.total.rem.toLocaleString()} পিস → দিনে ${D.total.need.toLocaleString()} পিস`);
+    }
+  } catch (e) {}
   document.getElementById('closingTextArea').value = lines.join('\n');
   renderClosingImage();
 }
