@@ -93,9 +93,10 @@ function renderProfitLoss() {
       <td class="p-2 text-right">${x.pcs}${x.discPcs ? `<div class="text-[10px] text-fuchsia-700">ছাড়ে ${x.discPcs}</div>` : ''}</td><td class="p-2 text-right">${plMoney(x.sale)}</td>
       <td class="p-2 text-right text-emerald-700 font-bold">${plMoney(x.margin)}</td>
       <td class="p-2">${x.oil ? `${x.oil} ${u} <span class="text-[10px] font-bold ${x.delivered ? 'text-emerald-700' : 'text-amber-700'}">${x.delivered ? '✓ দেওয়া হয়েছে' : 'দেওয়া বাকি'}</span>` : '-'}</td>
+      <td class="p-2 text-right">${x.oil && x.price ? `<b>${plMoney(x.price)}</b><div class="text-[10px] ${x.ownPrice ? 'text-blue-700' : 'text-slate-500'}">${x.ownPrice ? 'নিজে দেওয়া' : 'গড় দাম'}</div>` : '-'}</td>
       <td class="p-2 text-right text-amber-700">${x.oilCost ? plMoney(x.oilCost) : (x.pendingCost ? `<span class="text-[10px] text-slate-500">ডেলিভারির পর ~${plMoney(x.pendingCost)}</span>` : '-')}</td><td class="p-2 text-right text-fuchsia-700">${x.disc ? plMoney(x.disc) : '-'}</td>${netCell(x.net)}
       <td class="p-2 text-center"><button onclick="openLedgerModal('${jq(x.key)}')" class="row-btn" title="লেজার">📒</button></td></tr>`).join('')
-    || '<tr><td colspan="10" class="p-4 text-center text-slate-400">কোনো দোকান পাওয়া যায়নি</td></tr>';
+    || '<tr><td colspan="11" class="p-4 text-center text-slate-400">কোনো দোকান পাওয়া যায়নি</td></tr>';
 }
 
 function openPlSettings() {
@@ -122,9 +123,9 @@ async function savePlSettings(ev) {
 function exportPlCSV() {
   const rows = profitLossRows().sort((a, b) => a.net - b.net);
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['SR', 'Retailer', 'Market', 'Pcs', 'Discount Pcs', 'Sale', `Margin ${plMarginPct()}%`, `Oil (${plUnit()})`, 'Oil Delivered', 'Oil Cost (delivered)', 'Pending Oil Cost', 'Cash Discount', 'Net Profit/Loss'];
+  const head = ['SR', 'Retailer', 'Market', 'Pcs', 'Discount Pcs', 'Sale', `Margin ${plMarginPct()}%`, `Oil (${plUnit()})`, 'Oil Delivered', `Oil Price per ${plUnit()}`, 'Oil Cost (delivered)', 'Pending Oil Cost', 'Cash Discount', 'Net Profit/Loss'];
   const r2 = n => Math.round(n * 100) / 100;
-  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.market, x.pcs, x.discPcs, x.sale, r2(x.margin), x.oil, x.delivered ? 'Yes' : (x.oil ? 'No' : ''), r2(x.oilCost), r2(x.pendingCost), x.disc, r2(x.net)].map(q).join(','))];
+  const lines = [head.map(q).join(','), ...rows.map(x => [x.dsr, x.name, x.market, x.pcs, x.discPcs, x.sale, r2(x.margin), x.oil, x.delivered ? 'Yes' : (x.oil ? 'No' : ''), x.oil ? r2(x.price) : '', r2(x.oilCost), r2(x.pendingCost), x.disc, r2(x.net)].map(q).join(','))];
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `Offer-Profit-Loss-${campaign.id}-${todayBD()}.csv`;
