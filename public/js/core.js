@@ -232,7 +232,7 @@ async function handleNewPin(ev) {
   ev.preventDefault();
   if (!pendingPinLogin) return cancelNewPin();
   const a = document.getElementById('newPin1').value.trim(), b2 = document.getElementById('newPin2').value.trim();
-  if (!/^\d{4,8}$/.test(a)) return alert('PIN অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে।');
+  if (!/^\d{6,8}$/.test(a)) return alert('PIN অবশ্যই ৬ থেকে ৮ সংখ্যার হতে হবে।');
   if (a !== b2) return alert('দুইবার লেখা PIN মেলেনি। আবার লিখুন।');
   const btn = ev.target.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
   let data = {};

@@ -41,6 +41,8 @@ export async function ensureAuthTables(db) {
     id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT, payload TEXT NOT NULL, deleted_by TEXT, deleted_at TEXT)`).run();
   // Payment method (Cash / bKash / Nagad / Bank) for each entry; added once to databases made before it existed
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
+  // Failed-login counter per IP address and per unknown User ID, so guessing is slowed down without telling which IDs exist
+  await db.prepare(`CREATE TABLE IF NOT EXISTS login_attempts (key TEXT PRIMARY KEY, count INTEGER DEFAULT 0, window_start TEXT, locked_until TEXT DEFAULT '')`).run();
   // Delivery proof for an offer gift: the photo an SR (or the admin) took when handing it over. 'Submitted' = SR sent a photo, waiting for the admin.
   try { await db.prepare("ALTER TABLE offer_gift_status ADD COLUMN delivery_photo TEXT DEFAULT ''").run(); } catch (_) {}
   // Price per liter of the oil given to this shop (it differs by purchase day: 220, 210, 190...). 0 = use the average purchase price.

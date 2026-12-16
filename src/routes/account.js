@@ -2,6 +2,7 @@
 import { normSr, srCanon, keySr } from '../sr-names.js';
 import { hashPin, sha256Hex, isWeakPin } from '../security.js';
 import { buildState } from '../state.js';
+import { MIN_NEW_PIN } from '../config.js';
 
 export async function handleAccountRoutes({ request, path, isPost, db, json, audit, nowTs, user, actor, adminOnly }) {
   if (path === '/api/auth/logout' && isPost) {
@@ -34,7 +35,7 @@ export async function handleAccountRoutes({ request, path, isPost, db, json, aud
     const b = await request.json();
     const uid = String(b.userId || '').trim().toUpperCase();
     const newPin = String(b.newPin || '').trim();
-    if (!/^\d{4,8}$/.test(newPin)) return json({ error: 'PIN must be 4 to 8 digits.' }, 400);
+    if (!new RegExp(`^\\d{${MIN_NEW_PIN},8}$`).test(newPin)) return json({ error: `PIN must be ${MIN_NEW_PIN} to 8 digits.` }, 400);
     if (isWeakPin(newPin)) return json({ error: 'WEAK_PIN' }, 400);
     const target = await db.prepare('SELECT user_id FROM users WHERE user_id = ?').bind(uid).first();
     if (!target) return json({ error: 'User not found' }, 404);

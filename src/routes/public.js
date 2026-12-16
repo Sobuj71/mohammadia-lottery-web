@@ -1,7 +1,7 @@
 // Open to everyone: login / PIN change, the public lottery page
-import { SESSION_DAYS, MAX_FAILED_LOGINS, LOCK_MINUTES, lotteryPaused, loadCampaign } from '../config.js';
+import { SESSION_DAYS, MAX_FAILED_LOGINS, LOCK_MINUTES, MAX_FAILED_PER_IP, MIN_NEW_PIN, lotteryPaused, loadCampaign } from '../config.js';
 import { normSr } from '../sr-names.js';
-import { toHex, hashPin, verifyPin, sha256Hex, isWeakPin } from '../security.js';
+import { toHex, hashPin, verifyPin, sha256Hex, isWeakPin, pbkdf2, enc } from '../security.js';
 import { splitGifts, mapWinner } from '../state.js';
 
 export async function handlePublicRoutes({ request, path, isPost, db, json, audit, nowTs, user, actor, adminOnly }) {
@@ -14,24 +14,41 @@ export async function handlePublicRoutes({ request, path, isPost, db, json, audi
     const pin = String(b.pin || '').trim();
     const u = await db.prepare('SELECT * FROM users WHERE user_id = ? AND active = 1').bind(uid).first();
     const nowIso = new Date().toISOString();
-    if (u && u.locked_until && u.locked_until > nowIso) {
-      const mins = Math.ceil((new Date(u.locked_until) - new Date()) / 60000);
-      return json({ error: `Too many wrong PINs. Try again in ${mins} minute(s).` }, 429);
+    const lockMsg = (until) => json({ error: `Too many wrong PINs. Try again in ${Math.max(1, Math.ceil((new Date(until) - new Date()) / 60000))} minute(s).` }, 429);
+    // Wrong-PIN counters: one per IP address (all IDs together) and one per ID that does not exist.
+    // An ID that does not exist is answered exactly like a real one (same message, same lock, same time taken), so IDs cannot be found out by guessing.
+    const ipKey = 'ip:' + (request.headers.get('CF-Connecting-IP') || 'local'), idKey = 'id:' + uid;
+    const ipRow = await db.prepare('SELECT * FROM login_attempts WHERE key = ?').bind(ipKey).first();
+    if (ipRow && ipRow.locked_until > nowIso) return lockMsg(ipRow.locked_until);
+    const bump = async (key, max, row) => {
+      const fresh = !row || !row.window_start || (Date.now() - new Date(row.window_start).getTime()) > LOCK_MINUTES * 60000;
+      const count = (fresh ? 0 : row.count) + 1, lock = count >= max ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : '';
+      await db.prepare(`INSERT INTO login_attempts (key, count, window_start, locked_until) VALUES (?, ?, ?, ?)
+        ON CONFLICT(key) DO UPDATE SET count = excluded.count, window_start = excluded.window_start, locked_until = excluded.locked_until`)
+        .bind(key, lock ? 0 : count, fresh ? nowIso : row.window_start, lock).run();
+      return lock;
+    };
+    if (!u) {
+      const idRow = await db.prepare('SELECT * FROM login_attempts WHERE key = ?').bind(idKey).first();
+      if (idRow && idRow.locked_until > nowIso) return lockMsg(idRow.locked_until);
+      await pbkdf2(pin || '0', enc.encode('0123456789abcdef'), 100000);   // same work as a real check
+      await bump(idKey, MAX_FAILED_LOGINS, idRow); await bump(ipKey, MAX_FAILED_PER_IP, ipRow);
+      return json({ error: 'Wrong User ID or PIN' }, 401);
     }
-    if (!u || !pin || !(await verifyPin(pin, u.pin_hash))) {
-      if (u) {
-        const failed = (Number(u.failed_count) || 0) + 1;
-        const lock = failed >= MAX_FAILED_LOGINS ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : '';
-        await db.prepare('UPDATE users SET failed_count = ?, locked_until = ? WHERE user_id = ?').bind(lock ? 0 : failed, lock, uid).run();
-        if (lock) await audit(uid, 'LOGIN_LOCKED', uid, `${MAX_FAILED_LOGINS} wrong PINs`);
-      }
+    if (u.locked_until && u.locked_until > nowIso) return lockMsg(u.locked_until);
+    if (!pin || !(await verifyPin(pin, u.pin_hash))) {
+      const failed = (Number(u.failed_count) || 0) + 1;
+      const lock = failed >= MAX_FAILED_LOGINS ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : '';
+      await db.prepare('UPDATE users SET failed_count = ?, locked_until = ? WHERE user_id = ?').bind(lock ? 0 : failed, lock, uid).run();
+      if (lock) await audit(uid, 'LOGIN_LOCKED', uid, `${MAX_FAILED_LOGINS} wrong PINs`);
+      await bump(ipKey, MAX_FAILED_PER_IP, ipRow);
       return json({ error: 'Wrong User ID or PIN' }, 401);
     }
     const stmts = [];
     if (path === '/api/auth/change-pin') {
       // The user proves the current PIN and picks their own new one; only then is a session made
       const newPin = String(b.newPin || '').trim();
-      if (!/^\d{4,8}$/.test(newPin)) return json({ error: 'PIN must be 4 to 8 digits.' }, 400);
+      if (!new RegExp(`^\\d{${MIN_NEW_PIN},8}$`).test(newPin)) return json({ error: `PIN must be ${MIN_NEW_PIN} to 8 digits.` }, 400);
       if (newPin === pin || isWeakPin(newPin)) return json({ error: 'WEAK_PIN' }, 400);
       stmts.push(db.prepare("UPDATE users SET pin_hash = ?, pin_status = 'custom' WHERE user_id = ?").bind(await hashPin(newPin), uid));
       stmts.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid));

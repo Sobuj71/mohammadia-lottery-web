@@ -5,6 +5,8 @@ export const SESSION_DAYS = 30;
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_MINUTES = 15;
 export const PBKDF2_ITERATIONS = 100000;
+export const MAX_FAILED_PER_IP = 20;   // wrong PINs from one address per window, over all IDs
+export const MIN_NEW_PIN = 6;           // a PIN somebody chooses now must be at least this long
 
 // Used only once, to create the users table on a fresh database. Change these PINs from the portal (🔑 PINs).
 export const SEED_USERS = [

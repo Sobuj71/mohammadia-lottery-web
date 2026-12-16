@@ -132,7 +132,7 @@ async function renameUserId(uid) {
 async function saveUserPin(uid) {
   const inp = document.getElementById(`pinInput-${uid}`);
   const newPin = inp.value.trim();
-  if (!/^\d{4,8}$/.test(newPin)) return alert('PIN অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে।');
+  if (!/^\d{6,8}$/.test(newPin)) return alert('PIN অবশ্যই ৬ থেকে ৮ সংখ্যার হতে হবে।');
   const res = await cfPost('/api/users/pin', { userId: uid, newPin });
   if (res && res.error === 'WEAK_PIN') return alert('এই PIN টি খুব সহজ বা পুরনো ডিফল্ট PIN (যেমন 1111, 1234)। অন্য একটি দিন।');
   if (!res || res.error) return alert('PIN সেভ হয়নি: ' + ((res && res.error) || 'Error'));
