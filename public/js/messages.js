@@ -206,6 +206,7 @@ async function saveHandover(ev) {
   if (!res || res.error || !res.handover) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('সেভ হয়নি: ' + ((res && res.error) || 'Network error')); }
   handovers = handovers.filter(h => h.id !== res.handover.id).concat(res.handover);
   setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+  if (typeof lvCelebrate === 'function') lvCelebrate([`৳${body.amount.toLocaleString()} জমা`], ev.submitter || ev.target.querySelector('[type=submit]'), false);
   closeHandoverModal();
   refreshAllUI();
 }

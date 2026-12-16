@@ -126,6 +126,73 @@ function lvFeed() {
   }).join('') + '</ul>';
 }
 
+
+// ---------- save celebration: confetti bursts from the Save button, the figures fly up to the live badge ----------
+function lvOrigin(el) {
+  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  if (r && r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  return { x: innerWidth / 2, y: innerHeight - 90 };
+}
+function lvConfetti(o, count) {
+  const cv = document.createElement('canvas'); cv.className = 'lv-confetti';
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  const colors = ['#22D3EE', '#34D399', '#F472B6', '#FBBF24', '#818CF8', '#FB7185', /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#2563EB'];
+  const ps = Array.from({ length: count }, () => {
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.15, v = 7 + Math.random() * 11;
+    return { x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+      c: colors[(Math.random() * colors.length) | 0], round: Math.random() < .3, life: 90 + Math.random() * 70, age: 0, wob: Math.random() * 6.28 };
+  });
+  let last = performance.now();
+  (function frame(now) {
+    const dt = Math.min(2.5, (now - last) / 16.7); last = now;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    let alive = 0;
+    ps.forEach(q => {
+      q.age += dt; if (q.age > q.life || q.y > innerHeight + 30) return; alive++;
+      q.vy += .38 * dt; q.vx *= Math.pow(.985, dt); q.vy *= Math.pow(.992, dt); q.wob += .18 * dt;
+      q.x += (q.vx + Math.sin(q.wob) * .6) * dt; q.y += q.vy * dt; q.r += q.vr * dt;
+      g.globalAlpha = Math.min(1, (q.life - q.age) / 30); g.fillStyle = q.c;
+      g.save(); g.translate(q.x, q.y); g.rotate(q.r);
+      if (q.round) { g.beginPath(); g.arc(0, 0, q.w / 2, 0, 6.28); g.fill(); } else g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
+      g.restore();
+    });
+    if (alive) requestAnimationFrame(frame); else cv.remove();
+  })(last);
+}
+function lvFlyChips(o, chips) {
+  const badge = document.getElementById('liveAge'), t = lvOrigin(badge && badge.offsetParent ? badge : null);
+  const to = badge && badge.offsetParent ? t : { x: innerWidth - 60, y: 30 };
+  let done = 0;
+  chips.forEach((txt, i) => {
+    const el = document.createElement('div'); el.className = 'lv-chip'; el.textContent = txt;
+    el.style.left = o.x + 'px'; el.style.top = o.y + 'px'; document.body.appendChild(el);
+    const dx = to.x - o.x, dy = to.y - o.y, side = (i - (chips.length - 1) / 2) * 70;
+    const a = el.animate([
+      { transform: 'translate(-50%,-50%) translate(0,0) scale(.5)', opacity: 0 },
+      { transform: `translate(-50%,-50%) translate(${side}px,-84px) scale(1.12)`, opacity: 1, offset: .28 },
+      { transform: `translate(-50%,-50%) translate(${side + (dx - side) * .55}px,${-84 + (dy + 84) * .45}px) scale(1)`, opacity: 1, offset: .65 },
+      { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.35)`, opacity: 0 }
+    ], { duration: 1500, delay: 120 + i * 170, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'both' });
+    a.onfinish = () => {
+      el.remove();
+      if (++done === chips.length && badge) { badge.classList.remove('lv-bump'); void badge.offsetWidth; badge.classList.add('lv-bump'); }
+    };
+  });
+}
+// chips: texts that fly up (e.g. "+12 পিস"); origin: the Save button (or anything with a position); big: full confetti
+function lvCelebrate(chips, origin, big) {
+  try {
+    if (typeof playUiSound === 'function') playUiSound('success');
+    if (LV_CALM) return lvToast('সেভ হয়েছে');
+    const o = lvOrigin(origin);
+    lvConfetti(o, big ? 120 : 55);
+    if (chips && chips.length) lvFlyChips(o, chips);
+  } catch (_) {}
+}
+
 // ---------- hooks into the page's own functions ----------
 (function () {
   const wrap = (name, after, before) => {

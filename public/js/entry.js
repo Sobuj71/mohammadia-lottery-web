@@ -280,11 +280,16 @@ function handleSaveEntry(ev) {
   payload.offerType = entryMode === 'due' ? (payload.discount > 0 ? 'DISC' : 'OIL') : document.getElementById('inpOfferType').value === 'DISC' ? 'DISC' : 'OIL';
   if (entryMode !== 'due' && payload.offerType === 'OIL') payload.discount = 0;
   lastEntrySaveAt = Date.now();
+  const saveBtn = ev.submitter || ev.target.querySelector('[type=submit]');
   entries.unshift(payload);
   localStorage.setItem('md_cache_entries', JSON.stringify(entries));
   setSyncStatus('Saving...', 'bg-amber-500');
   cfPost('/api/entry/save', payload).then(res => {
-    if (res && !res.error) return setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+    if (res && !res.error) {
+      setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+      if (typeof lvCelebrate === 'function') lvCelebrate([payload.qty > 0 && `+${payload.qty.toLocaleString()} পিস`, payload.saleAmount > 0 && `৳${payload.saleAmount.toLocaleString()} বিক্রি`, payload.cashPaid > 0 && `৳${payload.cashPaid.toLocaleString()} জমা`].filter(Boolean), saveBtn, true);
+      return;
+    }
     // The server did not keep it: take it off the page too and say why
     entries = entries.filter(x => x.id !== payload.id);
     localStorage.setItem('md_cache_entries', JSON.stringify(entries));

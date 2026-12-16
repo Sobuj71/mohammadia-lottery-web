@@ -518,6 +518,12 @@ html[data-theme~="liquid"] .live-age { color: #6EE7B7; box-shadow: 0 0 18px rgba
 html[data-theme~="liquid"] .live-age.is-off { color: #FDA4AF; box-shadow: none; }
 html[data-theme~="liquid"] #homeFeed { background: rgba(255,255,255,.05); }
 html[data-theme~="liquid"] #homeFeed .lv-what { color: #94A3B8; }
+/* save celebration */
+.lv-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }
+.lv-chip { position: fixed; z-index: 91; pointer-events: none; white-space: nowrap; font-weight: 800; font-size: 14px; color: #fff; opacity: 0;
+  padding: .4rem .85rem; border-radius: 999px; background: linear-gradient(90deg, #0EA5E9, #2563EB 55%, #7C3AED); box-shadow: 0 10px 26px -6px rgba(37,99,235,.65); }
+.live-age.lv-bump { animation: lv-bump .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes lv-bump { 40% { transform: scale(1.35); filter: brightness(1.5); } }
 @media (prefers-reduced-motion: reduce) {
   .live-dot::after, .lv-flash, .lv-enter > *, svg path[stroke="url(#sigGrad)"], .sig-dot, #homeFeed li.lv-new, html[data-theme~="liquid"] #homeToday > div::after { animation: none !important; }
 }

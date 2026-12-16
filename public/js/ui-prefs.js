@@ -99,6 +99,7 @@ function playUiSound(kind = 'tap', force) {
   if (kind === 'press') { tone(ctx, { f1: 220, f2: 110, dur: 0.09, gain: v * .9 }); noise(ctx, { dur: 0.02, freq: 3200, q: .7, gain: v * .5 }); }
   else if (kind === 'nav') { noise(ctx, { dur: 0.12, freq: 1800, q: .6, gain: v * .55 }); tone(ctx, { f1: 660, f2: 520, dur: 0.06, gain: v * .25, at: .02 }); }
   else if (kind === 'toggle') { tone(ctx, { f1: 880, dur: 0.045, gain: v * .45 }); tone(ctx, { f1: 1320, dur: 0.05, gain: v * .4, at: .055 }); }
+  else if (kind === 'success') { [523, 659, 784, 1047].forEach((f, i) => tone(ctx, { f1: f, dur: 0.16, gain: v * .38, at: i * .075 })); }
   else if (kind === 'open') { tone(ctx, { f1: 520, f2: 780, dur: 0.09, gain: v * .35 }); }
   else { tone(ctx, { f1: 1400, f2: 700, dur: 0.035, gain: v * .45 }); noise(ctx, { dur: 0.015, freq: 4000, q: .8, gain: v * .25 }); }
 }

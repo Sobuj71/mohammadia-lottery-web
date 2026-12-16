@@ -213,7 +213,7 @@ function recordPayout(recipient, suggestedAmt) {
   const item = { id: 'PAY-' + Date.now(), date: todayBD(), recipient, amount: Number(val), paidBy: currentUser, note };
   payouts.push(item);
   localStorage.setItem('md_cache_payouts', JSON.stringify(payouts));
-  cfPost('/api/payout/save', { payout: item });
+  cfPost('/api/payout/save', { payout: item }).then(res => { if (res && !res.error && typeof lvCelebrate === 'function') lvCelebrate([`৳${item.amount.toLocaleString()} ইনসেনটিভ`], null, false); });
   renderIncentives();
 }
 
