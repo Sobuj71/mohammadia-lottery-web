@@ -132,6 +132,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
       <button onclick="switchTab('pl')" id="tab-pl" class="side-item hidden"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg></span>অফারের লাভ-ক্ষতি</button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>Retailers, Due &amp; Age</button>
       <button onclick="switchTab('cash')" id="tab-cash" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span>SR Cash Handover</button>
+      <button onclick="switchTab('meet')" id="tab-meet" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg></span>মিটিং ও কাজ<span id="meetBadge" class="ml-auto hidden text-[10px] font-bold rounded-full px-1.5 py-0.5 bg-amber-400 text-slate-900"></span></button>
       <button onclick="switchTab('msgs')" id="tab-msgs" class="side-item hidden"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg></span>আজকের মেসেজ</button>
       <button onclick="switchTab('incentive')" id="tab-incentive" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg></span>Incentive &amp; Payout</button>
       <button onclick="switchTab('summary')" id="tab-summary" class="side-item"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>Summary &amp; Audit</button>
@@ -177,6 +178,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
 
     <!-- DASHBOARD (HOME) -->
     <div id="view-home" class="space-y-4">
+      <div id="meetHomeBanner" class="hidden"></div>
       <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -768,6 +770,12 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
           <tbody id="handoverBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- MEETINGS & TASKS: admin plans meetings and gives tasks, each SR updates their own -->
+    <section id="view-meet" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="border-b pb-3"><h2 class="text-lg font-extrabold text-[#0E2A47]">মিটিং ও কাজ</h2><p class="text-xs text-slate-500">নিয়মিত মিটিং, SR-দের কাজ ও তার অগ্রগতি</p></div>
+      <div id="meetBody"></div>
     </section>
 
     <!-- TODAY'S MESSAGES: every WhatsApp message due today, one tap each (admin) -->
@@ -1435,6 +1443,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
 <script src="/js/ui-prefs.js"></script>
 <script src="/js/live.js"></script>
 <script src="/js/meeting.js"></script>
+<script src="/js/meeting-hub.js"></script>
 <script src="/js/sr-lock.js"></script>
 <script>
 // Pull to refresh: logged in → fetch the latest data from the server; on the login screen → reload the page

@@ -26,6 +26,16 @@ export async function ensureAuthTables(db) {
     id TEXT PRIMARY KEY, sr TEXT NOT NULL, handover_date TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0,
     received_by TEXT, note TEXT, created_at TEXT)`).run();
   await migrateOldHandoverTotals(db);
+  // Regular meetings: one row per meeting (with a snapshot of the numbers that day), and the tasks given to SRs
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS meetings (
+      id TEXT PRIMARY KEY, meet_date TEXT NOT NULL, title TEXT, agenda TEXT, notes TEXT, attendees TEXT, status TEXT DEFAULT 'Planned',
+      snapshot TEXT, created_by TEXT, created_at TEXT, updated_at TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS meeting_tasks (
+      id TEXT PRIMARY KEY, meeting_id TEXT, sr TEXT NOT NULL, title TEXT NOT NULL, details TEXT, kind TEXT DEFAULT 'other', due_date TEXT,
+      goal REAL DEFAULT 0, unit TEXT, shop_keys TEXT, baseline TEXT, status TEXT DEFAULT 'Pending', progress REAL DEFAULT 0, sr_note TEXT,
+      admin_ok INTEGER DEFAULT 0, admin_note TEXT, created_by TEXT, created_at TEXT, updated_by TEXT, updated_at TEXT, done_at TEXT)`)
+  ]);
   // Recycle bin: a deleted retailer and everything recorded for it, kept as JSON until restored or removed for good
   await db.prepare(`CREATE TABLE IF NOT EXISTS recycle_bin (
     id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT, payload TEXT NOT NULL, deleted_by TEXT, deleted_at TEXT)`).run();

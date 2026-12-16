@@ -12,6 +12,7 @@ import { ensureAuthTables } from './src/schema.js';
 import { getSessionUser } from './src/security.js';
 import { dailyLotteryDraw } from './src/cron.js';
 import { handlePublicRoutes } from './src/routes/public.js';
+import { handleMeetingRoutes } from './src/routes/meetings.js';
 import { handleAccountRoutes } from './src/routes/account.js';
 import { handleCashRoutes } from './src/routes/cash.js';
 import { handleSalesRoutes } from './src/routes/sales.js';
@@ -53,7 +54,7 @@ export default {
       const actor = user.id;
       const adminOnly = () => (user.isAdmin ? null : json({ error: 'Only Admin can do this.' }, 403));
       Object.assign(ctx, { user, actor, adminOnly });
-      for (const handle of [handleAccountRoutes, handleCashRoutes, handleSalesRoutes, handleRetailersRoutes, handleLotteryRoutes]) {
+      for (const handle of [handleAccountRoutes, handleCashRoutes, handleSalesRoutes, handleRetailersRoutes, handleLotteryRoutes, handleMeetingRoutes]) {
         const res = await handle(ctx);
         if (res) return res;
       }

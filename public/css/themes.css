@@ -534,3 +534,17 @@ html[data-theme="paper"] #sideNav .logo-on-light, html[data-theme="classic"] #si
 html[data-theme="paper"] #sideNav .logo-on-dark, html[data-theme="classic"] #sideNav .logo-on-dark, html[data-theme="sage"] #sideNav .logo-on-dark, html[data-theme~="dark"] #sideNav .logo-on-dark { display: block; }
 /* a faint glow under the logo on the glass-like night theme */
 html[data-theme~="liquid"] #sideNav .logo-on-dark { filter: drop-shadow(0 0 14px rgba(34,211,238,.35)); }
+
+/* ---- Night themes: colour variants that had no rule (opacity shades like bg-amber-50/70, very dark text shades) ---- */
+html[data-theme~="dark"] [class*="bg-emerald-50/"] { background-color: rgba(16,185,129,.10); }
+html[data-theme~="dark"] [class*="bg-amber-50/"] { background-color: rgba(245,158,11,.10); }
+html[data-theme~="dark"] [class*="bg-rose-50/"] { background-color: rgba(244,63,94,.10); }
+html[data-theme~="dark"] [class*="bg-blue-50/"] { background-color: rgba(59,130,246,.10); }
+html[data-theme~="dark"] [class*="bg-slate-50/"] { background-color: var(--muted-bg); }
+html[data-theme~="dark"] .bg-amber-200 { background-color: rgba(245,158,11,.30); }
+html[data-theme~="dark"] .text-amber-950 { color: #FDE68A; }
+html[data-theme~="dark"] .text-rose-500 { color: #FDA4AF; }
+html[data-theme~="dark"] .text-emerald-200, html[data-theme~="dark"] .text-amber-100, html[data-theme~="dark"] .text-amber-200, html[data-theme~="dark"] .text-amber-300 { color: #FDE68A; }
+html[data-theme~="dark"] .text-\[\#C2410C\] { color: #FDBA74; }
+html[data-theme~="dark"] .text-\[\#185CB5\] { color: #93C5FD; }
+html[data-theme~="dark"] .text-\[\#D7263D\], html[data-theme~="dark"] .text-\[\#E5482D\] { color: #FDA4AF; }

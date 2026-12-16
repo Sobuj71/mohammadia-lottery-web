@@ -331,7 +331,7 @@ function setupBackNavigationGuard() {
 }
 
 function renderTabOnly(tabName) {
-  ['home', 'entry', 'lottery', 'offer', 'disc', 'pl', 'ledger', 'cash', 'msgs', 'incentive', 'summary'].forEach(t => {
+  ['home', 'entry', 'lottery', 'offer', 'disc', 'pl', 'ledger', 'cash', 'msgs', 'meet', 'incentive', 'summary'].forEach(t => {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tab-${t}`);
     if (btn) btn.classList.toggle('active', t === tabName);
