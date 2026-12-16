@@ -47,7 +47,7 @@ export async function buildState(db, user) {
 
   const gifts = {};
   (giftR.results || []).forEach(g => {
-    gifts[g.retailer_key] = { delivered: g.status === 'Delivered', date: g.delivery_date || '', note: g.receiver_note || '', updatedBy: g.updated_by || '' };
+    gifts[g.retailer_key] = { delivered: g.status === 'Delivered', submitted: g.status === 'Submitted', hasPhoto: !!g.delivery_photo, date: g.delivery_date || '', note: g.receiver_note || '', updatedBy: g.updated_by || '' };
   });
 
   const { giftItems, dec31Gifts } = splitGifts(giftPoolR.results);

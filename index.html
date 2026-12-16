@@ -531,6 +531,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="openCampaignModal()" class="btn-campaign hidden bg-white text-[#0E2A47] text-xs font-bold px-3 py-1.5 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-settings"/></svg>অফার সেটিং</button>
             <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#0E2A47] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-image"/></svg>গিফট ছবি সেট করুন</button>
+            <button onclick="openOilBuys()" id="btnOilBuys" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-coins"/></svg>তেল ক্রয় (দাম)</button>
             <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0E2A47] text-xs font-extrabold px-3 py-1 rounded-lg"><svg class="ic ic-t" aria-hidden="true"><use href="#i-droplet"/></svg>তেল স্টক সেট করুন</button>
           </div>
         </div>
@@ -565,6 +566,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
         <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1E6FD9] text-white">সব দোকান</button>
         <button onclick="setOfferFilter('GIFT_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-gift"/></svg>Gift Pending (Ready)</button>
         <button onclick="setOfferFilter('DUE_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-alert"/></svg>Due Pending (৩০ Dec Priority)</button>
+        <button onclick="setOfferFilter('SUBMITTED')" id="btnFltSubmitted" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-100 text-fuchsia-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-camera"/></svg>ছবি এসেছে (যাচাই বাকি)</button>
         <button onclick="setOfferFilter('DELIVERED')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-check"/></svg>Delivered</button>
         <button onclick="setOfferFilter('NEAR_SLAB')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900"><svg class="ic ic-t" aria-hidden="true"><use href="#i-flame"/></svg>Near Slab (≤5 Pcs বাকি)</button>
       </div>
@@ -1197,9 +1199,9 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
       <input type="number" id="plMarginPct" min="0" max="100" step="0.01" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
     </label>
     <label class="block font-bold text-slate-700"><span id="plOilPriceLabel">তেলের দাম (প্রতি লিটার ৳)</span>
-      <input type="number" id="plOilPrice" min="0" step="0.01" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
+      <input type="number" id="plOilPrice" min="0" step="0.01" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
     </label>
-    <div class="text-[11px] text-slate-500">তেলের দাম প্রতিটি অফারের জন্য আলাদা রাখা হয় (<span id="plCampName"></span>)। মার্জিন সব অফারে একই।</div>
+    <div class="text-[11px] text-slate-500">তেল ক্রয় (অফার ট্যাবের "তেল ক্রয়") দিলে গড় দাম নিজেই ধরা হয়, এই দাম শুধু ক্রয় না থাকলে। দাম প্রতিটি অফারের জন্য আলাদা রাখা হয় (<span id="plCampName"></span>)। মার্জিন সব অফারে একই।</div>
     <button type="submit" class="w-full bg-[#1E6FD9] hover:bg-[#185CB5] text-white font-bold py-2 rounded-lg text-sm">সেভ করুন</button>
   </form>
 </div>
@@ -1444,6 +1446,7 @@ r.setAttribute('data-login',t==='liquid'?'liquid':'plain');if(p.theme==='glass')
 <script src="/js/live.js"></script>
 <script src="/js/meeting.js"></script>
 <script src="/js/meeting-hub.js"></script>
+<script src="/js/oil-buy.js"></script>
 <script src="/js/sr-lock.js"></script>
 <script>
 // Pull to refresh: logged in → fetch the latest data from the server; on the login screen → reload the page

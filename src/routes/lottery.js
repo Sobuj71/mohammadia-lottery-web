@@ -2,17 +2,46 @@
 import { srCanon } from '../sr-names.js';
 
 export async function handleLotteryRoutes({ request, path, isPost, db, json, audit, nowTs, user, actor, adminOnly }) {
-  // ----- Offer gift delivery (admin) -----
+  // ----- Offer gift delivery -----
+  // Admin: marks Delivered / undoes, with an optional photo. SR: only for their own shops, and only by sending a photo:
+  // that makes it 'Submitted' (shown to the admin with the photo); it counts as delivered once the admin confirms it.
+  const keyShop = k => String(k || '').split('|').pop();
+  const isImg = v => typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v) && v.length < 600000;
+  const ownsShop = async (key) => {
+    const r = await db.prepare('SELECT dsr FROM retailers WHERE lookup_key = ?').bind(keyShop(key)).first();
+    if (!r) return false;
+    const { canon } = await srCanon(db);
+    return canon(r.dsr) === canon(user.dsr);
+  };
   if (path === '/api/gift/status' && isPost) {
-    const deny = adminOnly(); if (deny) return deny;
     const b = await request.json();
+    if (!b.lookupKey) return json({ error: 'Missing shop' }, 400);
+    if (b.photo && !isImg(b.photo)) return json({ error: 'Photo is not valid or too big' }, 400);
+    const old = await db.prepare('SELECT * FROM offer_gift_status WHERE retailer_key = ?').bind(b.lookupKey).first();
+    let status, photo, date = b.date || '', note = b.note || '';
+    if (user.isAdmin) {
+      status = b.delivered ? 'Delivered' : 'Pending';
+      photo = !b.delivered ? '' : (b.photo || (old && old.delivery_photo) || '');
+      if (b.delivered && !date) date = (old && old.delivery_date) || '';
+    } else {
+      if (!b.delivered || !b.photo) return json({ error: 'Send the delivery photo' }, 400);
+      if (!(await ownsShop(b.lookupKey))) return json({ error: 'You can only send delivery for your own shops.' }, 403);
+      if (old && old.status === 'Delivered') return json({ success: true, status: 'Delivered' });
+      status = 'Submitted'; photo = b.photo;
+    }
     await db.prepare(`
-      INSERT INTO offer_gift_status (retailer_key, status, delivery_date, receiver_note, updated_by)
-      VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(retailer_key) DO UPDATE SET status = excluded.status, delivery_date = excluded.delivery_date, receiver_note = excluded.receiver_note, updated_by = excluded.updated_by
-    `).bind(b.lookupKey, b.delivered ? 'Delivered' : 'Pending', b.date || '', b.note || '', actor).run();
-    await audit(actor, 'GIFT_STATUS', b.lookupKey, b.delivered ? 'Delivered' : 'Pending');
-    return json({ success: true });
+      INSERT INTO offer_gift_status (retailer_key, status, delivery_date, receiver_note, updated_by, delivery_photo)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(retailer_key) DO UPDATE SET status = excluded.status, delivery_date = excluded.delivery_date, receiver_note = excluded.receiver_note, updated_by = excluded.updated_by, delivery_photo = excluded.delivery_photo
+    `).bind(b.lookupKey, status, date, note, actor, photo).run();
+    await audit(actor, 'GIFT_STATUS', b.lookupKey, status + (photo ? ' (photo)' : ''));
+    return json({ success: true, status });
+  }
+  if (path === '/api/gift/photo' && request.method === 'GET') {
+    const key = new URL(request.url).searchParams.get('key') || '';
+    if (!user.isAdmin && !(await ownsShop(key))) return json({ error: 'Not allowed' }, 403);
+    const row = await db.prepare('SELECT delivery_photo FROM offer_gift_status WHERE retailer_key = ?').bind(key).first();
+    return json({ photo: (row && row.delivery_photo) || '' });
   }
 
   // ----- Incentive payouts (admin) -----

@@ -11,7 +11,11 @@ const PL_DEFAULTS = { marginPct: 2.3, oilPrice: {} };
 let plSettings = { ...PL_DEFAULTS, ...JSON.parse(localStorage.getItem('md_pl_settings') || '{}') };
 
 function plMarginPct() { const v = Number(plSettings.marginPct); return v >= 0 ? v : PL_DEFAULTS.marginPct; }
-function plOilPrice() { return Number((plSettings.oilPrice || {})[campaign.id]) || 0; }
+// Oil is bought at a different price almost every day, so the cost per liter is the average of what was really paid
+// (all purchases logged for this offer: total taka / total liters). The fixed price is only a fallback when nothing is logged.
+function plOilBuys() { return ((plSettings.oilBuys || {})[campaign.id] || []); }
+function plOilBuyTotals() { const b = plOilBuys(); const l = b.reduce((s, x) => s + (Number(x.liters) || 0), 0), a = b.reduce((s, x) => s + (Number(x.amount) || 0), 0); return { liters: l, amount: a, avg: l ? a / l : 0 }; }
+function plOilPrice() { const t = plOilBuyTotals(); return t.avg || Number((plSettings.oilPrice || {})[campaign.id]) || 0; }
 function plMoney(n) { const r = Math.round(n); return (r < 0 ? '−৳' : '৳') + Math.abs(r).toLocaleString(); }
 function plUnit() { return campaign.giftUnit || 'L'; }
 
@@ -101,7 +105,7 @@ function openPlSettings() {
 }
 async function savePlSettings(ev) {
   ev.preventDefault();
-  const pct = Number(document.getElementById('plMarginPct').value), price = Number(document.getElementById('plOilPrice').value);
+  const pct = Number(document.getElementById('plMarginPct').value), price = Number(document.getElementById('plOilPrice').value) || 0;
   if (!(pct >= 0 && pct <= 100)) return alert('মার্জিন ০ থেকে ১০০-এর মধ্যে দিন।');
   if (!(price >= 0)) return alert('তেলের দাম ঠিকভাবে লিখুন।');
   const next = { ...plSettings, marginPct: pct, oilPrice: { ...(plSettings.oilPrice || {}), [campaign.id]: price } };

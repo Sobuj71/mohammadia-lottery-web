@@ -75,7 +75,7 @@ function renderOfferTable() {
     const st = getRetailerStats(r.lookupKey);
     const g = gifts[giftKey(r.lookupKey)] || { delivered: false };
     let statusCode = 'IN_PROGRESS';
-    if (st.oil > 0) statusCode = g.delivered ? 'DELIVERED' : (st.due > 0 ? 'DUE_PENDING' : 'GIFT_PENDING');
+    if (st.oil > 0) statusCode = g.delivered ? 'DELIVERED' : g.submitted ? 'SUBMITTED' : (st.due > 0 ? 'DUE_PENDING' : 'GIFT_PENDING');
     const remToNext = st.nextTarget > 0 ? st.nextTarget - st.offerQty : 0;
     return { ...st, g, statusCode, remToNext };
   });
@@ -96,6 +96,7 @@ function renderOfferTable() {
     if (offerFilter === 'GIFT_PENDING') return x.statusCode === 'GIFT_PENDING';
     if (offerFilter === 'DUE_PENDING') return x.statusCode === 'DUE_PENDING';
     if (offerFilter === 'DELIVERED') return x.statusCode === 'DELIVERED';
+    if (offerFilter === 'SUBMITTED') return x.statusCode === 'SUBMITTED';
     if (offerFilter === 'NEAR_SLAB') return x.remToNext > 0 && x.remToNext <= 5;
     return true;
   });
@@ -108,23 +109,78 @@ function renderOfferTable() {
       <td class="p-2 text-center font-bold">${x.invCount}/${campaign.maxInvoices || 2}</td>
       <td class="p-2 text-right font-bold ${x.due > 0 ? 'text-rose-600' : 'text-emerald-700'}">৳${x.due.toLocaleString()}</td>
       <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🎁 ${giftText(x.oil)}` : x.remToNext > 0 ? `আর ${x.remToNext} Pcs বাকি` : '-'}</td>
-      <td class="p-2 text-center">${x.statusCode}</td>
-      <td class="p-2 text-center space-x-1">
-        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#1E6FD9] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
-      </td>
+      <td class="p-2 text-center">${x.statusCode === 'SUBMITTED' ? '<span class="font-bold text-fuchsia-700">SUBMITTED</span>' : x.statusCode}</td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">${offerActions(x, admin)}</td>
     </tr>
   `).join('');
 }
 
-function toggleGiftDelivery(lookupKey) {
+// What each side can do with a shop's gift. SR: send the delivery photo (own shops). Admin: deliver (photo optional), confirm an SR's photo, undo.
+function offerActions(x, admin) {
+  if (!(x.oil > 0)) return '-';
+  const k = jq(x.lookupKey), g = x.g, cam = '<svg class="ic ic-t" aria-hidden="true"><use href="#i-camera"/></svg>';
+  const view = g.hasPhoto ? `<button onclick="viewGiftPhoto('${k}')" class="border border-slate-300 px-2 py-0.5 rounded font-bold">${cam}ছবি</button>` : '';
+  if (admin) {
+    if (g.delivered) return `${view}<button onclick="toggleGiftDelivery('${k}')" class="bg-slate-500 text-white px-2 py-0.5 rounded font-bold">Undo</button>`;
+    if (g.submitted) return `${view}<button onclick="confirmGiftDelivery('${k}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">নিশ্চিত ✓</button><button onclick="toggleGiftDelivery('${k}',true)" class="border border-rose-300 text-rose-700 px-2 py-0.5 rounded font-bold">বাতিল</button>`;
+    return `<button onclick="openGiftDelivery('${k}')" class="bg-[#1E6FD9] text-white px-2 py-0.5 rounded font-bold">Deliver</button>`;
+  }
+  if (g.delivered) return `<span class="text-emerald-700 font-bold">✓ দেওয়া হয়েছে</span>`;
+  if (g.submitted) return `<span class="text-fuchsia-700 font-bold">ছবি পাঠানো হয়েছে, অ্যাডমিনের অপেক্ষায়</span>`;
+  return `<button onclick="openGiftDelivery('${k}')" class="bg-[#1E6FD9] text-white px-2 py-0.5 rounded font-bold">${cam}তেল দিয়েছি, ছবি দিন</button>`;
+}
+async function saveGiftState(lookupKey, state) {
   const gk = giftKey(lookupKey);
-  const cur = gifts[gk] || { delivered: false };
-  const nextState = !cur.delivered;
-  const note = nextState ? (prompt('গিফট গ্রহণকারীর নাম/নোট লিখুন:', 'Delivered') || 'Delivered') : '';
-  const dt = nextState ? todayBD() : '';
-  gifts[gk] = { delivered: nextState, date: dt, note, updatedBy: currentUser };
+  gifts[gk] = { ...(gifts[gk] || {}), ...state, updatedBy: currentUser };
   localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
-  cfPost('/api/gift/status', { lookupKey: gk, delivered: nextState, date: dt, note, updatedBy: currentUser });
+}
+// Admin: undo a delivery or throw away an SR's photo
+function toggleGiftDelivery(lookupKey, discard) {
+  const gk = giftKey(lookupKey);
+  if (!confirm(discard ? 'SR-এর পাঠানো ছবি বাতিল করবেন?' : 'ডেলিভারি Undo করবেন?')) return;
+  gifts[gk] = { delivered: false, submitted: false, hasPhoto: false, date: '', note: '', updatedBy: currentUser };
+  localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
+  cfPost('/api/gift/status', { lookupKey: gk, delivered: false, date: '', note: '' });
   renderOfferTable();
   if (typeof renderProfitLoss === 'function') renderProfitLoss();
+}
+// Admin accepts what the SR sent: from now on it counts as delivered (oil cost, stock, P&L)
+async function confirmGiftDelivery(lookupKey) {
+  const gk = giftKey(lookupKey), cur = gifts[gk] || {};
+  const r = await cfPost('/api/gift/status', { lookupKey: gk, delivered: true, date: cur.date || todayBD(), note: cur.note || 'Delivered' });
+  if (r && r.error) return alert('সংরক্ষণ হয়নি: ' + r.error);
+  saveGiftState(lookupKey, { delivered: true, submitted: false, date: cur.date || todayBD() });
+  renderOfferTable(); if (typeof renderProfitLoss === 'function') renderProfitLoss();
+}
+function openGiftDelivery(lookupKey) {
+  const r = retailers.find(x => x.lookupKey === lookupKey); if (!r) return;
+  const st = getRetailerStats(lookupKey), admin = isAdminUser();
+  window._gdKey = lookupKey;
+  oilDialog(`<div class="font-bold text-[#0E2A47]">তেল ডেলিভারি${admin ? '' : ': ছবি দিন'}</div>
+    <div class="rounded-xl bg-slate-50 border p-3 text-xs font-bold text-[#0E2A47]">${esc(r.name)} <span class="font-normal text-slate-500">${esc(r.market || '')}</span><br>গিফট: ${esc(giftText(st.oil))}</div>
+    <div class="text-xs"><label class="block font-bold mb-1">দোকানদারের হাতে তেল দেওয়ার ছবি${admin ? ' (ঐচ্ছিক)' : ' *'}</label>
+      <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(this,'gdPhoto','gdPrev')" class="w-full text-[11px] mb-1">
+      <input type="hidden" id="gdPhoto"><img id="gdPrev" class="hidden w-28 h-28 rounded-xl object-cover border mt-1" alt="">
+      <label class="block font-bold mt-2 mb-1">নোট (কে নিলেন)</label><input id="gdNote" class="${oilIn}" placeholder="যেমন: মালিক নিজে নিয়েছেন"></div>
+    <div class="flex gap-2"><button onclick="submitGiftDelivery()" class="flex-1 rounded-lg bg-emerald-700 text-white font-bold py-2">${admin ? 'ডেলিভারি হয়েছে' : 'ছবি পাঠান'}</button><button onclick="oilClose()" class="rounded-lg border border-slate-300 px-4 py-2">বাতিল</button></div>`);
+}
+async function submitGiftDelivery() {
+  const lookupKey = window._gdKey, admin = isAdminUser(), photo = (document.getElementById('gdPhoto') || {}).value || '';
+  if (!admin && !photo) return alert('আগে ছবি তুলুন বা বেছে নিন।');
+  const note = (document.getElementById('gdNote') || {}).value || 'Delivered', date = todayBD();
+  const gk = giftKey(lookupKey);
+  const r = await cfPost('/api/gift/status', { lookupKey: gk, delivered: true, date, note, photo });
+  if (r && r.error) return alert('সংরক্ষণ হয়নি: ' + r.error);
+  oilClose();
+  saveGiftState(lookupKey, admin ? { delivered: true, submitted: false, hasPhoto: !!photo, date, note } : { delivered: false, submitted: true, hasPhoto: true, date, note });
+  renderOfferTable(); if (typeof renderProfitLoss === 'function') renderProfitLoss();
+  if (typeof lvCelebrate === 'function') lvCelebrate([admin ? 'ডেলিভারি ✓' : 'ছবি পাঠানো হয়েছে'], null, false);
+}
+async function viewGiftPhoto(lookupKey) {
+  const r = await cfGet('/api/gift/photo?key=' + encodeURIComponent(giftKey(lookupKey)));
+  if (!r || !r.photo) return alert('ছবি পাওয়া যায়নি।');
+  const shop = retailers.find(x => x.lookupKey === lookupKey) || {}, g = gifts[giftKey(lookupKey)] || {};
+  oilDialog(`<div class="font-bold text-[#0E2A47]">${esc(shop.name || '')}: ডেলিভারির ছবি</div><img src="${r.photo}" class="w-full rounded-xl border" alt="">
+    <div class="text-xs text-slate-600">${g.date ? bnDate(g.date) : ''} ${g.updatedBy ? '• ' + esc(g.updatedBy) : ''} ${g.note ? '• ' + esc(g.note) : ''}</div>
+    <button onclick="oilClose()" class="w-full rounded-lg border border-slate-300 py-2">বন্ধ করুন</button>`);
 }

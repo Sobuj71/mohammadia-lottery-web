@@ -41,6 +41,8 @@ export async function ensureAuthTables(db) {
     id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT, payload TEXT NOT NULL, deleted_by TEXT, deleted_at TEXT)`).run();
   // Payment method (Cash / bKash / Nagad / Bank) for each entry; added once to databases made before it existed
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN pay_method TEXT DEFAULT 'Cash'").run(); } catch (_) {}
+  // Delivery proof for an offer gift: the photo an SR (or the admin) took when handing it over. 'Submitted' = SR sent a photo, waiting for the admin.
+  try { await db.prepare("ALTER TABLE offer_gift_status ADD COLUMN delivery_photo TEXT DEFAULT ''").run(); } catch (_) {}
   // PIN status per user: '' = not known yet, 'default' = still a first/weak PIN, 'custom' = changed (shown in 🔑 PINs)
   try { await db.prepare("ALTER TABLE users ADD COLUMN pin_status TEXT DEFAULT ''").run(); } catch (_) {}
   // Which offer a sale is under: 'OIL' (oil offer: slabs + lottery) or 'DISC' (cash discount, typed by hand per sale).
