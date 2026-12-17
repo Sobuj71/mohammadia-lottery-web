@@ -95,7 +95,9 @@ function fillSrSelects() {
 }
 async function loadPortalState() {
   setSyncStatus('Loading...', 'bg-amber-500');
-  const res = await cfGet('/api/portal/state');
+  let res = await cfGet('/api/portal/state');
+  // one quiet retry: a deploy or a network blip can return a broken reply once
+  if (res && res.error && currentUser && !/^(Login|AUTH)/i.test(String(res.error))) { await new Promise(r => setTimeout(r, 1500)); res = await cfGet('/api/portal/state'); }
   if (res && !res.error) {
     retailers = (res.retailers || []).map((x, i) => ({
       ...x, dsr: normSr(x.dsr),
