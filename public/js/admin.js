@@ -64,11 +64,11 @@ async function openPinModal() {
       </div>
       <button onclick="addNewSr()" class="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 rounded-lg text-xs">➕ SR যোগ করুন</button>
     </div>`;
-  box.innerHTML = addBox + srBox + '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
+  box.innerHTML = addBox + srBox + '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৬–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
     res.users.map(u => `
     <div class="flex items-center justify-between border p-2 rounded-lg">
       <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}
-        <div class="text-[10px] font-bold ${u.pinStatus === 'custom' ? 'text-emerald-700' : u.pinStatus === 'default' ? 'text-rose-600' : 'text-slate-500'}">${u.pinStatus === 'custom' ? '✅ নতুন PIN সেট করা' : u.pinStatus === 'temp' ? '🆕 নতুন SR — প্রথম লগইনে নিজের PIN বানাবে' : u.pinStatus === 'default' ? '⚠️ পুরনো PIN — পরের লগইনে বদলাতে হবে' : '❔ এখনো যাচাই হয়নি (লগইন করলে জানা যাবে)'}</div></div>
+        <div class="text-[10px] font-bold ${u.pinStatus === 'custom' ? 'text-emerald-700' : u.pinStatus === 'default' ? 'text-rose-600' : 'text-slate-500'}">${u.pinStatus === 'custom' ? '✅ নতুন PIN সেট করা' : u.pinStatus === 'temp' ? '🆕 নতুন SR — প্রথম লগইনে নিজের PIN বানাবে' : u.pinStatus === 'default' ? '⚠️ পুরনো PIN — বন্ধ, এখান থেকে নতুন PIN দিন' : '❔ এখনো যাচাই হয়নি (লগইন করলে জানা যাবে)'}</div></div>
       <div class="flex items-center gap-1.5">
         <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
         <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1E6FD9] text-white px-2.5 py-1 rounded font-bold">Save</button>
@@ -93,10 +93,11 @@ async function addNewSr() {
   const pin = document.getElementById('newSrPin').value.trim();
   const phone = document.getElementById('newSrPhone').value.trim();
   if (!/^[A-Z][A-Z0-9 .]{1,19}$/.test(name)) return alert('SR-এর নাম ইংরেজি অক্ষরে লিখুন (২–২০ অক্ষর, যেমন KARIM)।');
-  if (!/^\d{4,8}$/.test(pin)) return alert('শুরুর PIN ৪ থেকে ৮ সংখ্যার হতে হবে।');
+  if (!/^\d{6,8}$/.test(pin)) return alert('শুরুর PIN ৬ থেকে ৮ সংখ্যার হতে হবে।');
   if (!confirm(`নতুন SR "${name}" যোগ করবেন?\nলগইন আইডি হবে: SR-${name.replace(/[ .]+/g, '-')}`)) return;
   const res = await cfPost('/api/sr/add', { name, pin, phone });
   if (res && res.error === 'SR_EXISTS') return alert(`"${name}" নামে SR আগে থেকেই আছে।`);
+  if (res && res.error === 'WEAK_PIN') return alert('এই PIN টি খুব সহজ (যেমন 111111, 123456)। অন্য একটি দিন।');
   if (res && res.error === 'SR_NAME') return alert('SR-এর নাম ঠিক নেই। ইংরেজি অক্ষরে লিখুন।');
   if (!res || res.error) return alert('SR যোগ হয়নি: ' + ((res && res.error) || 'Error'));
   alert(`✅ SR ${res.name} যোগ হয়েছে।\nলগইন আইডি: ${res.userId}\nশুরুর PIN SR-কে জানিয়ে দিন — প্রথম লগইনে সে নিজের PIN বানাবে।`);

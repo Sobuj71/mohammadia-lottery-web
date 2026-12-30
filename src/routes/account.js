@@ -80,7 +80,8 @@ export async function handleAccountRoutes({ request, path, isPost, db, json, aud
     const name = normSr(b.name).replace(/\s+/g, ' ');
     const pin = String(b.pin || '').trim();
     if (!/^[A-Z][A-Z0-9 .]{1,19}$/.test(name)) return json({ error: 'SR_NAME' }, 400);
-    if (!/^\d{4,8}$/.test(pin)) return json({ error: 'PIN must be 4 to 8 digits.' }, 400);
+    if (!new RegExp(`^\\d{${MIN_NEW_PIN},8}$`).test(pin)) return json({ error: `PIN must be ${MIN_NEW_PIN} to 8 digits.` }, 400);
+    if (isWeakPin(pin)) return json({ error: 'WEAK_PIN' }, 400);
     const uid = 'SR-' + name.replace(/[ .]+/g, '-');
     const { names } = await srCanon(db);
     const old = await db.prepare('SELECT user_id, active FROM users WHERE user_id = ?').bind(uid).first();

@@ -1,10 +1,10 @@
 // Tables and one-time data fixes, run once per worker start before any request
 import { SEED_USERS } from './config.js';
-import { hashPin } from './security.js';
+import { hashPin, isWeakPin, toHex } from './security.js';
 
 // ---------- auth tables ----------
 export let authReady = false;
-export async function ensureAuthTables(db) {
+export async function ensureAuthTables(db, setupPin) {
   if (authReady) return;
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS users (
@@ -18,7 +18,7 @@ export async function ensureAuthTables(db) {
   if (!cnt || !cnt.n) {
     for (const u of SEED_USERS) {
       await db.prepare('INSERT OR IGNORE INTO users (user_id, role, dsr, label, pin_hash) VALUES (?, ?, ?, ?, ?)')
-        .bind(u.id, u.role, u.dsr, u.label, await hashPin(u.pin)).run();
+        .bind(u.id, u.role, u.dsr, u.label, await hashPin(toHex(crypto.getRandomValues(new Uint8Array(32))))).run();   // a PIN nobody knows
     }
   }
   // Cash an SR hands over to the office: one row per handover, so there is a dated history
@@ -49,6 +49,10 @@ export async function ensureAuthTables(db) {
   try { await db.prepare("ALTER TABLE offer_gift_status ADD COLUMN unit_price REAL DEFAULT 0").run(); } catch (_) {}
   // PIN status per user: '' = not known yet, 'default' = still a first/weak PIN, 'custom' = changed (shown in 🔑 PINs)
   try { await db.prepare("ALTER TABLE users ADD COLUMN pin_status TEXT DEFAULT ''").run(); } catch (_) {}
+  // Fresh database: the first admin logs in once with SETUP_PIN and must pick their own PIN
+  if ((!cnt || !cnt.n) && /^\d{6,8}$/.test(String(setupPin || '')) && !isWeakPin(setupPin)) {
+    await db.prepare("UPDATE users SET pin_hash = ?, pin_status = 'temp' WHERE user_id = 'ADMIN'").bind(await hashPin(String(setupPin))).run();
+  }
   // Which offer a sale is under: 'OIL' (oil offer: slabs + lottery) or 'DISC' (cash discount, typed by hand per sale).
   // Every sale made before this existed is an oil-offer sale with no discount, so no old number changes.
   try { await db.prepare("ALTER TABLE daily_sales ADD COLUMN offer_type TEXT DEFAULT 'OIL'").run(); } catch (_) {}

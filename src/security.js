@@ -1,5 +1,5 @@
 // PINs (hashed, never stored plain), weak-PIN rule, and the logged-in user from the session token
-import { ADMIN_ROLE, PBKDF2_ITERATIONS, SEED_USERS } from './config.js';
+import { ADMIN_ROLE, PBKDF2_ITERATIONS } from './config.js';
 import { normSr } from './sr-names.js';
 
 // ---------- crypto helpers ----------
@@ -32,12 +32,11 @@ export async function verifyPin(pin, stored) {
 
 export const sha256Hex = async (s) => toHex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 
-// The first PINs are written in this (public) code, so they are not secret: a PIN equal to any of them,
-// all one digit (1111) or a plain run (1234, 4321) is refused, and a login with one must set a new PIN first.
-export const SEED_PINS = new Set(SEED_USERS.map(u => u.pin));
+// The first PINs of this portal were all one digit (1111) or a plain run (1234), and they were public. Such a PIN
+// proves nothing about who is typing it: it cannot log in and cannot be used to set a new PIN. An admin gives a new one.
 export function isWeakPin(pin) {
   const p = String(pin || '');
-  if (SEED_PINS.has(p) || /^(\d)\1+$/.test(p)) return true;
+  if (/^(\d)\1+$/.test(p)) return true;
   return '0123456789'.includes(p) || '9876543210'.includes(p);
 }
 

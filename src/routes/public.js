@@ -44,6 +44,14 @@ export async function handlePublicRoutes({ request, path, isPost, db, json, audi
       await bump(ipKey, MAX_FAILED_PER_IP, ipRow);
       return json({ error: 'Wrong User ID or PIN' }, 401);
     }
+    if (isWeakPin(pin)) {
+      // A first or simple PIN is no proof of identity, so it opens nothing here, not even "set a new PIN":
+      // otherwise anybody who knows it could take the account over. An admin gives this user a new PIN (🔑 PINs).
+      await db.prepare("UPDATE users SET pin_status = 'default' WHERE user_id = ?").bind(uid).run();
+      await bump(ipKey, MAX_FAILED_PER_IP, ipRow);
+      await audit(uid, 'WEAK_PIN_BLOCKED', uid, 'Login with a first/simple PIN refused');
+      return json({ error: 'এই পুরনো বা সহজ PIN দিয়ে আর লগইন হবে না। অ্যাডমিনের কাছ থেকে নতুন PIN নিন।', code: 'PIN_RESET_NEEDED' }, 403);
+    }
     const stmts = [];
     if (path === '/api/auth/change-pin') {
       // The user proves the current PIN and picks their own new one; only then is a session made
@@ -53,9 +61,9 @@ export async function handlePublicRoutes({ request, path, isPost, db, json, audi
       stmts.push(db.prepare("UPDATE users SET pin_hash = ?, pin_status = 'custom' WHERE user_id = ?").bind(await hashPin(newPin), uid));
       stmts.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid));
       await audit(uid, 'PIN_CHANGE', uid, 'PIN changed by user');
-    } else if (isWeakPin(pin) || u.pin_status === 'temp') {
-      // A weak PIN, or the starting PIN an admin gave a new SR: the user must choose their own first
-      await db.prepare("UPDATE users SET failed_count = 0, locked_until = '', pin_status = ? WHERE user_id = ?").bind(u.pin_status === 'temp' ? 'temp' : 'default', uid).run();
+    } else if (u.pin_status === 'temp') {
+      // The starting PIN an admin gave: the user must choose their own first
+      await db.prepare("UPDATE users SET failed_count = 0, locked_until = '' WHERE user_id = ?").bind(uid).run();
       return json({ mustChangePin: true, user: { id: u.user_id, label: u.label } });
     } else if (u.pin_status !== 'custom') {
       stmts.push(db.prepare("UPDATE users SET pin_status = 'custom' WHERE user_id = ?").bind(uid));

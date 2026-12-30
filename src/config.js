@@ -8,15 +8,16 @@ export const PBKDF2_ITERATIONS = 100000;
 export const MAX_FAILED_PER_IP = 20;   // wrong PINs from one address per window, over all IDs
 export const MIN_NEW_PIN = 6;           // a PIN somebody chooses now must be at least this long
 
-// Used only once, to create the users table on a fresh database. Change these PINs from the portal (🔑 PINs).
+// Used only once, to create the users table on a fresh database. No PINs are written here: the first admin gets the
+// one in the Worker secret SETUP_PIN (npx wrangler secret put SETUP_PIN), everybody else gets theirs from an admin.
 export const SEED_USERS = [
-  { id: 'ADMIN',    role: 'ADMIN', dsr: 'ALL',   label: 'Main Admin',      pin: '1234' },
-  { id: 'MAMUN',    role: 'ADMIN', dsr: 'ALL',   label: 'Mamun (Admin)',   pin: '5555' },
-  { id: 'CHANDAN',  role: 'ADMIN', dsr: 'ALL',   label: 'Chandan (Admin)', pin: '6666' },
-  { id: 'SR-MILON', role: 'SR',    dsr: 'MILON', label: 'MILON (SR)',      pin: '1111' },
-  { id: 'SR-HABIB', role: 'SR',    dsr: 'HABIB', label: 'HABIB (SR)',      pin: '2222' },
-  { id: 'SR-RANA',  role: 'SR',    dsr: 'RANA',  label: 'RANA (SR)',       pin: '3333' },
-  { id: 'SR-RUHUL', role: 'SR',    dsr: 'RUHUL', label: 'RUHUL (SR)',      pin: '4444' }
+  { id: 'ADMIN',    role: 'ADMIN', dsr: 'ALL',   label: 'Main Admin' },
+  { id: 'MAMUN',    role: 'ADMIN', dsr: 'ALL',   label: 'Mamun (Admin)' },
+  { id: 'CHANDAN',  role: 'ADMIN', dsr: 'ALL',   label: 'Chandan (Admin)' },
+  { id: 'SR-MILON', role: 'SR',    dsr: 'MILON', label: 'MILON (SR)' },
+  { id: 'SR-HABIB', role: 'SR',    dsr: 'HABIB', label: 'HABIB (SR)' },
+  { id: 'SR-RANA',  role: 'SR',    dsr: 'RANA',  label: 'RANA (SR)' },
+  { id: 'SR-RUHUL', role: 'SR',    dsr: 'RUHUL', label: 'RUHUL (SR)' }
 ];
 
 export const DEC31_DEFAULTS = () => ({

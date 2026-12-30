@@ -43,7 +43,7 @@ export default {
     const isPost = request.method === 'POST';
 
     try {
-      await ensureAuthTables(db);
+      await ensureAuthTables(db, env.SETUP_PIN);
       const ctx = { request, path, isPost, db, json, audit, nowTs };
       const open = await handlePublicRoutes(ctx);
       if (open) return open;
