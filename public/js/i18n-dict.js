@@ -1054,5 +1054,9 @@ window.MD_EN={
 "প্রতি স্ল্যাবে ১ জন বিজয়ী":"1 winner per slab",
 "সম্পূর্ণ বকেয়া পরিশোধ":"full payment of dues",
 "-এর মধ্যে":"by",
-"প্রতি স্ল্যাবে":"per slab"
+"প্রতি স্ল্যাবে":"per slab",
+"মোট বাকি বাড়ল":"Total due increased",
+"মোট বাকি কমল":"Total due decreased",
+"বাড়ল":"increased",
+"কমল":"decreased"
 };

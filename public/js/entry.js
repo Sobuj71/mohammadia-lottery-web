@@ -173,6 +173,8 @@ function moneyOf(list) {
   const bill = sumOf(list, e => e.saleAmount), cash = sumOf(list, e => e.cashPaid), disc = sumOf(list, discOf);
   return { bill, cash, disc, due: bill - cash - disc };
 }
+// What an SR's shops still owe (each shop's positive balance, like the home page); a shop that paid extra is an advance, not a negative due
+function srDueOf(sr) { return retailers.filter(r => r.dsr === sr).reduce((s, r) => { const d = getRetailerStats(r.lookupKey).due; return s + (d > 0 ? d : 0); }, 0); }
 function discNote(v) { return v ? ` <span class="text-[10px] font-bold text-fuchsia-700">+ ছাড় ৳${Number(v).toLocaleString()}</span>` : ''; }
 
 function getRetailerStats(lookupKey) {
@@ -319,17 +321,19 @@ function renderKPIs() {
 
   document.getElementById('kpiTarget').textContent = `${totTarget.toLocaleString()} Pcs`;
   document.getElementById('kpiShops').textContent = `${monthLabelBn()} মাস • ${rList.length} Retailers`;
-  document.getElementById('kpiSold').textContent = `${totSold.toLocaleString()} Pcs`;
+  document.getElementById('kpiSold').textContent = `${monthSold.toLocaleString()} Pcs`; // this month, so Target − Sold = Remaining
   document.getElementById('kpiRem').textContent = `${Math.max(totTarget - monthSold, 0).toLocaleString()} Pcs`;
   document.getElementById('kpiAchPct').textContent = `${totTarget ? ((monthSold / totTarget) * 100).toFixed(1) : 0}% Achieved (এই মাসে ${monthSold.toLocaleString()} পিস)`;
   document.getElementById('kpiSaleAmt').textContent = `৳${totSale.toLocaleString()}`;
   document.getElementById('kpiCashAmt').textContent = `Cash: ৳${totCash.toLocaleString()}` + (totDisc ? ` • ছাড়: ৳${totDisc.toLocaleString()}` : '');
-  const totDue = totSale - totCash - totDisc;
+  // Due = what shops still owe (sum of each shop's positive balance, same as the home page and the due list). A shop that paid extra is an advance, shown apart.
+  let totDue = 0, totAdvance = 0;
+  rList.forEach(r => { const d = getRetailerStats(r.lookupKey).due; if (d > 0) totDue += d; else totAdvance -= d; });
   const totCollected = totCash;
   document.getElementById('kpiDueAmt').textContent = `৳${totDue.toLocaleString()}`;
   document.getElementById('kpiCollectAmt').textContent = `৳${totCollected.toLocaleString()}`;
   document.getElementById('kpiCollectPct').textContent = `${totDisc ? 'Cash ÷ Sale' : 'Sale − Due'} • ${totSale ? ((totCollected / totSale) * 100).toFixed(1) : '0.0'}%`;
-  document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d`;
+  document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d` + (totAdvance ? ` • অগ্রিম ৳${totAdvance.toLocaleString()}` : '');
   const pendEl = document.getElementById('kpiPendingQty');
   if (pendEl) pendEl.textContent = `${approved.length} Entries`;
 
@@ -488,7 +492,7 @@ function renderSrMyTarget() {
     <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
     <div class="grid grid-cols-3 gap-2 text-xs pt-1">
       <div>Target: <strong>${tgt} Pcs</strong></div><div>Sold: <strong class="text-emerald-700">${sold} Pcs</strong></div><div>বাকি: <strong>${Math.max(tgt - sold, 0)} Pcs</strong></div>
-      <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong>${discNote(disc)}</div><div>Due: <strong class="text-rose-600">৳${(bill - cash - disc).toLocaleString()}</strong></div>
+      <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong>${discNote(disc)}</div><div>Due: <strong class="text-rose-600">৳${srDueOf(u.dsr).toLocaleString()}</strong></div>
     </div>`;
 }
 

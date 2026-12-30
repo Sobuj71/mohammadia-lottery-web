@@ -255,7 +255,7 @@ function renderSRLeaderboardAndRecovery() {
     const lotWins = lotteryWinners.filter(w => w.dsr === sr).length;
     const achPct = tgt ? (sold / tgt) * 100 : 0;
     const colPct = bill > 0 ? Math.min(((cash + disc) / bill) * 100, 100) : 100;
-    return { sr, tgt, sold, bill, cash, due: bill - cash - disc, lotWins, achPct, colPct };
+    return { sr, tgt, sold, bill, cash, due: srDueOf(sr), lotWins, achPct, colPct };
   }).sort((a, b) => b.achPct - a.achPct);
 
   document.getElementById('srLeaderboardBox').innerHTML = ranked.map((item, idx) => `
@@ -304,7 +304,7 @@ function renderSRSummary() {
         <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
         <div class="grid grid-cols-3 gap-2 text-xs pt-1">
           <div>Target: <strong>${tgt}</strong></div><div>Sold: <strong class="text-emerald-700">${sold}</strong></div><div>Rem: <strong>${Math.max(tgt - sold, 0)}</strong></div>
-          <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong>${discNote(disc)}</div><div>Due: <strong class="text-rose-600">৳${(bill - cash - disc).toLocaleString()}</strong></div>
+          <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong>${discNote(disc)}</div><div>Due: <strong class="text-rose-600">৳${srDueOf(sr).toLocaleString()}</strong></div>
         </div>
       </div>
     `;

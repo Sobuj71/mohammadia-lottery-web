@@ -10,7 +10,9 @@ const lvBn = n => Number(n).toLocaleString('bn-BD');
 let lvLastSync = 0, lvPrev = {}, lvSilent = false;
 
 // ---------- count-up and change glow ----------
+const lvTr = s => (typeof window.tr === 'function' ? window.tr(s) : s);   // the language layer: frames must be written already translated
 function lvParse(t) {
+  t = String(t).replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
   const m = String(t).match(/-?\d[\d,]*(?:\.\d+)?/); if (!m) return null;
   return { pre: t.slice(0, m.index), post: t.slice(m.index + m[0].length), n: parseFloat(m[0].replace(/,/g, '')), dec: (m[0].split('.')[1] || '').length };
 }
@@ -32,7 +34,7 @@ function lvFigures() {
     el._lvBusy = true;
     const step = now => {
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el._lvShown = el.textContent = k >= 1 ? txt : fmt(from + (p.n - from) * e);
+      el._lvShown = el.textContent = lvTr(k >= 1 ? txt : fmt(from + (p.n - from) * e));
       if (k < 1) el._lvRaf = requestAnimationFrame(step); else el._lvBusy = false;
     };
     el._lvRaf = requestAnimationFrame(step);

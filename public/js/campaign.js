@@ -22,8 +22,8 @@ function renderClosingText() {
     const bill = list.reduce((s, e) => s + e.saleAmount, 0);
     const cash = list.reduce((s, e) => s + e.cashPaid, 0);
     const disc = sumOf(list, discOf), inc = incQty(list);
-    gQty += qty; gInc += inc; gBill += bill; gCash += cash; gDisc += disc; gDue += (bill - cash - disc);
-    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()}${disc ? ` | ছাড়: ৳${disc.toLocaleString()}` : ''} | বাকি: ৳${(bill - cash - disc).toLocaleString()} | ইনসেনটিভ: ৳${(inc * 2).toLocaleString()}${inc < qty ? ` (ছাড়ের ${qty - inc} পিস বাদে)` : ''}`);
+    gQty += qty; gInc += inc; gBill += bill; gCash += cash; gDisc += disc; gDue += isCum ? srDueOf(sr) : (bill - cash - disc);
+    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()}${disc ? ` | ছাড়: ৳${disc.toLocaleString()}` : ''} | বাকি: ৳${(isCum ? srDueOf(sr) : bill - cash - disc).toLocaleString()} | ইনসেনটিভ: ৳${(inc * 2).toLocaleString()}${inc < qty ? ` (ছাড়ের ${qty - inc} পিস বাদে)` : ''}`);
   });
   if (admin) {
     lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()}${gDisc ? ` | *ছাড়:* ৳${gDisc.toLocaleString()}` : ''} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gInc * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gInc * 0.30).toFixed(2)}`);

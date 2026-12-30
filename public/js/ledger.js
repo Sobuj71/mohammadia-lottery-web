@@ -258,6 +258,8 @@ function renderTodaySummary() {
   const qty = list.reduce((s, e) => s + e.qty, 0), sale = list.reduce((s, e) => s + e.saleAmount, 0), cash = list.reduce((s, e) => s + e.cashPaid, 0);
   const colCash = cols.reduce((s, e) => s + e.cashPaid, 0);
   const disc = sumOf(list, discOf);
+  // New due = only what the sale entries left unpaid. Cash and discount taken on old dues (collection entries) lower the OLD due, not today's new due.
+  const saleM = moneyOf(sales), newDue = saleM.due, netChange = sale - cash - disc;
   const t = methodTotals(list);
   const bySr = {};
   list.forEach(e => { const r = bySr[e.dsr] || (bySr[e.dsr] = { qty: 0, sale: 0, cash: 0 }); r.qty += e.qty; r.sale += e.saleAmount; r.cash += e.cashPaid; });
@@ -271,7 +273,7 @@ function renderTodaySummary() {
       ${tile('আজকের সেল', `${qty.toLocaleString()} Pcs • ৳${sale.toLocaleString()}`, 'text-blue-700')}
       ${tile('আজকের মোট জমা', `৳${cash.toLocaleString()}`, 'text-emerald-700')}
       ${tile('এর মধ্যে ডিউ কালেকশন', `৳${colCash.toLocaleString()}`, 'text-amber-700')}
-      ${tile('আজ নতুন বাকি', `৳${(sale - cash - disc).toLocaleString()}${disc ? `<div class="text-[10px] text-fuchsia-700">ছাড় ৳${disc.toLocaleString()} বাদে</div>` : ''}`, sale - cash - disc > 0 ? 'text-rose-600' : 'text-slate-600')}
+      ${tile('আজ নতুন বাকি', `৳${newDue.toLocaleString()}${saleM.disc ? `<div class="text-[10px] text-fuchsia-700">ছাড় ৳${saleM.disc.toLocaleString()} বাদে</div>` : ''}<div class="text-[10px] text-slate-500">মোট বাকি ${netChange > 0 ? 'বাড়ল' : 'কমল'}: ৳${Math.abs(netChange).toLocaleString()}</div>`, newDue > 0 ? 'text-rose-600' : 'text-emerald-700')}
       ${tile('জমার ধরন', Object.entries(t).filter(([, v]) => v).map(([k, v]) => `${k}: ৳${v.toLocaleString()}`).join('<br>') || '-', 'text-slate-700 text-xs')}
     </div>
     ${Object.keys(bySr).length ? `<div class="text-[11px] text-slate-600 flex flex-wrap gap-x-4 gap-y-1">${Object.entries(bySr).map(([sr, r]) => `<span><strong>${sr}</strong>: ${r.qty} Pcs • সেল ৳${r.sale.toLocaleString()} • জমা ৳${r.cash.toLocaleString()}</span>`).join('')}</div>` : '<div class="text-[11px] text-slate-400">আজ এখনো কোনো এন্ট্রি হয়নি</div>'}`;

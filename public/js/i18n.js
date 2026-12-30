@@ -71,7 +71,7 @@
       out = out.replace(/(\d)\s?L(?![A-Za-z])/g, '$1 লিটার').replace(/(\d)d(?![A-Za-z])/g, '$1 দিন');
       out = out.replace(/\d[\d,]*(?:\.\d+)?/g, function (m, i, str) {
         var pv = str.charAt(i - 1), nx = str.charAt(i + m.length);
-        if (/[A-Za-z\-\/_#:]/.test(pv) || /[A-Za-z\-\/_:]/.test(nx) || m.replace(/[,.]/g, '').length >= 8) return m;
+        if (/[A-Za-z\-\/_#:]/.test(pv) || /[A-Za-z\-\/_:]/.test(nx) || (m.indexOf(',') < 0 && m.replace(/\./g, '').length >= 8)) return m;
         return m.replace(/\d/g, function (c) { return BDIG.charAt(+c); });
       });
     }
