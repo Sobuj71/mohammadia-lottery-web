@@ -99,7 +99,7 @@ function meetingHtml(d) {
     <div class="mt-zl">${r.zero.slice(0, 14).map(z => `<span>${esc(z.name)} <em>${z.target}</em></span>`).join('')}${r.zero.length > 14 ? `<span class="more">আরও ${r.zero.length - 14}টি…</span>` : ''}</div></div>`).join('');
   const srDue = d.rows.map(r => r.topDue.length ? `<div class="mt-zero"><div class="mt-zh">${esc(mtCap(r.sr))}: বাকি আদায়ের তালিকা (মোট বাকি ${mtT(r.dueNow)})</div><div class="mt-zl">${r.topDue.map(x => `<span>${esc(x.r.name)} <em>${mtT(x.s.due)}</em></span>`).join('')}</div></div>` : '').join('');
   return `<style>
-    .mt{font-family:'Hind Siliguri','Inter',Arial,sans-serif;color:#0f172a;background:#fff;font-size:13px;line-height:1.45}
+    .mt{font-family:'Plus Jakarta Sans','Hind Siliguri',Arial,sans-serif;color:#0f172a;background:#fff;font-size:13px;line-height:1.45}
     .mt h1{font-size:22px;margin:0}.mt h2{font-size:15px;margin:18px 0 6px;color:#0E2A47;border-bottom:2px solid #0E2A47;padding-bottom:3px}
     .mt table{width:100%;border-collapse:collapse}.mt th,.mt td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left}.mt th{background:#0E2A47;color:#fff;font-weight:600}.mt .r{text-align:right}
     .mt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #F26B1D;padding-bottom:8px}.mt-head img{height:46px}

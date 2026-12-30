@@ -7,7 +7,7 @@ html[data-theme] {
   --nav-bg: #0E2A47; --nav-text: #CBD5E1; --nav-hover: rgba(255,255,255,.08); --nav-active-bg: #F26B1D; --nav-active-text: #FFFFFF; --nav-active-bar: #FFD7BF;
   --card-bg: #FFFFFF; --card-border: #E2E8F0; --muted-bg: #F8FAFC; --muted-bg-2: #F1F5F9; --line: #E2E8F0; --line-2: #CBD5E1;
   --header-bg: rgba(255,255,255,.95); --warm: #F26B1D; --good: #12A150; --row-hover: #F7FAFE; --input-bg: #FFFFFF;
-  --head-font: 'Baloo Da 2', 'Hind Siliguri', 'Inter', sans-serif;
+  --head-font: 'Plus Jakarta Sans', 'Baloo Da 2', 'Hind Siliguri', sans-serif;
 }
 html[data-theme="paper"] {
   --page-bg: #E9E1D3; --ink: #3B2A20; --accent: #2F6B4F; --accent-dark: #24543E; --accent-soft: #EFE5D3; --accent-soft-2: #E6D8C0;
@@ -220,7 +220,7 @@ html[data-theme="receipt"] {
   --nav-bg: #FFFFFF; --nav-text: #3F3F46; --nav-hover: #F4F4F5; --nav-active-bg: #F1F1F2; --nav-active-text: #09090B; --nav-active-bar: #18181B;
   --card-bg: #FFFFFF; --card-border: #E4E4E7; --muted-bg: #FAFAFA; --muted-bg-2: #F4F4F5; --line: #E4E4E7; --line-2: #D4D4D8;
   --header-bg: rgba(255,255,255,.97); --warm: #52525B; --good: #15803D; --row-hover: #FAFAFA; --input-bg: #FFFFFF;
-  --head-font: 'Inter', 'Hind Siliguri', sans-serif;
+  --head-font: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
   --sig-track: #E4E4E7; --sig-from: #A1A1AA; --sig-to: var(--accent); --sig-low: #B91C1C;
 }
 html[data-theme="receipt"] #sideNav { color: var(--ink); box-shadow: none; border-right: 1px solid var(--line); }
@@ -257,7 +257,7 @@ html[data-theme="glass"] {
   --card-bg: rgba(255,255,255,.46); --card-border: rgba(255,255,255,.62); --muted-bg: rgba(255,255,255,.34); --muted-bg-2: rgba(255,255,255,.5);
   --line: rgba(28,25,23,.10); --line-2: rgba(28,25,23,.18); --header-bg: rgba(255,255,255,.34); --warm: #C2410C; --good: #166534;
   --row-hover: rgba(255,255,255,.4); --input-bg: rgba(255,255,255,.6);
-  --head-font: 'Inter', 'Hind Siliguri', sans-serif;
+  --head-font: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
   --sig-track: rgba(28,25,23,.12); --sig-from: #F59E0B; --sig-to: #EA580C; --sig-low: #B91C1C;
   --glass-scene: radial-gradient(ellipse 60% 38% at 70% 58%, rgba(255,214,160,.85), transparent 70%),
     linear-gradient(180deg, #EAD9C6 0%, #F1D2AE 30%, #E6B48A 48%, #D3A784 57%, #C29A7C 66%, #B08C72 82%, #A07F68 100%);
@@ -309,7 +309,7 @@ html[data-theme~="liquid"] {
   --card-bg: rgba(255,255,255,.06); --card-border: rgba(255,255,255,.12); --muted-bg: rgba(255,255,255,.04); --muted-bg-2: rgba(255,255,255,.08);
   --line: rgba(255,255,255,.11); --line-2: rgba(255,255,255,.2); --header-bg: rgba(10,16,36,.55); --warm: #F472B6; --good: #34D399;
   --row-hover: rgba(255,255,255,.05); --input-bg: rgba(255,255,255,.06);
-  --head-font: 'Inter', 'Hind Siliguri', sans-serif;
+  --head-font: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
   --sig-track: rgba(255,255,255,.12); --sig-from: #22D3EE; --sig-to: #D946EF; --sig-low: #FB7185;
 }
 html[data-theme~="liquid"] body { background: #070B1A; }
